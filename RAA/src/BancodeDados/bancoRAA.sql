@@ -28,7 +28,7 @@ CREATE TABLE usuario(
                         pessoa_id INT PRIMARY KEY,
                         email VARCHAR(150) NOT NULL UNIQUE,
                         senha VARCHAR(255) NOT NULL,
-                        tipo ENUM('ALUNO', 'ADMINISTRADOR', 'VOLUNTARIO') NOT NULL,
+                        tipo ENUM('ALUNO', 'ADMINISTRADOR', 'VOLUNTARIO', 'GESTOR_INSTITUCIONAL') NOT NULL,
                         FOREIGN KEY(pessoa_id) REFERENCES pessoa(id) ON DELETE CASCADE
 );
 
@@ -101,3 +101,71 @@ VALUES
 ('Engenharia Mecânica', 2),
 ('Engenharia Elétrica', 2),
 ('Sistemas de Informação', 2);
+
+CREATE TABLE gestor_institucional (
+    id_gestor INT AUTO_INCREMENT PRIMARY KEY,
+    id_pessoa INT NOT NULL UNIQUE,
+    telefone VARCHAR(20),
+    FOREIGN KEY (id_pessoa) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE perfil_gestor (
+    id_perfil INT AUTO_INCREMENT PRIMARY KEY,
+    id_gestor INT NOT NULL UNIQUE,
+    nome_perfil VARCHAR(50) NOT NULL UNIQUE,
+    tipo ENUM('Administrador', 'Voluntário', 'Aluno', 'Gestor Institucional') NOT NULL,
+    cargo VARCHAR(100),
+    bio TEXT,
+    foto LONGBLOB,
+    FOREIGN KEY (id_gestor) REFERENCES gestor_institucional(id_gestor) ON DELETE CASCADE
+);
+
+CREATE TABLE comunicado (
+    id_comunicado INT AUTO_INCREMENT PRIMARY KEY,
+    id_gestor INT NOT NULL,
+    titulo VARCHAR(200) NOT NULL,
+    conteudo TEXT NOT NULL,
+    data_publicacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_gestor) REFERENCES gestor_institucional(id_gestor)
+);
+
+CREATE TABLE comunidade (
+    id_comunidade INT AUTO_INCREMENT PRIMARY KEY,
+    id_pessoa INT NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    descricao TEXT NOT NULL,
+    status ENUM('PENDENTE', 'APROVADO', 'REPROVADO') NOT NULL DEFAULT 'PENDENTE',
+    data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    foto MEDIUMBLOB NULL,
+    nome_ativo VARCHAR(100)
+        GENERATED ALWAYS AS (IF(status = 'REPROVADO', NULL, nome)) VIRTUAL,
+    UNIQUE INDEX uq_comunidade_nome_ativo (nome_ativo),
+    FOREIGN KEY (id_pessoa) REFERENCES usuario(pessoa_id)
+);
+
+
+CREATE TABLE participacao (
+    id_comunidade INT NOT NULL,
+    id_pessoa INT NOT NULL,
+    data_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_comunidade, id_pessoa),
+    FOREIGN KEY (id_comunidade) REFERENCES comunidade(id_comunidade) ON DELETE CASCADE,
+    FOREIGN KEY (id_pessoa) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE mensagem (
+    id_mensagem INT AUTO_INCREMENT PRIMARY KEY,
+    id_comunidade INT NOT NULL,
+    id_pessoa INT NOT NULL,
+    texto TEXT NOT NULL,
+    imagem MEDIUMBLOB NULL,
+    data_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_comunidade) REFERENCES comunidade(id_comunidade) ON DELETE CASCADE,
+    FOREIGN KEY (id_pessoa) REFERENCES usuario(pessoa_id) ON DELETE CASCADE,
+    INDEX idx_mensagem_comunidade (id_comunidade, id_mensagem)
+);
+
+
+
