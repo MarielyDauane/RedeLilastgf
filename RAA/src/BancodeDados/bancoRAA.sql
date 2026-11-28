@@ -124,11 +124,12 @@ CREATE TABLE perfil_gestor (
 
 CREATE TABLE comunicado (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    gestor_id INT NOT NULL,
+    pessoa_id INT NOT NULL,
     titulo VARCHAR(200) NOT NULL,
     conteudo TEXT NOT NULL,
     data_publicacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (gestor_id) REFERENCES gestor_institucional(id)
+
+    FOREIGN KEY (pessoa_id) REFERENCES usuario(pessoa_id)
 );
 
 CREATE TABLE comunidade (
