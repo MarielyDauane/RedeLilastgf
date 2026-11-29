@@ -169,5 +169,8 @@ CREATE TABLE mensagem (
     INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
 
+ALTER TABLE voluntario
+ADD COLUMN biografia TEXT;
+
 
 
