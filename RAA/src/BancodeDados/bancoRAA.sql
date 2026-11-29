@@ -1,80 +1,78 @@
-DROP DATABASE IF EXISTS RAA;
-CREATE DATABASE RAA;
-USE RAA;
+CREATE DATABASE RL;
+USE RL;
 
-CREATE TABLE campus(
-                       id INT AUTO_INCREMENT PRIMARY KEY,
-                       nome VARCHAR(100) NOT NULL
+
+CREATE TABLE campus (
+                        id_campus INT AUTO_INCREMENT PRIMARY KEY,
+                        nome VARCHAR(100) NOT NULL UNIQUE
 );
 
-CREATE TABLE cidade(
-                       id INT AUTO_INCREMENT PRIMARY KEY,
-                       nome VARCHAR(100) NOT NULL
+CREATE TABLE cidade (
+                        id_cidade INT AUTO_INCREMENT PRIMARY KEY,
+                        nome VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE curso(
-                      id  INT AUTO_INCREMENT PRIMARY KEY,
-                      nome VARCHAR(100) NOT NULL,
-                      campus_id INT NOT NULL,
-                      FOREIGN KEY(campus_id) REFERENCES campus(id)
+CREATE TABLE curso (
+                       id_curso INT AUTO_INCREMENT PRIMARY KEY,
+                       nome VARCHAR(100) NOT NULL,
+                       campus_id INT NOT NULL,
+                       FOREIGN KEY (campus_id) REFERENCES campus(id_campus)
 );
 
-CREATE TABLE pessoa(
-                       id INT AUTO_INCREMENT PRIMARY KEY,
-                       nome VARCHAR(100) NOT NULL
+
+CREATE TABLE pessoa (
+                        id_pessoa INT AUTO_INCREMENT PRIMARY KEY,
+                        nome VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE usuario(
-                        pessoa_id INT PRIMARY KEY,
-                        email VARCHAR(150) NOT NULL UNIQUE,
-                        senha VARCHAR(255) NOT NULL,
-                        tipo ENUM('ALUNO', 'ADMINISTRADOR', 'VOLUNTARIO', 'GESTOR_INSTITUCIONAL') NOT NULL,
-                        FOREIGN KEY(pessoa_id) REFERENCES pessoa(id) ON DELETE CASCADE
+CREATE TABLE usuario (
+                         id_pessoa INT PRIMARY KEY,
+                         email VARCHAR(150) NOT NULL UNIQUE,
+                         senha VARCHAR(255) NOT NULL,
+                         tipo ENUM('ALUNO', 'ADMINISTRADOR', 'VOLUNTARIO', 'GESTOR_INSTITUCIONAL') NOT NULL,
+                         FOREIGN KEY (id_pessoa) REFERENCES pessoa(id_pessoa) ON DELETE CASCADE
 );
 
-CREATE TABLE aluno(
-                      usuario_id INT NOT NULL PRIMARY KEY,
-                      data_nascimento DATE NOT NULL,
-                      cidade_id INT NOT NULL,
-                      curso_id INT NOT NULL,
-                      FOREIGN KEY(usuario_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE,
-                      FOREIGN KEY(cidade_id) REFERENCES cidade(id),
-                      FOREIGN KEY(curso_id) REFERENCES curso(id)
+CREATE TABLE perfil (
+                        id_pessoa INT PRIMARY KEY,
+                        nome_perfil VARCHAR(100) NOT NULL UNIQUE,
+                        bio TEXT,
+                        foto_url VARCHAR(255),
+                        telefone VARCHAR(20) UNIQUE,
+                        FOREIGN KEY (id_pessoa) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
 );
 
-CREATE TABLE administrador(
-                              usuario_id INT NOT NULL PRIMARY KEY,
-                              FOREIGN KEY(usuario_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+CREATE TABLE aluno (
+                       id_pessoa INT PRIMARY KEY,
+                       data_nascimento DATE NOT NULL,
+                       cidade_id INT NOT NULL,
+                       curso_id INT NOT NULL,
+                       FOREIGN KEY (id_pessoa) REFERENCES usuario(id_pessoa) ON DELETE CASCADE,
+                       FOREIGN KEY (cidade_id) REFERENCES cidade(id_cidade),
+                       FOREIGN KEY (curso_id) REFERENCES curso(id_curso)
 );
 
-CREATE TABLE voluntario(
-                           usuario_id INT NOT NULL PRIMARY KEY,
-                           contato VARCHAR(150),
-                           FOREIGN KEY(usuario_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+CREATE TABLE relato (
+                        id_relato INT AUTO_INCREMENT PRIMARY KEY,
+                        titulo VARCHAR(200) NOT NULL,
+                        descricao TEXT NOT NULL,
+                        local VARCHAR(200) NOT NULL,
+                        data DATE NOT NULL,
+                        usuario_anonimo BOOLEAN NOT NULL DEFAULT FALSE,
+                        categoria ENUM('ASSEDIO_MORAL', 'ASSEDIO_SEXUAL', 'DISCRIMINACAO', 'OPRESSAO', 'OUTRO') NOT NULL,
+                        status ENUM('PENDENTE', 'REJEITADO', 'EM_ANALISE', 'APROVADO') NOT NULL DEFAULT 'PENDENTE',
+                        autor_id INT NOT NULL,
+                        FOREIGN KEY (autor_id) REFERENCES aluno(id_pessoa)
 );
-
-CREATE TABLE relato(
-                       id INT AUTO_INCREMENT PRIMARY KEY,
-                       titulo VARCHAR(200) NOT NULL,
-                       descricao TEXT NOT NULL,
-                       local VARCHAR(200) NOT NULL,
-                       data DATE NOT NULL,
-                       usuario_anonimo BOOLEAN DEFAULT FALSE,
-                       categoria ENUM('ASSEDIO_MORAL', 'ASSEDIO_SEXUAL', 'DISCRIMINACAO', 'OPRESSAO', 'OUTRO') NOT NULL,
-                       status ENUM('PENDENTE', 'EM_ANALISE', 'APROVADO') DEFAULT 'PENDENTE',
-                       autor_id INT NOT NULL,
-                       FOREIGN KEY(autor_id) REFERENCES aluno(usuario_id)
-);
-
-CREATE TABLE comentario(
-                           id INT AUTO_INCREMENT PRIMARY KEY,
-                           texto TEXT NOT NULL,
-                           anonimo BOOLEAN DEFAULT FALSE,
-                           data DATE NOT NULL,
-                           autor_id INT NOT NULL,
-                           relato_id INT NOT NULL,
-                           FOREIGN KEY(autor_id) REFERENCES aluno(usuario_id) ON DELETE CASCADE,
-                           FOREIGN KEY(relato_id) REFERENCES relato(id) ON DELETE CASCADE
+CREATE TABLE comentario (
+                            id_comentario INT AUTO_INCREMENT PRIMARY KEY,
+                            texto TEXT NOT NULL,
+                            anonimo BOOLEAN NOT NULL DEFAULT FALSE,
+                            data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            autor_id INT NOT NULL,
+                            relato_id INT NOT NULL,
+                            FOREIGN KEY (autor_id) REFERENCES aluno(id_pessoa) ON DELETE CASCADE,
+                            FOREIGN KEY (relato_id) REFERENCES relato(id_relato) ON DELETE CASCADE
 );
 
 ALTER TABLE usuario
