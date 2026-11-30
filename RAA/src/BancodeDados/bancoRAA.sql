@@ -133,7 +133,7 @@ CREATE TABLE gestor_institucional (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL UNIQUE,
     telefone VARCHAR(20),
-    FOREIGN KEY (usuario_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
 );
 
 
@@ -155,7 +155,7 @@ CREATE TABLE comunicado (
     conteudo TEXT NOT NULL,
     data_publicacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (pessoa_id) REFERENCES usuario(pessoa_id)
+    FOREIGN KEY (pessoa_id) REFERENCES usuario(id_pessoa)
 );
 
 CREATE TABLE comunidade (
@@ -169,7 +169,7 @@ CREATE TABLE comunidade (
     nome_ativo VARCHAR(100)
         GENERATED ALWAYS AS (IF(status = 'REPROVADO', NULL, nome)) VIRTUAL,
     UNIQUE INDEX uq_comunidade_nome_ativo (nome_ativo),
-    FOREIGN KEY (criador_id) REFERENCES usuario(pessoa_id)
+    FOREIGN KEY (criador_id) REFERENCES usuario(id_pessoa)
 );
 
 
@@ -179,7 +179,7 @@ CREATE TABLE participacao (
     data_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (comunidade_id, usuario_id),
     FOREIGN KEY (comunidade_id) REFERENCES comunidade(id) ON DELETE CASCADE,
-    FOREIGN KEY (usuario_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
 );
 
 
@@ -191,7 +191,7 @@ CREATE TABLE mensagem (
     imagem MEDIUMBLOB NULL,
     data_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (comunidade_id) REFERENCES comunidade(id) ON DELETE CASCADE,
-    FOREIGN KEY (autor_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE,
+    FOREIGN KEY (autor_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE,
     INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
 
