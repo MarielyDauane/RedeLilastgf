@@ -19,7 +19,7 @@ public class CampusDao {
             statement.setString(1, campus.getNome());
             statement.executeUpdate();
 
-            JOptionPane.showMessageDialog(null, "Campus Cadastrado com sucesso!");
+            JOptionPane.showMessageDialog(null, "Campus cadastrado com sucesso!");
 
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Já existe um campus cadastrado com este nome.");
@@ -28,41 +28,41 @@ public class CampusDao {
         }
     }
 
-    public void deletar(int id) {
-        String sql = "DELETE FROM campus WHERE id = ?";
+    public void deletar(int idCampus) {
+        String sql = "DELETE FROM campus WHERE id_campus = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
-            statement.setInt(1, id);
+            statement.setInt(1, idCampus);
             int linhasAfetadas = statement.executeUpdate();
 
-            if(linhasAfetadas > 0) {
-                JOptionPane.showMessageDialog(null, "Campus Excluído com sucesso!");
+            if (linhasAfetadas > 0) {
+                JOptionPane.showMessageDialog(null, "Campus excluído com sucesso!");
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum campus encontrado com esse ID.");
             }
 
         } catch (SQLIntegrityConstraintViolationException e) {
-            JOptionPane.showMessageDialog(null, "Não é possível excluir este campus pois existem alunos ou equipamentos vinculados a ele.");
+            JOptionPane.showMessageDialog(null, "Não é possível excluir este campus pois existem cursos vinculados a ele.");
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Erro ao excluir campus: " + e.getMessage());
         }
     }
 
     public void atualizar(Campus campus) {
-        String sql = "UPDATE campus SET nome = ? WHERE id = ?";
+        String sql = "UPDATE campus SET nome = ? WHERE id_campus = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
             statement.setString(1, campus.getNome());
-            statement.setInt(2, campus.getId());
+            statement.setInt(2, campus.getIdCampus());
 
             int linhasAfetadas = statement.executeUpdate();
 
-            if(linhasAfetadas > 0) {
-                JOptionPane.showMessageDialog(null, "Campus Atualizado com sucesso!");
+            if (linhasAfetadas > 0) {
+                JOptionPane.showMessageDialog(null, "Campus atualizado com sucesso!");
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum campus encontrado para atualizar.");
             }
@@ -76,7 +76,7 @@ public class CampusDao {
 
     public List<Campus> listarTodos() {
         List<Campus> campi = new ArrayList<>();
-        String sql = "SELECT * FROM campus ORDER BY nome";
+        String sql = "SELECT id_campus, nome FROM campus ORDER BY nome";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -84,9 +84,8 @@ public class CampusDao {
 
             while (rs.next()) {
                 Campus campus = new Campus();
-                campus.setId(rs.getInt("id"));
+                campus.setIdCampus(rs.getInt("id_campus"));
                 campus.setNome(rs.getString("nome"));
-
                 campi.add(campus);
             }
 

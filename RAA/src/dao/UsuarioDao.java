@@ -7,27 +7,29 @@ import util.Conexao;
 
 import javax.swing.JOptionPane;
 import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDate;
 
 public class UsuarioDao {
 
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public Usuario autenticar(String email, String senha) {
         String sql = """
             SELECT
-                p.id,
-                p.nome,
-                u.email,
-                u.senha,
-                u.tipo,
-                u.status
+               p.id_pessoa,
+               p.nome,
+               u.email,
+               u.senha,
+               u.tipo,
+               u.status
             FROM usuario u
             INNER JOIN pessoa p
-                ON p.id = u.pessoa_id
+               ON p.id_pessoa = u.pessoa_id
             WHERE u.email = ?
-              AND u.senha = ?
+             AND u.senha = ?
             """;
         Usuario usuario = null;
         try (Connection conn = Conexao.getConnection();
@@ -37,7 +39,7 @@ public class UsuarioDao {
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 usuario = new Usuario();
-                usuario.setId(rs.getInt("id"));
+                usuario.setIdPessoa(rs.getInt("id_pessoa"));
                 usuario.setNome(rs.getString("nome"));
                 usuario.setEmail(rs.getString("email"));
                 usuario.setSenha(rs.getString("senha"));
@@ -45,10 +47,7 @@ public class UsuarioDao {
                 usuario.setStatus(rs.getString("status"));
             }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Erro ao realizar login:\n" + e.getMessage()
-            );
+            JOptionPane.showMessageDialog(null, "Erro ao realizar login:\n" + e.getMessage());
         }
         return usuario;
     }
@@ -58,175 +57,125 @@ public class UsuarioDao {
                        Cidade cidade,
                        Curso curso) {
 
-        String sqlPessoa =
-                "INSERT INTO pessoa(nome) VALUES(?)";
-
-        String sqlUsuario =
-                "INSERT INTO usuario(pessoa_id,email,senha,tipo,status) VALUES(?,?,?,?,?)";
-
-        String sqlAluno =
-                "INSERT INTO aluno(usuario_id,data_nascimento,cidade_id,curso_id) VALUES(?,?,?,?)";
-
-        String sqlAdministrador =
-                "INSERT INTO administrador(usuario_id) VALUES(?)";
-
-        String sqlVoluntario =
-                "INSERT INTO voluntario(usuario_id,contato) VALUES(?,NULL)";
+        String sqlPessoa = "INSERT INTO pessoa(nome) VALUES(?)";
+        String sqlUsuario = "INSERT INTO usuario(pessoa_id, email, senha, tipo, status) VALUES(?, ?, ?, ?, ?)";
+        String sqlAluno = "INSERT INTO aluno(usuario_id, data_nascimento, cidade_id, curso_id) VALUES(?, ?, ?, ?)";
+        String sqlAdministrador = "INSERT INTO administrador(usuario_id) VALUES(?)";
+        String sqlGestor = "INSERT INTO gestor(usuario_id) VALUES(?)";
+        String sqlVoluntario = "INSERT INTO voluntario(usuario_id, contato) VALUES(?, NULL)";
 
         try (Connection conn = Conexao.getConnection()) {
-
             conn.setAutoCommit(false);
 
             int pessoaId;
-
-
-
-            try (PreparedStatement ps =
-                         conn.prepareStatement(sqlPessoa, Statement.RETURN_GENERATED_KEYS)) {
-
+            try (PreparedStatement ps = conn.prepareStatement(sqlPessoa, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, usuario.getNome());
-
                 ps.executeUpdate();
 
                 ResultSet rs = ps.getGeneratedKeys();
-
                 if (!rs.next()) {
-
                     conn.rollback();
-
                     return 0;
-
                 }
-
                 pessoaId = rs.getInt(1);
-
+                usuario.setIdPessoa(pessoaId);
             }
 
-
-
-            try (PreparedStatement ps =
-                         conn.prepareStatement(sqlUsuario)) {
-
+            try (PreparedStatement ps = conn.prepareStatement(sqlUsuario)) {
                 ps.setInt(1, pessoaId);
-
                 ps.setString(2, usuario.getEmail());
-
                 ps.setString(3, usuario.getSenha());
-
                 ps.setString(4, usuario.getTipo());
                 ps.setString(5, "PENDENTE");
-
                 ps.executeUpdate();
-
             }
 
-
-
-            if(usuario.getTipo().equals("ALUNO")){
-
-                try(PreparedStatement ps =
-                            conn.prepareStatement(sqlAluno)){
-
-                    ps.setInt(1,pessoaId);
-
-                    ps.setDate(2,
-                            Date.valueOf(LocalDate.parse(dataNascimento)));
-
-                    ps.setInt(3,cidade.getId());
-
-                    ps.setInt(4,curso.getId());
-
+            if ("ALUNA".equalsIgnoreCase(usuario.getTipo()) || "ALUNO".equalsIgnoreCase(usuario.getTipo())) {
+                try (PreparedStatement ps = conn.prepareStatement(sqlAluno)) {
+                    ps.setInt(1, pessoaId);
+                    ps.setDate(2, Date.valueOf(LocalDate.parse(dataNascimento, formatter)));
+                    ps.setInt(3, cidade.getIdCidade());
+                    ps.setInt(4, curso.getIdCurso());
                     ps.executeUpdate();
-
                 }
-
-            }else if(usuario.getTipo().equals("ADMINISTRADOR")){
-
-                try(PreparedStatement ps =
-                            conn.prepareStatement(sqlAdministrador)){
-
-                    ps.setInt(1,pessoaId);
-
+            } else if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
+                try (PreparedStatement ps = conn.prepareStatement(sqlAdministrador)) {
+                    ps.setInt(1, pessoaId);
                     ps.executeUpdate();
-
                 }
-
-            }else{
-
-                try(PreparedStatement ps =
-                            conn.prepareStatement(sqlVoluntario)){
-
-                    ps.setInt(1,pessoaId);
-
+            } else if ("GESTOR".equalsIgnoreCase(usuario.getTipo())) {
+                try (PreparedStatement ps = conn.prepareStatement(sqlGestor)) {
+                    ps.setInt(1, pessoaId);
                     ps.executeUpdate();
-
                 }
-
+            } else {
+                try (PreparedStatement ps = conn.prepareStatement(sqlVoluntario)) {
+                    ps.setInt(1, pessoaId);
+                    ps.executeUpdate();
+                }
             }
 
             conn.commit();
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Usuário cadastrado com sucesso!"
-            );
-
             return pessoaId;
 
-        }catch(Exception e){
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Erro ao cadastrar usuário:\n"+e.getMessage()
-            );
-
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Erro ao cadastrar usuário:\n" + e.getMessage());
         }
 
         return 0;
-
     }
 
-    public void deletar(int id) {
-        String sql = "DELETE FROM usuario WHERE id = ?";
+    public void deletar(int idPessoa) {
+        String sql = "DELETE FROM pessoa WHERE id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
-            statement.setInt(1, id);
+            statement.setInt(1, idPessoa);
             int linhasAfetadas = statement.executeUpdate();
 
-            if(linhasAfetadas > 0) {
+            if (linhasAfetadas > 0) {
                 JOptionPane.showMessageDialog(null, "Usuário excluído com sucesso!");
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum usuário encontrado com esse ID.");
             }
 
         } catch (SQLIntegrityConstraintViolationException e) {
-            JOptionPane.showMessageDialog(null, "Não é possível excluir este usuário pois ele possui vínculos (ex: é um aluno cadastrado).");
+            JOptionPane.showMessageDialog(null, "Não é possível excluir este usuário pois ele possui vínculos.");
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Erro ao excluir usuário: " + e.getMessage());
         }
     }
 
     public void atualizar(Usuario usuario) {
-        String sql = "UPDATE usuario SET nome = ?, email = ?, senha = ? WHERE id = ?";
+        String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
+        String sqlUsuario = "UPDATE usuario SET email = ?, senha = ? WHERE pessoa_id = ?";
 
-        try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)) {
+        try (Connection conn = Conexao.getConnection()) {
+            conn.setAutoCommit(false);
 
-            statement.setString(1, usuario.getNome());
-            statement.setString(2, usuario.getEmail());
-            statement.setString(3, usuario.getSenha());
-            statement.setInt(4, usuario.getId());
+            try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa);
+                 PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario)) {
 
-            int linhasAfetadas = statement.executeUpdate();
+                stmtPessoa.setString(1, usuario.getNome());
+                stmtPessoa.setInt(2, usuario.getIdPessoa());
+                stmtPessoa.executeUpdate();
 
-            if(linhasAfetadas > 0) {
-                JOptionPane.showMessageDialog(null, "Dados do usuário atualizados com sucesso!");
-            } else {
-                JOptionPane.showMessageDialog(null, "Nenhum usuário encontrado para atualizar.");
+                stmtUsuario.setString(1, usuario.getEmail());
+                stmtUsuario.setString(2, usuario.getSenha());
+                stmtUsuario.setInt(3, usuario.getIdPessoa());
+                int linhasAfetadas = stmtUsuario.executeUpdate();
+
+                if (linhasAfetadas > 0) {
+                    JOptionPane.showMessageDialog(null, "Dados do usuário atualizados com sucesso!");
+                } else {
+                    JOptionPane.showMessageDialog(null, "Nenhum usuário encontrado para atualizar.");
+                }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
             }
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Já existe outro usuário usando este e-mail.");
         } catch (SQLException e) {
@@ -235,32 +184,29 @@ public class UsuarioDao {
     }
 
     public List<Usuario> listarTodos() {
-
         List<Usuario> usuarios = new ArrayList<>();
 
         String sql = """
-        SELECT
-            p.id,
-            p.nome,
-            u.email,
-            u.senha,
-            u.tipo,
-            u.status
-        FROM usuario u
-        INNER JOIN pessoa p
-            ON u.pessoa_id = p.id
-        ORDER BY p.nome
-        """;
+            SELECT
+               p.id_pessoa,
+               p.nome,
+               u.email,
+               u.senha,
+               u.tipo,
+               u.status
+            FROM usuario u
+            INNER JOIN pessoa p
+               ON u.pessoa_id = p.id_pessoa
+            ORDER BY p.nome
+            """;
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-
                 Usuario usuario = new Usuario();
-
-                usuario.setId(rs.getInt("id"));
+                usuario.setIdPessoa(rs.getInt("id_pessoa"));
                 usuario.setNome(rs.getString("nome"));
                 usuario.setEmail(rs.getString("email"));
                 usuario.setSenha(rs.getString("senha"));
@@ -268,41 +214,25 @@ public class UsuarioDao {
                 usuario.setStatus(rs.getString("status"));
 
                 usuarios.add(usuario);
-
             }
-
         } catch (SQLException e) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Erro ao listar usuários: " + e.getMessage()
-            );
-
+            JOptionPane.showMessageDialog(null, "Erro ao listar usuários: " + e.getMessage());
         }
 
         return usuarios;
-
     }
 
-    public void aprovarUsuario(int id) {
-
+    public void aprovarUsuario(int idPessoa) {
         String sql = "UPDATE usuario SET status='APROVADO' WHERE pessoa_id=?";
 
-        try(Connection conn = Conexao.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql)){
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, id);
-
+            ps.setInt(1, idPessoa);
             ps.executeUpdate();
 
-        }catch(Exception e){
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    e.getMessage()
-            );
-
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e.getMessage());
         }
-
     }
 }

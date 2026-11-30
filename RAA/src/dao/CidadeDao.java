@@ -28,40 +28,40 @@ public class CidadeDao {
         }
     }
 
-    public void deletar(int id) {
-        String sql = "DELETE FROM cidade WHERE id = ?";
+    public void deletar(int idCidade) {
+        String sql = "DELETE FROM cidade WHERE id_cidade = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
-            statement.setInt(1, id);
+            statement.setInt(1, idCidade);
             int linhasAfetadas = statement.executeUpdate();
 
-            if(linhasAfetadas > 0) {
+            if (linhasAfetadas > 0) {
                 JOptionPane.showMessageDialog(null, "Cidade excluída com sucesso!");
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhuma cidade encontrada com esse ID.");
             }
 
         } catch (SQLIntegrityConstraintViolationException e) {
-            JOptionPane.showMessageDialog(null, "Não é possível excluir esta cidade pois existem alunos vinculados a ela.");
+            JOptionPane.showMessageDialog(null, "Não é possível excluir esta cidade pois existem alunas vinculadas a ela.");
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Erro ao excluir cidade: " + e.getMessage());
         }
     }
 
     public void atualizar(Cidade cidade) {
-        String sql = "UPDATE cidade SET nome = ? WHERE id = ?";
+        String sql = "UPDATE cidade SET nome = ? WHERE id_cidade = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
             statement.setString(1, cidade.getNome());
-            statement.setInt(2, cidade.getId());
+            statement.setInt(2, cidade.getIdCidade());
 
             int linhasAfetadas = statement.executeUpdate();
 
-            if(linhasAfetadas > 0) {
+            if (linhasAfetadas > 0) {
                 JOptionPane.showMessageDialog(null, "Cidade atualizada com sucesso!");
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhuma cidade encontrada para atualizar.");
@@ -76,7 +76,7 @@ public class CidadeDao {
 
     public List<Cidade> listarTodas() {
         List<Cidade> cidades = new ArrayList<>();
-        String sql = "SELECT * FROM cidade ORDER BY nome";
+        String sql = "SELECT id_cidade, nome FROM cidade ORDER BY nome";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -84,9 +84,8 @@ public class CidadeDao {
 
             while (rs.next()) {
                 Cidade cidade = new Cidade();
-                cidade.setId(rs.getInt("id"));
+                cidade.setIdCidade(rs.getInt("id_cidade"));
                 cidade.setNome(rs.getString("nome"));
-
                 cidades.add(cidade);
             }
 

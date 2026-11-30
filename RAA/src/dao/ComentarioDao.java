@@ -13,46 +13,48 @@ import java.util.List;
 
 public class ComentarioDao {
 
-    public void adicionarComentario(Comentario comentario){
-        String sql = "insert into comentario (texto, anonimo, data, autor_id, relato_id) values (?,?,?,?,?)";
+    public void adicionarComentario(Comentario comentario) {
+        String sql = "INSERT INTO comentario (texto, anonimo, data, autor_id, relato_id) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement= conn.prepareStatement(sql)
-        ){
-            statement.setString(1,comentario.getTexto());
-            statement.setBoolean(2,comentario.isAnonimo());
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+
+            statement.setString(1, comentario.getTexto());
+            statement.setBoolean(2, comentario.isAnonimo());
             statement.setDate(3, java.sql.Date.valueOf(comentario.getData()));
-            statement.setInt(4,comentario.getAutor().getId());
-            statement.setInt(5, comentario.getRelato().getId());
+            statement.setInt(4, comentario.getAutor().getIdPessoa());
+            statement.setInt(5, comentario.getRelato().getIdRelato());
             statement.executeUpdate();
 
-            System.out.println("Comentario adicionado com sucesso!");
-        } catch (SQLException e){
-            System.out.println("Erro: "+e.getMessage());
+            System.out.println("Comentário adicionado com sucesso!");
+        } catch (SQLException e) {
+            System.out.println("Erro: " + e.getMessage());
         }
     }
-    public List<Comentario> mostrarComentario(int idRelato){
+
+    public List<Comentario> mostrarComentario(int idRelato) {
         List<Comentario> comentarios = new ArrayList<>();
 
-        String sql = "select c.id, c.texto, c.anonimo, c.data, c.autor_id, u.nome as nome_autor from comentario c "+
-                "inner join usuario u on c.autor_id = u.id where c.relato_id = ? order by c.data desc";
+        String sql = "SELECT c.id_comentario, c.texto, c.anonimo, c.data, c.autor_id, p.nome AS nome_autor " +
+                "FROM comentario c " +
+                "INNER JOIN pessoa p ON c.autor_id = p.id_pessoa " +
+                "WHERE c.relato_id = ? ORDER BY c.data DESC";
 
         try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)
-        ){
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+
             statement.setInt(1, idRelato);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     Comentario coment = new Comentario();
-
-                    coment.setId(resultSet.getInt("id"));
+                    coment.setIdComentario(resultSet.getInt("id_comentario"));
                     coment.setTexto(resultSet.getString("texto"));
                     coment.setAnonimo(resultSet.getBoolean("anonimo"));
                     coment.setData(resultSet.getDate("data").toLocalDate());
 
                     Aluno autor = new Aluno();
-                    autor.setId(resultSet.getInt("autor_id"));
+                    autor.setIdPessoa(resultSet.getInt("autor_id"));
                     autor.setNome(resultSet.getString("nome_autor"));
                     coment.setAutor(autor);
 
@@ -66,14 +68,14 @@ public class ComentarioDao {
     }
 
     public void atualizarComentario(Comentario comentario) {
-        String sql = "update comentario set texto = ?, anonimo = ? where id = ?";
+        String sql = "UPDATE comentario SET texto = ?, anonimo = ? WHERE id_comentario = ?";
 
         try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)
-        ){
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+
             statement.setString(1, comentario.getTexto());
             statement.setBoolean(2, comentario.isAnonimo());
-            statement.setInt(3, comentario.getId());
+            statement.setInt(3, comentario.getIdComentario());
             int linhasAfetadas = statement.executeUpdate();
 
             if (linhasAfetadas > 0) {
@@ -88,11 +90,11 @@ public class ComentarioDao {
     }
 
     public void deletarComentario(int idComentario) {
-        String sql = "delete from comentario where id = ?";
+        String sql = "DELETE FROM comentario WHERE id_comentario = ?";
 
         try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)
-        ){
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+
             statement.setInt(1, idComentario);
             int linhasAfetadas = statement.executeUpdate();
 
