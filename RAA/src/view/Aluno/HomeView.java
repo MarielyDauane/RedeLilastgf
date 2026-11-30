@@ -38,7 +38,6 @@ public class HomeView extends JFrame {
         criarCentro();
         configurarEventos();
 
-        // Fluxo: Login -> Feed de Relatos (Início)
         abrirFeed();
     }
 
@@ -52,41 +51,23 @@ public class HomeView extends JFrame {
         topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
         topo.setOpaque(false);
 
-        // Emblema circular da marca
-        JPanel logoCirculo = new JPanel(new GridBagLayout()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(233, 213, 255));
-                g2.fillOval(0, 0, getWidth(), getHeight());
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        logoCirculo.setOpaque(false);
-        logoCirculo.setPreferredSize(new Dimension(76, 76));
-        logoCirculo.setMaximumSize(new Dimension(76, 76));
-        logoCirculo.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JLabel iconeLogo = new JLabel("💜");
-        iconeLogo.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 30));
-        logoCirculo.add(iconeLogo);
+        LogoRedeLilas logo = new LogoRedeLilas(96);
+        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel titulo = new JLabel("Rede Lilás");
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 21));
         titulo.setForeground(Color.WHITE);
 
-        topo.add(logoCirculo);
+        topo.add(logo);
         topo.add(Box.createVerticalStrut(10));
         topo.add(titulo);
         topo.add(Box.createVerticalStrut(28));
 
-        btnInicio = criarBotaoMenu("🏠  Início");
-        btnPublicarRelato = criarBotaoMenu("📝  Publicar relato");
-        btnEstatisticas = criarBotaoMenu("📊  Estatísticas");
-        btnMeuPerfil = criarBotaoMenu("👤  Meu perfil");
+        btnInicio = criarBotaoMenu("Início");
+        btnPublicarRelato = criarBotaoMenu("Publicar relato");
+        btnEstatisticas = criarBotaoMenu("Estatísticas");
+        btnMeuPerfil = criarBotaoMenu("Meu perfil");
 
         JButton[] botoesNavegacao = {
                 btnInicio,
@@ -102,7 +83,7 @@ public class HomeView extends JFrame {
 
         sidebar.add(topo, BorderLayout.NORTH);
 
-        btnSair = criarBotaoMenu("🚪  Sair");
+        btnSair = criarBotaoMenu("Sair");
         btnSair.setBackground(new Color(120, 46, 98));
         sidebar.add(btnSair, BorderLayout.SOUTH);
 
@@ -120,7 +101,7 @@ public class HomeView extends JFrame {
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.putClientProperty(FlatClientProperties.STYLE,
-                "arc: 14; borderWidth: 0; focusWidth: 0; margin: 0,14,0,14;");
+                "arc: 14; borderWidth: 0; focusWidth: 0; margin: 0,16,0,16;");
         return btn;
     }
 
@@ -182,4 +163,5 @@ public class HomeView extends JFrame {
             new LoginView().setVisible(true);
         });
     }
+
 }

@@ -43,12 +43,11 @@ public class PainelPublicarRelato extends JPanel {
         card.setBorder(new EmptyBorder(28, 34, 28, 34));
         card.putClientProperty(FlatClientProperties.STYLE, "arc: 24;");
 
-        // Cabeçalho
         JPanel header = new JPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         header.setOpaque(false);
 
-        JLabel titulo = new JLabel("✎ Compartilhe sua história 💜");
+        JLabel titulo = new JLabel("Compartilhe sua história");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
         titulo.setForeground(COR_TEXTO_TITULO);
 
@@ -61,7 +60,6 @@ public class PainelPublicarRelato extends JPanel {
         header.add(subtitulo);
         card.add(header, BorderLayout.NORTH);
 
-        // Formulário
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -70,7 +68,6 @@ public class PainelPublicarRelato extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 0;
 
-        // Linha Título + Local
         JPanel linhaDupla = new JPanel(new GridLayout(1, 2, 16, 0));
         linhaDupla.setOpaque(false);
 
@@ -91,7 +88,6 @@ public class PainelPublicarRelato extends JPanel {
         gbc.insets = new Insets(0, 0, 12, 0);
         form.add(linhaDupla, gbc);
 
-        // Categoria
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 4, 0);
         form.add(criarLabel("Categoria"), gbc);
@@ -111,7 +107,6 @@ public class PainelPublicarRelato extends JPanel {
                 "arc: 14; background: #FAF7FD; borderColor: #E2D4F0; focusedBorderColor: #7C3AED;");
         form.add(cbCategoria, gbc);
 
-        // Área de Texto
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 4, 0);
         form.add(criarLabel("Seu relato"), gbc);
@@ -130,7 +125,6 @@ public class PainelPublicarRelato extends JPanel {
         scroll.setBorder(BorderFactory.createLineBorder(new Color(226, 212, 240)));
         form.add(scroll, gbc);
 
-        // Checkbox Anonimato
         gbc.gridy++;
         gbc.weighty = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -143,14 +137,13 @@ public class PainelPublicarRelato extends JPanel {
 
         card.add(form, BorderLayout.CENTER);
 
-        // Rodapé: Aviso de moderação + Cancelar + Publicar relato
         JPanel rodape = new JPanel(new BorderLayout(16, 0));
         rodape.setOpaque(false);
 
-        JPanel boxAviso = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        JPanel boxAviso = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 8));
         boxAviso.setBackground(new Color(243, 232, 255));
         boxAviso.putClientProperty(FlatClientProperties.STYLE, "arc: 14;");
-        JLabel lblAviso = new JLabel("ⓘ  Seu relato passará por uma análise antes de ser publicado.");
+        JLabel lblAviso = new JLabel("Aviso: Seu relato passará por uma análise antes de ser publicado.");
         lblAviso.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblAviso.setForeground(COR_TEXTO_TITULO);
         boxAviso.add(lblAviso);
@@ -223,7 +216,6 @@ public class PainelPublicarRelato extends JPanel {
         } catch (Exception ignored) {
         }
 
-        // Também adiciona na lista em memória para visualização imediata na aba "Meus Relatos"
         Relato relato = new Relato();
         relato.setIdRelato(GerenciadorRelatos.relatos.size() + 1);
         relato.setTitulo(titulo);
@@ -235,7 +227,7 @@ public class PainelPublicarRelato extends JPanel {
         relato.setData(LocalDate.now());
         GerenciadorRelatos.relatos.add(relato);
 
-        JOptionPane.showMessageDialog(this, "Relato enviado para análise com sucesso! 💜");
+        JOptionPane.showMessageDialog(this, "Relato enviado para análise com sucesso!");
         homeView.abrirFeed();
     }
 

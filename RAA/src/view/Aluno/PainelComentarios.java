@@ -49,7 +49,6 @@ public class PainelComentarios extends JPanel {
         topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
         topo.setOpaque(false);
 
-        // Botão voltar ao feed
         JPanel barraVoltar = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         barraVoltar.setOpaque(false);
         JButton btnVoltar = new JButton("← Voltar ao Feed");
@@ -61,7 +60,6 @@ public class PainelComentarios extends JPanel {
         btnVoltar.addActionListener(e -> homeView.abrirFeed());
         barraVoltar.add(btnVoltar);
 
-        // Card do Relato Original
         JPanel cardRelato = new JPanel(new BorderLayout(0, 10));
         cardRelato.setBackground(Color.WHITE);
         cardRelato.setBorder(new EmptyBorder(18, 22, 18, 22));
@@ -75,7 +73,7 @@ public class PainelComentarios extends JPanel {
                 : "Usuária Anônima";
         String dataStr = (relato != null && relato.getData() != null) ? relato.getData().toString() : "Hoje";
 
-        JLabel lblAutor = new JLabel("👤  " + autorNome + "  •  " + dataStr);
+        JLabel lblAutor = new JLabel(autorNome + "  •  " + dataStr);
         lblAutor.setFont(new Font("Segoe UI", Font.BOLD, 14));
         lblAutor.setForeground(COR_TEXTO_TITULO);
 
@@ -181,10 +179,9 @@ public class PainelComentarios extends JPanel {
         } catch (Exception ignored) {
         }
 
-        // Exemplos locais caso o banco não esteja conectado
         comentarios = new ArrayList<>();
         Comentario c1 = new Comentario();
-        c1.setTexto("Você não está sozinha! Conte com a gente no campus. 💜");
+        c1.setTexto("Você não está sozinha! Conte com a gente no campus.");
         c1.setData(LocalDate.now().minusDays(1));
         Aluno a1 = new Aluno();
         a1.setNome("LuaRosa");
@@ -240,7 +237,7 @@ public class PainelComentarios extends JPanel {
             card.putClientProperty(FlatClientProperties.STYLE, "arc: 16;");
 
             String nome = (c.isAnonimo() || c.getAutor() == null) ? "Usuária Anônima" : c.getAutor().getNome();
-            JLabel lblHeader = new JLabel("👤  " + nome + "  •  " + (c.getData() != null ? c.getData() : "Hoje"));
+            JLabel lblHeader = new JLabel(nome + "  •  " + (c.getData() != null ? c.getData() : "Hoje"));
             lblHeader.setFont(new Font("Segoe UI", Font.BOLD, 13));
             lblHeader.setForeground(COR_TEXTO_TITULO);
 

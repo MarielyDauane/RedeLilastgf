@@ -52,7 +52,6 @@ public class PainelPerfil extends JPanel {
         blocoSuperior.setLayout(new BoxLayout(blocoSuperior, BoxLayout.Y_AXIS));
         blocoSuperior.setOpaque(false);
 
-        // Card de Cabeçalho do Perfil
         JPanel cardHeader = new JPanel(new BorderLayout(20, 0));
         cardHeader.setBackground(Color.WHITE);
         cardHeader.setBorder(new EmptyBorder(22, 26, 22, 26));
@@ -73,7 +72,7 @@ public class PainelPerfil extends JPanel {
         lblArroba.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblArroba.setForeground(COR_TEXTO_SEC);
 
-        lblBio = new JLabel("Sonhe, estude, ore e confie. 💜");
+        lblBio = new JLabel("Sonhe, estude, ore e confie.");
         lblBio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         lblBio.setForeground(new Color(65, 55, 80));
 
@@ -99,15 +98,14 @@ public class PainelPerfil extends JPanel {
         cardHeader.add(infoUsuario, BorderLayout.CENTER);
         cardHeader.add(direitaBotao, BorderLayout.EAST);
 
-        // 3 Cards de Métricas (Relatos, Comentários, Curtidas)
         JPanel gridMetricas = new JPanel(new GridLayout(1, 3, 16, 0));
         gridMetricas.setOpaque(false);
         gridMetricas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 86));
 
         lblQtdRelatos = new JLabel("0");
-        gridMetricas.add(criarCardMetrica("💬", lblQtdRelatos, "Relatos"));
-        gridMetricas.add(criarCardMetrica("💭", new JLabel("18"), "Comentários"));
-        gridMetricas.add(criarCardMetrica("💜", new JLabel("64"), "Apoios"));
+        gridMetricas.add(criarCardMetrica(lblQtdRelatos, "Relatos"));
+        gridMetricas.add(criarCardMetrica(new JLabel("18"), "Comentários"));
+        gridMetricas.add(criarCardMetrica(new JLabel("64"), "Apoios"));
 
         blocoSuperior.add(cardHeader);
         blocoSuperior.add(Box.createVerticalStrut(14));
@@ -116,30 +114,25 @@ public class PainelPerfil extends JPanel {
         add(blocoSuperior, BorderLayout.NORTH);
     }
 
-    private JPanel criarCardMetrica(String icone, JLabel lblValor, String titulo) {
-        JPanel card = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 16));
+    private JPanel criarCardMetrica(JLabel lblValor, String titulo) {
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
+        card.setBorder(new EmptyBorder(14, 16, 14, 16));
         card.putClientProperty(FlatClientProperties.STYLE, "arc: 18;");
 
-        JLabel lblIcone = new JLabel(icone);
-        lblIcone.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 24));
-
-        JPanel textos = new JPanel();
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
-        textos.setOpaque(false);
-
-        lblValor.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        lblValor.setForeground(COR_TEXTO_TITULO);
+        lblValor.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        lblValor.setForeground(COR_PRIMARIA);
+        lblValor.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel lblSub = new JLabel(titulo);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblSub.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblSub.setForeground(COR_TEXTO_SEC);
+        lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        textos.add(lblValor);
-        textos.add(lblSub);
-
-        card.add(lblIcone);
-        card.add(textos);
+        card.add(lblValor);
+        card.add(Box.createVerticalStrut(2));
+        card.add(lblSub);
         return card;
     }
 
@@ -167,7 +160,6 @@ public class PainelPerfil extends JPanel {
     }
 
     private void carregarDados() {
-        // 1. Tenta carregar dados do perfil do banco
         try {
             if (usuario != null && usuario.getIdPessoa() > 0) {
                 Perfil perfil = perfilController.carregarPerfil(usuario.getIdPessoa());
@@ -191,7 +183,6 @@ public class PainelPerfil extends JPanel {
         } catch (Exception ignored) {
         }
 
-        // 2. Carrega relatos da aluna (banco ou memória)
         List<Relato> meus = new ArrayList<>();
         try {
             if (usuario != null && usuario.getIdPessoa() > 0) {
@@ -282,11 +273,13 @@ public class PainelPerfil extends JPanel {
             } else {
                 g2.setColor(new Color(196, 165, 235));
                 g2.fill(circulo);
+                // Silhueta vetorial limpa
                 g2.setColor(Color.WHITE);
-                g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 36));
-                FontMetrics fm = g2.getFontMetrics();
-                String ico = "👤";
-                g2.drawString(ico, (tamanho - fm.stringWidth(ico)) / 2, (tamanho + fm.getAscent()) / 2 - 4);
+                int headD = tamanho / 3;
+                g2.fillOval((tamanho - headD) / 2, tamanho / 4, headD, headD);
+                int bodyW = (int) (tamanho * 0.56);
+                int bodyH = (int) (tamanho * 0.36);
+                g2.fillArc((tamanho - bodyW) / 2, (int) (tamanho * 0.60), bodyW, bodyH, 0, 180);
             }
             g2.dispose();
         }

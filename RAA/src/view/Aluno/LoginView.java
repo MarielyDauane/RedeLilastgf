@@ -4,7 +4,6 @@ import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.FlatLightLaf;
 import controller.UsuarioController;
 import model.Usuario;
-import view.Adm.JanelaAdministrador;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -76,38 +75,21 @@ public class LoginView extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(COR_FUNDO);
 
-        // --- SIDEBAR INSTITUCIONAL ---
+        // --- SIDEBAR INSTITUCIONAL COM LOGO ---
         JPanel sidebar = new JPanel(new GridBagLayout());
         sidebar.setBackground(COR_SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(280, 0));
+        sidebar.setPreferredSize(new Dimension(300, 0));
         sidebar.setBorder(new EmptyBorder(30, 24, 30, 24));
 
         JPanel conteudoSidebar = new JPanel();
         conteudoSidebar.setLayout(new BoxLayout(conteudoSidebar, BoxLayout.Y_AXIS));
         conteudoSidebar.setOpaque(false);
 
-        JPanel logoCirculo = new JPanel(new GridBagLayout()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(233, 213, 255));
-                g2.fillOval(0, 0, getWidth(), getHeight());
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        logoCirculo.setOpaque(false);
-        logoCirculo.setPreferredSize(new Dimension(96, 96));
-        logoCirculo.setMaximumSize(new Dimension(96, 96));
-        logoCirculo.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JLabel iconeLogo = new JLabel("💜");
-        iconeLogo.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 38));
-        logoCirculo.add(iconeLogo);
+        LogoRedeLilas logo = new LogoRedeLilas(130);
+        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel lblMarca = new JLabel("Rede Lilás");
-        lblMarca.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        lblMarca.setFont(new Font("Segoe UI", Font.BOLD, 28));
         lblMarca.setForeground(Color.WHITE);
         lblMarca.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -116,8 +98,8 @@ public class LoginView extends JFrame {
         lblSlogan.setForeground(new Color(230, 210, 245));
         lblSlogan.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        conteudoSidebar.add(logoCirculo);
-        conteudoSidebar.add(Box.createVerticalStrut(16));
+        conteudoSidebar.add(logo);
+        conteudoSidebar.add(Box.createVerticalStrut(18));
         conteudoSidebar.add(lblMarca);
         conteudoSidebar.add(Box.createVerticalStrut(10));
         conteudoSidebar.add(lblSlogan);
@@ -141,7 +123,7 @@ public class LoginView extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        JLabel lblTitulo = new JLabel("Bem-vinda de volta! 💜");
+        JLabel lblTitulo = new JLabel("Bem-vinda de volta!");
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         lblTitulo.setForeground(COR_TEXTO_TITULO);
         cardLogin.add(lblTitulo, gbc);
@@ -208,7 +190,7 @@ public class LoginView extends JFrame {
             JOptionPane.showMessageDialog(this, "Bem-vinda(o), " + usuario.getNome() + "!");
 
             if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
-                new JanelaAdministrador().setVisible(true);
+                JOptionPane.showMessageDialog(this, "Área administrativa em desenvolvimento.");
             } else {
                 new HomeView(usuario).setVisible(true);
             }

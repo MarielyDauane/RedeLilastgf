@@ -45,11 +45,10 @@ public class PainelFeedRelatos extends JPanel {
         topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
         topo.setOpaque(false);
 
-        // Linha 1: Título + Busca + Botão Compartilhe seu relato
         JPanel linhaHeader = new JPanel(new BorderLayout(14, 0));
         linhaHeader.setOpaque(false);
 
-        JLabel lblTitulo = new JLabel("🏠 Feed de relatos");
+        JLabel lblTitulo = new JLabel("Feed de relatos");
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
         lblTitulo.setForeground(COR_TEXTO_TITULO);
 
@@ -64,7 +63,7 @@ public class PainelFeedRelatos extends JPanel {
                 "arc: 18; background: #FFFFFF; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; margin: 0,12,0,12;");
         txtBusca.addActionListener(e -> atualizarCards());
 
-        JButton btnCompartilhar = new JButton("Compartilhe seu relato ✎");
+        JButton btnCompartilhar = new JButton("+ Compartilhe seu relato");
         btnCompartilhar.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnCompartilhar.setBackground(COR_PRIMARIA);
         btnCompartilhar.setForeground(Color.WHITE);
@@ -79,18 +78,16 @@ public class PainelFeedRelatos extends JPanel {
         linhaHeader.add(lblTitulo, BorderLayout.WEST);
         linhaHeader.add(direitaHeader, BorderLayout.EAST);
 
-        // Linha 2: Banner acolhedor
         JPanel banner = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 10));
         banner.setBackground(new Color(237, 226, 252));
         banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         banner.putClientProperty(FlatClientProperties.STYLE, "arc: 16;");
 
-        JLabel lblBanner = new JLabel("💜 Você não está sozinha. Aqui, todas as histórias merecem ser ouvidas.");
+        JLabel lblBanner = new JLabel("Você não está sozinha. Aqui, todas as histórias merecem ser ouvidas.");
         lblBanner.setFont(new Font("Segoe UI", Font.BOLD, 13));
         lblBanner.setForeground(COR_TEXTO_TITULO);
         banner.add(lblBanner);
 
-        // Linha 3: Pílulas de filtro por categoria
         JPanel barraFiltros = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         barraFiltros.setOpaque(false);
 
@@ -167,7 +164,6 @@ public class PainelFeedRelatos extends JPanel {
         } catch (Exception ignored) {
         }
 
-        // Dados simulados (combinando GerenciadorRelatos + exemplos do mockup para visualização offline)
         listaRelatos = new ArrayList<>();
         for (Relato r : GerenciadorRelatos.relatos) {
             if (r.getStatus() == StatusRelato.APROVADO) {
@@ -181,7 +177,7 @@ public class PainelFeedRelatos extends JPanel {
             r1.setTitulo("Cansaço emocional no semestre");
             r1.setDescricao("Às vezes eu sinto que faço tudo sozinha no laboratório e ninguém valoriza... é cansativo demais.");
             r1.setCategoria(CategoriaRelato.OPRESSAO);
-            r1.setLocal("Campus II - Folha 17");
+            r1.setLocal("Campus II - Bloco B");
             r1.setData(LocalDate.now().minusDays(2));
             r1.setUsuarioAnonimo(true);
             r1.setStatus(StatusRelato.APROVADO);
@@ -189,7 +185,7 @@ public class PainelFeedRelatos extends JPanel {
             Relato r2 = new Relato();
             r2.setIdRelato(2);
             r2.setTitulo("Superação após apoio da rede");
-            r2.setDescricao("Eu consegui! Depois de muito esforço e do acolhimento que recebi aqui, finalmente estou bem. 💜");
+            r2.setDescricao("Eu consegui! Depois de muito esforço e do acolhimento que recebi aqui, finalmente estou bem.");
             r2.setCategoria(CategoriaRelato.OUTRO);
             r2.setLocal("Campus I - Folha 31");
             r2.setData(LocalDate.now().minusDays(3));
@@ -242,7 +238,6 @@ public class PainelFeedRelatos extends JPanel {
         card.setBorder(new EmptyBorder(18, 22, 16, 22));
         card.putClientProperty(FlatClientProperties.STYLE, "arc: 20;");
 
-        // Topo do Card: Avatar + Nome + Data | Tag Categoria
         JPanel topoCard = new JPanel(new BorderLayout());
         topoCard.setOpaque(false);
 
@@ -250,7 +245,7 @@ public class PainelFeedRelatos extends JPanel {
                 ? "Usuária Anônima"
                 : relato.getAutor().getNome();
 
-        JLabel lblAutor = new JLabel("👤  " + nomeExibicao + "  •  " + relato.getData());
+        JLabel lblAutor = new JLabel(nomeExibicao + "  •  " + relato.getData());
         lblAutor.setFont(new Font("Segoe UI", Font.BOLD, 14));
         lblAutor.setForeground(COR_TEXTO_TITULO);
 
@@ -264,7 +259,6 @@ public class PainelFeedRelatos extends JPanel {
         topoCard.add(lblAutor, BorderLayout.WEST);
         topoCard.add(tagCat, BorderLayout.EAST);
 
-        // Corpo do Card
         JTextArea txtCorpo = new JTextArea(relato.getDescricao());
         txtCorpo.setEditable(false);
         txtCorpo.setLineWrap(true);
@@ -273,26 +267,25 @@ public class PainelFeedRelatos extends JPanel {
         txtCorpo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         txtCorpo.setForeground(new Color(55, 45, 70));
 
-        // Rodapé do Card: Curtir + Comentar + Local
         JPanel rodapeCard = new JPanel(new BorderLayout());
         rodapeCard.setOpaque(false);
 
         JPanel acoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         acoes.setOpaque(false);
 
-        JButton btnCurtir = new JButton("♡  Apoiar");
-        btnCurtir.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        JButton btnCurtir = new JButton("Apoiar");
+        btnCurtir.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnCurtir.setForeground(COR_TEXTO_SEC);
         btnCurtir.setContentAreaFilled(false);
         btnCurtir.setBorderPainted(false);
         btnCurtir.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnCurtir.addActionListener(e -> {
-            btnCurtir.setText("💜  Apoiado");
+            btnCurtir.setText("Apoiado");
             btnCurtir.setForeground(COR_PRIMARIA);
         });
 
-        JButton btnComentar = new JButton("💬  Comentar");
-        btnComentar.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        JButton btnComentar = new JButton("Comentar");
+        btnComentar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnComentar.setForeground(COR_TEXTO_SEC);
         btnComentar.setContentAreaFilled(false);
         btnComentar.setBorderPainted(false);
@@ -302,7 +295,7 @@ public class PainelFeedRelatos extends JPanel {
         acoes.add(btnCurtir);
         acoes.add(btnComentar);
 
-        JLabel lblLocal = new JLabel("📍 " + (relato.getLocal() != null ? relato.getLocal() : "UNIFESSPA"));
+        JLabel lblLocal = new JLabel("Local: " + (relato.getLocal() != null ? relato.getLocal() : "UNIFESSPA"));
         lblLocal.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblLocal.setForeground(COR_TEXTO_SEC);
 

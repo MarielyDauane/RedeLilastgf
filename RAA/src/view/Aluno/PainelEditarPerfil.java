@@ -20,7 +20,6 @@ public class PainelEditarPerfil extends JPanel {
     private static final Color COR_FUNDO = new Color(248, 243, 252);
     private static final Color COR_PRIMARIA = new Color(124, 58, 237);
     private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
 
     private final Usuario usuario;
     private final HomeView homeView;
@@ -53,12 +52,11 @@ public class PainelEditarPerfil extends JPanel {
         card.setBorder(new EmptyBorder(28, 34, 28, 34));
         card.putClientProperty(FlatClientProperties.STYLE, "arc: 24;");
 
-        JLabel titulo = new JLabel("⚙ Editar perfil");
+        JLabel titulo = new JLabel("Editar perfil");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
         titulo.setForeground(COR_TEXTO_TITULO);
         card.add(titulo, BorderLayout.NORTH);
 
-        // Corpo: Esquerda (Foto) | Direita (Campos)
         JPanel corpo = new JPanel(new BorderLayout(32, 0));
         corpo.setOpaque(false);
 
@@ -83,7 +81,6 @@ public class PainelEditarPerfil extends JPanel {
         painelFoto.add(Box.createVerticalStrut(12));
         painelFoto.add(btnAlterarFoto);
 
-        // Campos
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -100,7 +97,6 @@ public class PainelEditarPerfil extends JPanel {
         adicionarCampo(form, gbc, "Nome completo", txtNomeCompleto);
         adicionarCampo(form, gbc, "Nome de usuário", txtNomeUsuario);
 
-        // Linha dupla: Email + Telefone
         JPanel linhaContato = new JPanel(new GridLayout(1, 2, 14, 0));
         linhaContato.setOpaque(false);
 
@@ -120,7 +116,6 @@ public class PainelEditarPerfil extends JPanel {
         form.add(linhaContato, gbc);
         gbc.gridy++;
 
-        // Biografia
         gbc.insets = new Insets(0, 0, 4, 0);
         form.add(criarLabel("Biografia"), gbc);
         gbc.gridy++;
@@ -139,11 +134,10 @@ public class PainelEditarPerfil extends JPanel {
         corpo.add(form, BorderLayout.CENTER);
         card.add(corpo, BorderLayout.CENTER);
 
-        // Rodapé: Excluir conta (Esquerda) | Cancelar + Salvar alterações (Direita)
         JPanel rodape = new JPanel(new BorderLayout());
         rodape.setOpaque(false);
 
-        JButton btnExcluir = new JButton("🗑 Excluir conta");
+        JButton btnExcluir = new JButton("Excluir conta");
         btnExcluir.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnExcluir.setForeground(new Color(220, 38, 38));
         btnExcluir.setContentAreaFilled(false);
@@ -224,7 +218,7 @@ public class PainelEditarPerfil extends JPanel {
             txtEmail.setText(usuario.getEmail());
             txtNomeUsuario.setText("@" + usuario.getNome().toLowerCase().replace(" ", "_"));
         }
-        txtBio.setText("Sonhe, estude, ore e confie. 💜");
+        txtBio.setText("Sonhe, estude, ore e confie.");
 
         try {
             if (usuario != null && usuario.getIdPessoa() > 0) {
@@ -263,7 +257,7 @@ public class PainelEditarPerfil extends JPanel {
         } catch (Exception ignored) {
         }
 
-        JOptionPane.showMessageDialog(this, "Alterações salvas com sucesso! 💜");
+        JOptionPane.showMessageDialog(this, "Alterações salvas com sucesso!");
         homeView.abrirPerfil();
     }
 
@@ -312,10 +306,11 @@ public class PainelEditarPerfil extends JPanel {
                 g2.setColor(new Color(196, 165, 235));
                 g2.fill(circulo);
                 g2.setColor(Color.WHITE);
-                g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 42));
-                FontMetrics fm = g2.getFontMetrics();
-                String ico = "👤";
-                g2.drawString(ico, (tamanho - fm.stringWidth(ico)) / 2, (tamanho + fm.getAscent()) / 2 - 4);
+                int headD = tamanho / 3;
+                g2.fillOval((tamanho - headD) / 2, tamanho / 4, headD, headD);
+                int bodyW = (int) (tamanho * 0.56);
+                int bodyH = (int) (tamanho * 0.36);
+                g2.fillArc((tamanho - bodyW) / 2, (int) (tamanho * 0.60), bodyW, bodyH, 0, 180);
             }
             g2.dispose();
         }
