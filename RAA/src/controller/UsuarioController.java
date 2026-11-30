@@ -19,27 +19,16 @@ public class UsuarioController {
     public Usuario fazerLogin(String email, String senha) {
         if (email == null || email.trim().isEmpty()
                 || senha == null || senha.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Preencha e-mail e senha."
-            );
+            JOptionPane.showMessageDialog(null, "Preencha e-mail e senha.");
             return null;
         }
         Usuario usuario = usuarioDao.autenticar(email, senha);
-        if (usuario != null && usuario.getStatus().equals("PENDENTE")) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Seu cadastro ainda está aguardando aprovação do administrador."
-            );
-
+        if (usuario != null && "PENDENTE".equalsIgnoreCase(usuario.getStatus())) {
+            JOptionPane.showMessageDialog(null, "Seu cadastro ainda está aguardando aprovação do administrador.");
             return null;
         }
         if (usuario == null) {
-            JOptionPane.showMessageDialog(
-                    null,
-                    "E-mail ou senha inválidos."
-            );
+            JOptionPane.showMessageDialog(null, "E-mail ou senha inválidos.");
         }
         return usuario;
     }
@@ -56,45 +45,35 @@ public class UsuarioController {
                 email == null || email.isEmpty() ||
                 senha == null || senha.isEmpty()) {
 
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Por favor, preencha todos os campos."
-            );
+            JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos.");
             return;
         }
 
         Usuario usuario = new Usuario(nome, email, senha);
         usuario.setTipo(tipo);
 
-        usuarioDao.inserir(
-                usuario,
-                dataNascimento,
-                cidade,
-                curso
-        );
+        usuarioDao.inserir(usuario, dataNascimento, cidade, curso);
     }
 
-    public void atualizarUsuario(int id, String nome, String email, String senha) {
+    public void atualizarUsuario(int idPessoa, String nome, String email, String senha) {
         if (nome == null || nome.isEmpty() || email == null || email.isEmpty() || senha == null || senha.isEmpty()) {
             JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Usuario usuario = new Usuario(nome, email, senha);
-        usuario.setId(id);
+        usuario.setIdPessoa(idPessoa);
         usuarioDao.atualizar(usuario);
     }
 
-    public void deletarUsuario(int id) {
+    public void deletarUsuario(int idPessoa) {
         int confirmacao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir este usuário?", "Confirmar Exclusão", JOptionPane.YES_NO_OPTION);
         if (confirmacao == JOptionPane.YES_OPTION) {
-            usuarioDao.deletar(id);
+            usuarioDao.deletar(idPessoa);
         }
     }
 
-    public void aprovarUsuario(int id){
-
-        usuarioDao.aprovarUsuario(id);
-
+    public void aprovarUsuario(int idPessoa) {
+        usuarioDao.aprovarUsuario(idPessoa);
     }
 
     public List<Usuario> listarUsuarios() {

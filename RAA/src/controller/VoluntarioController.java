@@ -6,7 +6,7 @@ import model.Voluntario;
 public class VoluntarioController {
     private VoluntarioDao dao = new VoluntarioDao();
 
-    public void cadastrarVoluntario (String nome, String email, String senha, String contato){
+    public void cadastrarVoluntario(String nome, String email, String senha, String contato) {
         Voluntario voluntario = new Voluntario();
         voluntario.setNome(nome);
         voluntario.setEmail(email);
@@ -16,12 +16,13 @@ public class VoluntarioController {
         dao.cadastrarVoluntario(voluntario);
     }
 
-    public Voluntario mostrarInfos(int idUsuario){
-        return dao.mostrarInfos(idUsuario);
+    public Voluntario mostrarInfos(int idPessoa) {
+        return dao.mostrarInfos(idPessoa);
     }
-    public void atualizarVoluntario(int idUsuario, String nome, String email, String contato) {
+
+    public void atualizarVoluntario(int idPessoa, String nome, String email, String contato) {
         Voluntario voluntario = new Voluntario();
-        voluntario.setId(idUsuario);
+        voluntario.setIdPessoa(idPessoa);
         voluntario.setNome(nome);
         voluntario.setEmail(email);
         voluntario.setContato(contato);
@@ -29,7 +30,7 @@ public class VoluntarioController {
         dao.atualizarVoluntario(voluntario);
     }
 
-    public void deletarVoluntario(int idUsuario) {
-        dao.deletarVoluntario(idUsuario);
+    public void deletarVoluntario(int idPessoa) {
+        dao.deletarVoluntario(idPessoa);
     }
 }

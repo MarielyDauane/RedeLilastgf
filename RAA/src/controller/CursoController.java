@@ -25,23 +25,23 @@ public class CursoController {
         cursoDao.inserir(curso);
     }
 
-    public void atualizarCurso(int id, String nome, Campus campusSelecionado) {
+    public void atualizarCurso(int idCurso, String nome, Campus campusSelecionado) {
         if (nome == null || nome.trim().isEmpty() || campusSelecionado == null) {
             JOptionPane.showMessageDialog(null, "Preencha o nome do curso e selecione um campus válido.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         Curso curso = new Curso(nome, campusSelecionado);
-        curso.setId(id);
+        curso.setIdCurso(idCurso);
 
         cursoDao.atualizar(curso);
     }
 
-    public void deletarCurso(int id) {
+    public void deletarCurso(int idCurso) {
         int confirmacao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir este curso?", "Confirmar Exclusão", JOptionPane.YES_NO_OPTION);
 
         if (confirmacao == JOptionPane.YES_OPTION) {
-            cursoDao.deletar(id);
+            cursoDao.deletar(idCurso);
         }
     }
 

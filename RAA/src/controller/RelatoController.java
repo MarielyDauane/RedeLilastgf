@@ -25,7 +25,7 @@ public class RelatoController {
         relato.setStatus(StatusRelato.PENDENTE);
 
         Aluno autor = new Aluno();
-        autor.setId(idAutor);
+        autor.setIdPessoa(idAutor);
         relato.setAutor(autor);
 
         dao.criarRelato(relato);
@@ -35,9 +35,9 @@ public class RelatoController {
         return dao.mostrarRelatos();
     }
 
-    public void atualizarRelato(int id, String titulo, String descricao, String local, boolean anonimo, String categoria, String status) {
+    public void atualizarRelato(int idRelato, String titulo, String descricao, String local, boolean anonimo, String categoria, String status) {
         Relato relato = new Relato();
-        relato.setId(id);
+        relato.setIdRelato(idRelato);
         relato.setTitulo(titulo);
         relato.setDescricao(descricao);
         relato.setLocal(local);
@@ -49,18 +49,15 @@ public class RelatoController {
         dao.atualizarRelato(relato);
     }
 
-    public void deletarRelato(int id) {
-        dao.deletarRelato(id);
+    public void deletarRelato(int idRelato) {
+        dao.deletarRelato(idRelato);
     }
 
-
-    public void analisarRelato(int id, String novoStatus) {
-        dao.analisarRelato(id, novoStatus.toUpperCase());
+    public void analisarRelato(int idRelato, String novoStatus) {
+        dao.analisarRelato(idRelato, novoStatus.toUpperCase());
     }
 
-    public List<Relato> listarRelatosDoAluno(int idAutor){
-
+    public List<Relato> listarRelatosDoAluno(int idAutor) {
         return dao.listarRelatosDoAluno(idAutor);
-
     }
 }

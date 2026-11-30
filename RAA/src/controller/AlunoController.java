@@ -37,19 +37,19 @@ public class AlunoController {
         }
     }
 
-    public void deletarAluno(int idUsuario) {
-        int confirmacao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir este aluno?", "Confirmar Exclusão", JOptionPane.YES_NO_OPTION);
+    public void deletarAluno(int idPessoa) {
+        int confirmacao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir esta aluna?", "Confirmar Exclusão", JOptionPane.YES_NO_OPTION);
 
         if (confirmacao == JOptionPane.YES_OPTION) {
-            alunoDao.deletar(idUsuario);
+            alunoDao.deletar(idPessoa);
         }
     }
 
-    public void atualizarAluno(int id, String nome, String email, String senha, String dataNascStr, Cidade cidade, Curso curso) {
+    public void atualizarAluno(int idPessoa, String nome, String email, String senha, String dataNascStr, Cidade cidade, Curso curso) {
         try {
             LocalDate dataNascimento = LocalDate.parse(dataNascStr, formatter);
             Aluno aluno = new Aluno(nome, email, senha, dataNascimento, cidade, curso);
-            aluno.setId(id);
+            aluno.setIdPessoa(idPessoa);
 
             alunoDao.atualizar(aluno);
 

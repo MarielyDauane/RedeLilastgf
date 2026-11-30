@@ -24,21 +24,21 @@ public class CidadeController {
         cidadeDao.inserir(cidade);
     }
 
-    public void atualizarCidade(int id, String nome) {
+    public void atualizarCidade(int idCidade, String nome) {
         if (nome == null || nome.trim().isEmpty()) {
             JOptionPane.showMessageDialog(null, "O nome da cidade não pode estar vazio.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        Cidade cidade = new Cidade(id, nome);
+        Cidade cidade = new Cidade(idCidade, nome);
         cidadeDao.atualizar(cidade);
     }
 
-    public void deletarCidade(int id) {
+    public void deletarCidade(int idCidade) {
         int confirmacao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir esta cidade?", "Confirmar Exclusão", JOptionPane.YES_NO_OPTION);
 
         if (confirmacao == JOptionPane.YES_OPTION) {
-            cidadeDao.deletar(id);
+            cidadeDao.deletar(idCidade);
         }
     }
 

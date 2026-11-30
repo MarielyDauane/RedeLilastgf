@@ -10,6 +10,7 @@ import java.util.List;
 
 public class ComentarioController {
     private ComentarioDao dao = new ComentarioDao();
+
     public void adicionarComentario(String texto, boolean anonimo, int idAutor, int idRelato) {
         Comentario comentario = new Comentario();
 
@@ -18,11 +19,11 @@ public class ComentarioController {
         comentario.setData(LocalDate.now());
 
         Aluno autor = new Aluno();
-        autor.setId(idAutor);
+        autor.setIdPessoa(idAutor);
         comentario.setAutor(autor);
 
         Relato relato = new Relato();
-        relato.setId(idRelato);
+        relato.setIdRelato(idRelato);
         comentario.setRelato(relato);
 
         dao.adicionarComentario(comentario);
@@ -34,7 +35,7 @@ public class ComentarioController {
 
     public void atualizarComentario(int idComentario, String novoTexto, boolean anonimo) {
         Comentario comentario = new Comentario();
-        comentario.setId(idComentario);
+        comentario.setIdComentario(idComentario);
         comentario.setTexto(novoTexto);
         comentario.setAnonimo(anonimo);
 
@@ -45,4 +46,3 @@ public class ComentarioController {
         dao.deletarComentario(idComentario);
     }
 }
-

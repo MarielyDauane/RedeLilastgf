@@ -24,23 +24,21 @@ public class CampusController {
         campusDao.inserir(campus);
     }
 
-    public void atualizarCampus(int id, String nome) {
+    public void atualizarCampus(int idCampus, String nome) {
         if (nome == null || nome.trim().isEmpty()) {
             JOptionPane.showMessageDialog(null, "O nome do campus não pode estar vazio.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        Campus campus = new Campus(nome);
-        campus.setId(id);
-
+        Campus campus = new Campus(idCampus, nome);
         campusDao.atualizar(campus);
     }
 
-    public void deletarCampus(int id) {
+    public void deletarCampus(int idCampus) {
         int confirmacao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir este campus?", "Confirmar Exclusão", JOptionPane.YES_NO_OPTION);
 
         if (confirmacao == JOptionPane.YES_OPTION) {
-            campusDao.deletar(id);
+            campusDao.deletar(idCampus);
         }
     }
 
