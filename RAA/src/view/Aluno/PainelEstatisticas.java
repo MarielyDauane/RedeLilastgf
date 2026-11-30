@@ -33,7 +33,7 @@ public class PainelEstatisticas extends JPanel {
 
         carregarEstatisticas();
 
-        // Cabeçalho
+
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
@@ -62,7 +62,7 @@ public class PainelEstatisticas extends JPanel {
         header.add(cbPeriodo, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
-        // Corpo: 3 Cards Principais + 2 Gráficos Detalhados
+
         JPanel corpo = new JPanel(new BorderLayout(0, 18));
         corpo.setOpaque(false);
 
@@ -119,7 +119,7 @@ public class PainelEstatisticas extends JPanel {
             localMaisFrequente = Collections.max(contagemPorLocal.entrySet(), Map.Entry.comparingByValue()).getKey();
             tipoMaisFrequente = Collections.max(contagemPorTipo.entrySet(), Map.Entry.comparingByValue()).getKey();
         } else {
-            // Dados consolidados para visualização quando o banco está vazio/offline
+
             totalRelatos = 148;
             localMaisFrequente = "Campus II - Bloco B";
             tipoMaisFrequente = "Assédio Moral";

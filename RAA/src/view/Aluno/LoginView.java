@@ -75,7 +75,7 @@ public class LoginView extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(COR_FUNDO);
 
-        // --- SIDEBAR INSTITUCIONAL COM LOGO ---
+
         JPanel sidebar = new JPanel(new GridBagLayout());
         sidebar.setBackground(COR_SIDEBAR);
         sidebar.setPreferredSize(new Dimension(300, 0));
@@ -107,7 +107,7 @@ public class LoginView extends JFrame {
         sidebar.add(conteudoSidebar);
         root.add(sidebar, BorderLayout.WEST);
 
-        // --- ÁREA CENTRAL COM CARD ---
+
         JPanel areaCentral = new JPanel(new GridBagLayout());
         areaCentral.setBackground(COR_FUNDO);
         areaCentral.setBorder(new EmptyBorder(30, 40, 30, 40));

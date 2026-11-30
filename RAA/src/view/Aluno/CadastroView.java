@@ -19,7 +19,7 @@ import java.util.List;
 
 public class CadastroView extends JFrame {
 
-    // Paleta Rede Lilás
+
     private static final Color COR_SIDEBAR = new Color(91, 44, 111);      // Roxo escuro lateral
     private static final Color COR_FUNDO = new Color(248, 243, 252);      // Lilás bem claro
     private static final Color COR_PRIMARIA = new Color(124, 58, 237);    // Roxo vibrante botões
@@ -166,7 +166,7 @@ public class CadastroView extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(COR_FUNDO);
 
-        // --- SIDEBAR ESQUERDA ---
+        //SIDEBAR ESQUERDA
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(COR_SIDEBAR);
         sidebar.setPreferredSize(new Dimension(220, 0));
@@ -222,7 +222,7 @@ public class CadastroView extends JFrame {
 
         root.add(sidebar, BorderLayout.WEST);
 
-        // --- ÁREA PRINCIPAL ---
+        // ÁREA PRINCIPAL
         JPanel areaCentral = new JPanel(new GridBagLayout());
         areaCentral.setBackground(COR_FUNDO);
         areaCentral.setBorder(new EmptyBorder(24, 32, 24, 32));
@@ -251,11 +251,11 @@ public class CadastroView extends JFrame {
 
         cardFormulario.add(cabecalho, BorderLayout.NORTH);
 
-        // Corpo com 2 Colunas
+
         JPanel colunas = new JPanel(new GridLayout(1, 2, 28, 0));
         colunas.setOpaque(false);
 
-        // COLUNA 1: Informações da conta
+
         JPanel colEsquerda = new JPanel(new GridBagLayout());
         colEsquerda.setOpaque(false);
         GridBagConstraints g1 = new GridBagConstraints();
@@ -298,7 +298,7 @@ public class CadastroView extends JFrame {
         g1.insets = new Insets(0, 0, 8, 0);
         colEsquerda.add(txtConfirmarSenha, g1);
 
-        // COLUNA 2: Informações adicionais
+
         JPanel colDireita = new JPanel(new GridBagLayout());
         colDireita.setOpaque(false);
         GridBagConstraints g2 = new GridBagConstraints();
@@ -345,7 +345,7 @@ public class CadastroView extends JFrame {
         colunas.add(colDireita);
         cardFormulario.add(colunas, BorderLayout.CENTER);
 
-        // Rodapé do Card
+
         JPanel rodape = new JPanel();
         rodape.setLayout(new BoxLayout(rodape, BoxLayout.Y_AXIS));
         rodape.setOpaque(false);
@@ -383,7 +383,7 @@ public class CadastroView extends JFrame {
     }
 
     private void configurarEventos() {
-        // Filtra os cursos automaticamente sempre que mudar o Campus
+
         cbCampus.addActionListener(e -> filtrarCursosPorCampus());
 
         btnVoltar.addActionListener(e -> {
@@ -470,7 +470,7 @@ public class CadastroView extends JFrame {
                 return;
             }
         } catch (Exception ignored) {
-            // Sem banco conectado: usa fallback local
+
         }
 
         Cidade maraba = new Cidade();
@@ -493,7 +493,7 @@ public class CadastroView extends JFrame {
                 return;
             }
         } catch (Exception ignored) {
-            // Sem banco conectado: usa fallback local
+
         }
 
         String[] nomesCampi = {"Campus 1", "Campus 2", "Campus 3"};
@@ -516,10 +516,10 @@ public class CadastroView extends JFrame {
                 return;
             }
         } catch (Exception ignored) {
-            // Sem banco conectado: usa fallback local
+
         }
 
-        // Campus 1 (Folha 31) -> campus_id = 1
+
         adicionarCursosOffline(1, new String[]{
                 "Artes Visuais",
                 "Ciências Biológicas",
@@ -534,7 +534,7 @@ public class CadastroView extends JFrame {
                 "Química"
         });
 
-        // Campus 2 (Folha 17) -> campus_id = 2
+
         adicionarCursosOffline(2, new String[]{
                 "Engenharia Civil",
                 "Engenharia da Computação",
@@ -547,7 +547,7 @@ public class CadastroView extends JFrame {
                 "Sistemas de Informação"
         });
 
-        // Campus 3 (Cidade Jardim) -> campus_id = 3
+
         adicionarCursosOffline(3, new String[]{
                 "Administração",
                 "Agronomia",
@@ -573,7 +573,7 @@ public class CadastroView extends JFrame {
             Curso curso = new Curso();
             curso.setIdCurso(todosCursos.size() + 1);
             curso.setNome(nomeCurso);
-            curso.setCampus(campusObj); // Se no seu model Curso o campo for int, troque por: curso.setCampusId(campusId);
+            curso.setCampus(campusObj);
             todosCursos.add(curso);
         }
     }
@@ -587,12 +587,10 @@ public class CadastroView extends JFrame {
         }
 
         for (Curso curso : todosCursos) {
-            // Verifica se o curso pertence ao campus selecionado (por ID ou objeto Campus)
+
             boolean mesmoCampus = curso.getCampus() != null
                     && curso.getCampus().getIdCampus() == campusSelecionado.getIdCampus();
 
-            // Se no seu model Curso você usar int campusId em vez de objeto Campus, use:
-            // boolean mesmoCampus = curso.getCampusId() == campusSelecionado.getIdCampus();
 
             if (mesmoCampus) {
                 cbCurso.addItem(curso);
