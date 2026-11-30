@@ -192,7 +192,7 @@ public class PainelGerenciarRelatos extends JPanel {
     private void preencherTabela(List<Relato> lista) {
         model.setRowCount(0);
         for (Relato r : lista) {
-            model.addRow(new Object[]{r.getId(), r.getTitulo(), r.getCategoria().name(), r.getLocal(), r.getStatus().name()});
+            model.addRow(new Object[]{r.getIdRelato(), r.getTitulo(), r.getCategoria().name(), r.getLocal(), r.getStatus().name()});
         }
     }
 
@@ -206,7 +206,7 @@ public class PainelGerenciarRelatos extends JPanel {
     }
 
     private Relato encontrarRelatoPorId(int id) {
-        for (Relato r : todosOsRelatos) { if (r.getId() == id) return r; }
+        for (Relato r : todosOsRelatos) { if (r.getIdRelato() == id) return r; }
         return null;
     }
 }

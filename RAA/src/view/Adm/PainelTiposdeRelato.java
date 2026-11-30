@@ -91,7 +91,7 @@ public class PainelTiposdeRelato extends JPanel {
         model.setRowCount(0);
         for (Relato r : lista) {
             model.addRow(new Object[]{
-                    r.getId(),
+                    r.getIdRelato(),
                     r.getTitulo(),
                     r.getCategoria().name(),
                     r.getLocal(),

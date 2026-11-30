@@ -159,7 +159,7 @@ public class PainelTelaInicial extends JPanel {
         btnApagarRelato.addActionListener(e -> {
             int resposta = JOptionPane.showConfirmDialog(janelaPai, "Deseja mesmo apagar este relato permanentemente do sistema?", "Moderação de Relato", JOptionPane.YES_NO_OPTION);
             if (resposta == JOptionPane.YES_OPTION) {
-                relatoController.deletarRelato(relato.getId());
+                relatoController.deletarRelato(relato.getIdRelato());
                 carregarFeed();
                 JOptionPane.showMessageDialog(janelaPai, "Relato removido com sucesso!");
             }
@@ -168,7 +168,7 @@ public class PainelTelaInicial extends JPanel {
 
         btnVerComentarios.addActionListener(e -> {
 
-            JOptionPane.showMessageDialog(janelaPai, "Abrindo área de moderação de comentários para o Relato #" + relato.getId() + ".\n(Aqui listaremos os comentários com botão de apagar).");
+            JOptionPane.showMessageDialog(janelaPai, "Abrindo área de moderação de comentários para o Relato #" + relato.getIdRelato() + ".\n(Aqui listaremos os comentários com botão de apagar).");
         });
 
         return card;

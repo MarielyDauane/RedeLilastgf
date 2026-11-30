@@ -600,13 +600,4 @@ public class CadastroView extends JFrame {
         }
     }
 
-    public static void main(String[] args) {
-        try {
-            FlatLightLaf.setup();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-
-        SwingUtilities.invokeLater(() -> new CadastroView().setVisible(true));
-    }
 }
