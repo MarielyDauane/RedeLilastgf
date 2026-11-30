@@ -83,9 +83,6 @@ UPDATE usuario
 SET status = 'APROVADO'
 WHERE tipo = 'ADMINISTRADOR';
 
-USE RL1;
-
-
 INSERT INTO cidade (nome) VALUES ('Marabá');
 
 
