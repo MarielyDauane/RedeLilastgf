@@ -2,7 +2,7 @@ package model;
 
 public abstract class Pessoa {
 
-    private int id;
+    private int idPessoa;
     private String nome;
 
     public Pessoa() {
@@ -14,12 +14,12 @@ public abstract class Pessoa {
 
     public abstract void criarConta();
 
-    public int getId() {
-        return id;
+    public int getIdPessoa() {
+        return idPessoa;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setIdPessoa(int idPessoa) {
+        this.idPessoa = idPessoa;
     }
 
     public String getNome() {

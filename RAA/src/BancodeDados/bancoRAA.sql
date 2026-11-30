@@ -83,23 +83,54 @@ UPDATE usuario
 SET status = 'APROVADO'
 WHERE tipo = 'ADMINISTRADOR';
 
-INSERT INTO cidade (nome)
-VALUES ('Marabá');
+USE RL1;
 
 
-INSERT INTO campus (nome)
-VALUES
-('Campus I'),
-('Campus II'),
-('Campus III');
+INSERT INTO cidade (nome) VALUES ('Marabá');
 
-INSERT INTO curso (nome, campus_id)
-VALUES
+
+INSERT INTO campus (nome) VALUES
+ ('Campus 1'),
+('Campus 2'),
+('Campus 3');
+
+INSERT INTO curso (nome, campus_id) VALUES
+
+('Artes Visuais', 1),
+('Ciências Biológicas', 1),
+('Ciências Sociais', 1),
+('Física', 1),
+('Geografia', 1),
+('História', 1),
+('Letras - Inglês', 1),
+('Letras - Língua Portuguesa', 1),
+('Matemática', 1),
+('Pedagogia', 1),
+('Química', 1),
+
+
+('Engenharia Civil', 2),
 ('Engenharia da Computação', 2),
-('Engenharia Mecânica', 2),
+('Engenharia de Materiais', 2),
+('Engenharia de Minas e Meio Ambiente', 2),
 ('Engenharia Elétrica', 2),
-('Sistemas de Informação', 2);
+('Engenharia Mecânica', 2),
+('Engenharia Química', 2),
+('Geologia', 2),
+('Sistemas de Informação', 2),
 
+
+('Administração', 3),
+('Agronomia', 3),
+('Ciências Contábeis', 3),
+('Ciências Econômicas', 3),
+('Direito', 3),
+('Jornalismo', 3),
+('Medicina Veterinária', 3),
+('Psicologia', 3),
+('Saúde Coletiva', 3),
+('Serviço Social', 3),
+('Zootecnia', 3);
 
 CREATE TABLE gestor_institucional (
     id INT AUTO_INCREMENT PRIMARY KEY,

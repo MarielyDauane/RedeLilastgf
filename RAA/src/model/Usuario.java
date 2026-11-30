@@ -2,7 +2,6 @@ package model;
 
 public class Usuario extends Pessoa {
 
-    private int id;
     private String email;
     private String senha;
     private String tipo;
@@ -15,20 +14,13 @@ public class Usuario extends Pessoa {
         super(nome);
         this.email = email;
         this.senha = senha;
-        this.tipo = "ALUNO";
+        this.tipo = "ALUNA";
     }
 
     @Override
     public void criarConta() {
-
-    }
-    public int getId() {
-        return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
     public String getEmail() {
         return email;
     }
@@ -60,5 +52,4 @@ public class Usuario extends Pessoa {
     public void setStatus(String status) {
         this.status = status;
     }
-
 }
