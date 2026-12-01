@@ -422,17 +422,17 @@ public class CadastroView extends JFrame {
                 return;
             }
 
-            String tipo = "ALUNA";
+            String tipo = "ALUNO";
             if (rbAdministrador.isSelected()) {
                 tipo = "ADMINISTRADOR";
             } else if (rbGestor.isSelected()) {
-                tipo = "GESTOR";
+                tipo = "GESTOR_INSTITUCIONAL";
             } else if (rbVoluntario.isSelected()) {
                 tipo = "VOLUNTARIO";
             }
 
             try {
-                usuarioController.inserirUsuario(
+                boolean cadastrado = usuarioController.inserirUsuario(
                         nome,
                         email,
                         senha,
@@ -441,6 +441,10 @@ public class CadastroView extends JFrame {
                         (Cidade) cbCidade.getSelectedItem(),
                         (Curso) cbCurso.getSelectedItem()
                 );
+
+                if (!cadastrado) {
+                    return;
+                }
 
                 JOptionPane.showMessageDialog(
                         this,

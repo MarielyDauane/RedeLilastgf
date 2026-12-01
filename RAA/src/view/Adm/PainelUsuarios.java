@@ -126,7 +126,7 @@ public class PainelUsuarios extends JPanel {
         for (Usuario u : usuarios) {
 
             modelTodos.addRow(new Object[]{
-                    u.getId(),
+                    u.getIdPessoa(),
                     u.getEmail(),
                     u.getTipo(),
                     u.getStatus()
@@ -135,7 +135,7 @@ public class PainelUsuarios extends JPanel {
             if (u.getStatus().equals("PENDENTE")) {
 
                 modelPendentes.addRow(new Object[]{
-                        u.getId(),
+                        u.getIdPessoa(),
                         u.getEmail(),
                         u.getTipo()
                 });

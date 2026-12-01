@@ -33,28 +33,29 @@ public class UsuarioController {
         return usuario;
     }
 
-    public void inserirUsuario(String nome,
-                               String email,
-                               String senha,
-                               String tipo,
-                               String dataNascimento,
-                               Cidade cidade,
-                               Curso curso) {
+    public boolean inserirUsuario(String nome,
+                                  String email,
+                                  String senha,
+                                  String tipo,
+                                  String dataNascimento,
+                                  Cidade cidade,
+                                  Curso curso) {
 
         if (nome == null || nome.isEmpty() ||
                 email == null || email.isEmpty() ||
                 senha == null || senha.isEmpty()) {
 
             JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos.");
-            return;
+            return false;
         }
 
         Usuario usuario = new Usuario(nome, email, senha);
         usuario.setTipo(tipo);
 
-        usuarioDao.inserir(usuario, dataNascimento, cidade, curso);
-    }
+        int id = usuarioDao.inserir(usuario, dataNascimento, cidade, curso);
 
+        return id > 0;
+    }
     public void atualizarUsuario(int idPessoa, String nome, String email, String senha) {
         if (nome == null || nome.isEmpty() || email == null || email.isEmpty() || senha == null || senha.isEmpty()) {
             JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos.", "Aviso", JOptionPane.WARNING_MESSAGE);

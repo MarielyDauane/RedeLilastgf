@@ -10,10 +10,8 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            // 1. Ativa o tema claro moderno do FlatLaf
             FlatLightLaf.setup();
 
-            // 2. Configurações globais para arredondar componentes e combinar com seu tema roxo
             UIManager.put("Button.arc", 20);
             UIManager.put("Component.arc", 15);
             UIManager.put("TextComponent.arc", 15);
@@ -24,7 +22,6 @@ public class Main {
             System.err.println("Erro ao inicializar o FlatLaf: " + e.getMessage());
         }
 
-        // 3. Inicia a interface gráfica
         SwingUtilities.invokeLater(() -> {
             new LoginView().setVisible(true);
         });
