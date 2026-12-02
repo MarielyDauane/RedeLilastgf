@@ -149,7 +149,11 @@ public class LoginView extends JFrame {
             }
 
             JOptionPane.showMessageDialog(this, "Bem-vinda(o), " + usuario.getNome() + "!");
-            new HomeView(usuario).setVisible(true);
+            if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
+                new view.Adm.JanelaAdministrador(model.Administrador.de(usuario)).setVisible(true);
+            } else {
+                new HomeView(usuario).setVisible(true);
+            }
             dispose();
         });
 

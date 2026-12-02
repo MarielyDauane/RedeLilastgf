@@ -1,216 +1,310 @@
 package dao;
 
-import model.Administrador;
-import model.TipoUsuario;
+import model.CategoriaRelato;
+import model.RelatoModeracao;
+import model.ResumoAdministracao;
+import model.StatusCadastro;
+import model.StatusRelato;
+import model.UsuarioGestao;
 import util.Conexao;
+import util.ErroBancoException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Acesso a dados do módulo de administração (Almerindo Neto).
+ *
+ * Regras:
+ *  - Toda decisão grava QUEM decidiu e QUANDO (id_admin_* e data_*).
+ *  - Os UPDATEs só alteram registros que ainda estão aguardando decisão,
+ *    para duas administradoras não moderarem o mesmo item ao mesmo tempo.
+ *  - Erros de banco viram ErroBancoException; a tela mostra com Mensagens.erro.
+ */
 public class AdministradorDao {
 
-    public void cadastrarAdmin(Administrador administrador) {
-        administrador.setTipo(TipoUsuario.ADMINISTRADOR.name());
+    // ------------------------------------------------------------------
+    // Autenticação
+    // ------------------------------------------------------------------
 
-        String sqlPessoa = "INSERT INTO pessoa (nome) VALUES (?)";
-        String sqlUsuario = "INSERT INTO usuario (pessoa_id, email, tipo, senha, status) VALUES (?, ?, ?, ?, 'APROVADO')";
-        String sqlAdmin = "INSERT INTO administrador (usuario_id) VALUES (?)";
-
-        try (Connection conn = Conexao.getConnection()) {
-            conn.setAutoCommit(false);
-
-            try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa, Statement.RETURN_GENERATED_KEYS);
-                 PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
-                 PreparedStatement stmtAdmin = conn.prepareStatement(sqlAdmin)) {
-
-                stmtPessoa.setString(1, administrador.getNome());
-                stmtPessoa.executeUpdate();
-
-                int idPessoaGerado = 0;
-                try (ResultSet generatedKeys = stmtPessoa.getGeneratedKeys()) {
-                    if (generatedKeys.next()) {
-                        idPessoaGerado = generatedKeys.getInt(1);
-                        administrador.setIdPessoa(idPessoaGerado);
-                    }
-                }
-
-                if (idPessoaGerado > 0) {
-                    stmtUsuario.setInt(1, idPessoaGerado);
-                    stmtUsuario.setString(2, administrador.getEmail());
-                    stmtUsuario.setString(3, administrador.getTipo());
-                    stmtUsuario.setString(4, administrador.getSenha());
-                    stmtUsuario.executeUpdate();
-
-                    stmtAdmin.setInt(1, idPessoaGerado);
-                    stmtAdmin.executeUpdate();
-
-                    conn.commit();
-                    System.out.println("Administrador cadastrado com sucesso!");
-                } else {
-                    conn.rollback();
-                    System.out.println("Não foi possível obter o ID da pessoa.");
-                }
-            } catch (SQLException e) {
-                conn.rollback();
-                System.out.println("Erro: " + e.getMessage());
-            }
-        } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
-    }
-
-    public Administrador consultarAdmin(String nome) {
-        String sql = "SELECT p.id_pessoa, p.nome, u.email, u.tipo " +
-                "FROM pessoa p " +
-                "INNER JOIN usuario u ON p.id_pessoa = u.pessoa_id " +
-                "INNER JOIN administrador a ON u.pessoa_id = a.usuario_id " +
-                "WHERE p.nome = ?";
-
-        Administrador administrador = null;
+    /** Confere se o id pertence a uma administradora cadastrada na tabela administrador. */
+    public boolean isAdministrador(int idPessoa) {
+        String sql = "SELECT 1 FROM administrador WHERE id_pessoa = ?";
         try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)) {
-
-            statement.setString(1, nome);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    administrador = new Administrador();
-                    administrador.setIdPessoa(resultSet.getInt("id_pessoa"));
-                    administrador.setNome(resultSet.getString("nome"));
-                    administrador.setEmail(resultSet.getString("email"));
-                }
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
-        return administrador;
-    }
-
-    public void atualizarAdmin(Administrador administrador) {
-        String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
-        String sqlUsuario = "UPDATE usuario SET email = ? WHERE pessoa_id = ?";
-
-        try (Connection conn = Conexao.getConnection()) {
-            conn.setAutoCommit(false);
-
-            try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa);
-                 PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario)) {
-
-                stmtPessoa.setString(1, administrador.getNome());
-                stmtPessoa.setInt(2, administrador.getIdPessoa());
-                stmtPessoa.executeUpdate();
-
-                stmtUsuario.setString(1, administrador.getEmail());
-                stmtUsuario.setInt(2, administrador.getIdPessoa());
-                int linhasAfetadas = stmtUsuario.executeUpdate();
-
-                if (linhasAfetadas > 0) {
-                    conn.commit();
-                    System.out.println("Dados atualizados com sucesso!");
-                } else {
-                    conn.rollback();
-                    System.out.println("Administrador não encontrado");
-                }
-            } catch (SQLException e) {
-                conn.rollback();
-                System.out.println("Erro: " + e.getMessage());
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idPessoa);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
             }
         } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
+            throw new ErroBancoException("Erro ao verificar a administradora.", e);
         }
     }
 
-    public void deletarAdmin(int idPessoa) {
-        String sqlAdmin = "DELETE FROM administrador WHERE usuario_id = ?";
-        String sqlUsuario = "DELETE FROM usuario WHERE pessoa_id = ?";
+    // ------------------------------------------------------------------
+    // Relatos (RFA01, RFA02, RFA06)
+    // ------------------------------------------------------------------
+
+    private static final String SELECT_RELATO = """
+            SELECT r.id_relato, r.titulo, r.descricao, r.local, r.data_envio,
+                   r.usuario_anonimo, r.categoria, r.status, r.autor_id,
+                   r.data_moderacao,
+                   pa.nome  AS nome_autora,
+                   ua.email AS email_autora,
+                   pm.nome  AS nome_moderadora
+              FROM relato r
+              JOIN pessoa  pa ON pa.id_pessoa = r.autor_id
+              JOIN usuario ua ON ua.id_pessoa = r.autor_id
+              LEFT JOIN pessoa pm ON pm.id_pessoa = r.id_admin_moderador
+            """;
+
+    /** Lista relatos com os status informados, do mais recente para o mais antigo. */
+    public List<RelatoModeracao> listarRelatos(StatusRelato... status) {
+        StringBuilder sql = new StringBuilder(SELECT_RELATO);
+        if (status.length > 0) {
+            sql.append(" WHERE r.status IN (").append("?,".repeat(status.length - 1)).append("?)");
+        }
+        sql.append(" ORDER BY r.data_envio DESC");
+
+        List<RelatoModeracao> lista = new ArrayList<>();
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < status.length; i++) {
+                ps.setString(i + 1, status[i].name());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(lerRelato(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao listar relatos.", e);
+        }
+        return lista;
+    }
+
+    /**
+     * RFA01 - aprova ou rejeita um relato que ainda aguarda moderação.
+     * @return false se o relato já tinha sido moderado (por outra pessoa).
+     */
+    public boolean moderarRelato(int idRelato, StatusRelato decisao, int idAdministradora) {
+        String sql = """
+                UPDATE relato
+                   SET status = ?, id_admin_moderador = ?, data_moderacao = NOW()
+                 WHERE id_relato = ?
+                   AND status IN ('PENDENTE', 'EM_ANALISE')
+                """;
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, decisao.name());
+            ps.setInt(2, idAdministradora);
+            ps.setInt(3, idRelato);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao moderar o relato.", e);
+        }
+    }
+
+    /**
+     * RFA02 - exclui um relato já moderado (aprovado ou rejeitado).
+     * Os comentários do relato saem junto (ON DELETE CASCADE em comentario).
+     */
+    public boolean excluirRelato(int idRelato) {
+        String sql = "DELETE FROM relato WHERE id_relato = ? AND status IN ('APROVADO', 'REJEITADO')";
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idRelato);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao excluir o relato.", e);
+        }
+    }
+
+    private RelatoModeracao lerRelato(ResultSet rs) throws SQLException {
+        RelatoModeracao r = new RelatoModeracao();
+        r.setIdRelato(rs.getInt("id_relato"));
+        r.setTitulo(rs.getString("titulo"));
+        r.setDescricao(rs.getString("descricao"));
+        r.setLocal(rs.getString("local"));
+        r.setDataEnvio(dataHora(rs.getTimestamp("data_envio")));
+        r.setAnonimo(rs.getBoolean("usuario_anonimo"));
+        r.setCategoria(CategoriaRelato.valueOf(rs.getString("categoria")));
+        r.setStatus(StatusRelato.valueOf(rs.getString("status")));
+        r.setIdAutora(rs.getInt("autor_id"));
+        r.setNomeAutora(rs.getString("nome_autora"));
+        r.setEmailAutora(rs.getString("email_autora"));
+        r.setNomeModeradora(rs.getString("nome_moderadora"));
+        r.setDataModeracao(dataHora(rs.getTimestamp("data_moderacao")));
+        return r;
+    }
+
+    // ------------------------------------------------------------------
+    // Contas (RFA03, RFA04)
+    // ------------------------------------------------------------------
+
+    /** Lista todas as contas com curso (se for aluna), quem analisou e total de relatos. */
+    public List<UsuarioGestao> listarUsuarios() {
+        String sql = """
+                SELECT u.id_pessoa, p.nome, u.email, u.tipo, u.status,
+                       u.data_cadastro, u.data_analise,
+                       c.nome  AS curso,
+                       pa.nome AS analisado_por,
+                       (SELECT COUNT(*) FROM relato r WHERE r.autor_id = u.id_pessoa) AS total_relatos
+                  FROM usuario u
+                  JOIN pessoa p       ON p.id_pessoa = u.id_pessoa
+                  LEFT JOIN aluno al  ON al.id_pessoa = u.id_pessoa
+                  LEFT JOIN curso c   ON c.id_curso = al.curso_id
+                  LEFT JOIN pessoa pa ON pa.id_pessoa = u.id_admin_analise
+                 ORDER BY u.data_cadastro DESC
+                """;
+        List<UsuarioGestao> lista = new ArrayList<>();
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                UsuarioGestao u = new UsuarioGestao();
+                u.setIdPessoa(rs.getInt("id_pessoa"));
+                u.setNome(rs.getString("nome"));
+                u.setEmail(rs.getString("email"));
+                u.setTipo(rs.getString("tipo"));
+                u.setStatus(StatusCadastro.de(rs.getString("status")));
+                u.setDataCadastro(dataHora(rs.getTimestamp("data_cadastro")));
+                u.setDataAnalise(dataHora(rs.getTimestamp("data_analise")));
+                u.setCurso(rs.getString("curso"));
+                u.setNomeAnalisadoPor(rs.getString("analisado_por"));
+                u.setTotalRelatos(rs.getInt("total_relatos"));
+                lista.add(u);
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao listar usuárias.", e);
+        }
+        return lista;
+    }
+
+    /**
+     * RFA04 - aprova ou rejeita um pedido de criação de conta.
+     * Contas de administração não passam por aqui.
+     */
+    public boolean analisarCadastro(int idPessoa, StatusCadastro decisao, int idAdministradora) {
+        String sql = """
+                UPDATE usuario
+                   SET status = ?, id_admin_analise = ?, data_analise = NOW()
+                 WHERE id_pessoa = ?
+                   AND tipo <> 'ADMINISTRADOR'
+                """;
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, decisao.name());
+            ps.setInt(2, idAdministradora);
+            ps.setInt(3, idPessoa);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao analisar o cadastro.", e);
+        }
+    }
+
+    /**
+     * RFA03 - exclui a conta e o perfil de uma usuária.
+     * Em uma transação: apaga os relatos dela (comentários vão junto) e depois
+     * a pessoa; usuario, perfil, aluno, participações e mensagens saem por CASCADE.
+     */
+    public void excluirConta(int idPessoa) {
+        String sqlVerifica = "SELECT tipo FROM usuario WHERE id_pessoa = ?";
+        String sqlRelatos = "DELETE FROM relato WHERE autor_id = ?";
         String sqlPessoa = "DELETE FROM pessoa WHERE id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection()) {
             conn.setAutoCommit(false);
-
-            try (PreparedStatement stmtAdmin = conn.prepareStatement(sqlAdmin);
-                 PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
-                 PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa)) {
-
-                stmtAdmin.setInt(1, idPessoa);
-                stmtAdmin.executeUpdate();
-
-                stmtUsuario.setInt(1, idPessoa);
-                stmtUsuario.executeUpdate();
-
-                stmtPessoa.setInt(1, idPessoa);
-                int linhasAfetadas = stmtPessoa.executeUpdate();
-
-                if (linhasAfetadas > 0) {
-                    conn.commit();
-                    System.out.println("Administrador removido!");
-                } else {
-                    conn.rollback();
-                    System.out.println("Administrador não encontrado.");
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(sqlVerifica)) {
+                    ps.setInt(1, idPessoa);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new IllegalArgumentException("Esta conta não existe mais.");
+                        }
+                        if ("ADMINISTRADOR".equalsIgnoreCase(rs.getString("tipo"))) {
+                            throw new IllegalArgumentException("Contas de administração não podem ser excluídas por este painel.");
+                        }
+                    }
                 }
+                try (PreparedStatement ps = conn.prepareStatement(sqlRelatos)) {
+                    ps.setInt(1, idPessoa);
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = conn.prepareStatement(sqlPessoa)) {
+                    ps.setInt(1, idPessoa);
+                    ps.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLIntegrityConstraintViolationException e) {
+                conn.rollback();
+                throw new IllegalArgumentException(
+                        "Não foi possível excluir: esta conta ainda é criadora de comunidades ou autora de comunicados.");
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao excluir a conta.", e);
+        }
+    }
 
-            } catch (SQLException e) {
-                System.out.println("Erro: " + e.getMessage());
-                try {
-                    conn.rollback();
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
+    // ------------------------------------------------------------------
+    // Painel inicial
+    // ------------------------------------------------------------------
+
+    public ResumoAdministracao carregarResumo() {
+        ResumoAdministracao resumo = new ResumoAdministracao();
+        try (Connection conn = Conexao.getConnection();
+             Statement st = conn.createStatement()) {
+
+            try (ResultSet rs = st.executeQuery("SELECT status, COUNT(*) FROM relato GROUP BY status")) {
+                while (rs.next()) {
+                    resumo.getRelatosPorStatus().put(StatusRelato.valueOf(rs.getString(1)), rs.getInt(2));
                 }
             }
-
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT categoria, COUNT(*) FROM relato WHERE status = 'APROVADO' GROUP BY categoria")) {
+                while (rs.next()) {
+                    resumo.getAprovadosPorCategoria().put(CategoriaRelato.valueOf(rs.getString(1)), rs.getInt(2));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("""
+                    SELECT SUM(status = 'PENDENTE'),
+                           SUM(status = 'PENDENTE' AND data_cadastro < NOW() - INTERVAL 24 HOUR),
+                           SUM(status = 'APROVADO' AND tipo <> 'ADMINISTRADOR')
+                      FROM usuario
+                    """)) {
+                if (rs.next()) {
+                    resumo.setCadastrosPendentes(rs.getInt(1));
+                    resumo.setCadastrosAtrasados(rs.getInt(2));
+                    resumo.setUsuariasAtivas(rs.getInt(3));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("""
+                    SELECT AVG(TIMESTAMPDIFF(MINUTE, data_envio, data_moderacao)) / 60
+                      FROM relato WHERE data_moderacao IS NOT NULL
+                    """)) {
+                if (rs.next()) {
+                    double horas = rs.getDouble(1);
+                    resumo.setHorasMediaModeracao(rs.wasNull() ? null : horas);
+                }
+            }
         } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
+            throw new ErroBancoException("Erro ao carregar o resumo do painel.", e);
         }
+        return resumo;
     }
 
-    public void validarUsuario(String nome, String novoTipo) {
-        String sql = "UPDATE usuario u " +
-                "INNER JOIN pessoa p ON u.pessoa_id = p.id_pessoa " +
-                "SET u.tipo = ? " +
-                "WHERE p.nome = ?";
-        try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)) {
-
-            statement.setString(1, novoTipo);
-            statement.setString(2, nome);
-            statement.executeUpdate();
-
-            System.out.println("Usuário validado com sucesso!");
-
-        } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
-    }
-
-    public void analisarRelato(int idRelato, String novoStatus) {
-        String sql = "UPDATE relato SET status = ? WHERE id_relato = ?";
-        try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)) {
-
-            statement.setString(1, novoStatus);
-            statement.setInt(2, idRelato);
-            statement.executeUpdate();
-
-            System.out.println("Status do relato atualizado para: " + novoStatus);
-
-        } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
-    }
-
-    public void removerRelato(int idRelato) {
-        String sql = "DELETE FROM relato WHERE id_relato = ?";
-        try (Connection conn = Conexao.getConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)) {
-
-            statement.setInt(1, idRelato);
-            statement.executeUpdate();
-        } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
+    private static LocalDateTime dataHora(Timestamp ts) {
+        return ts == null ? null : ts.toLocalDateTime();
     }
 }
