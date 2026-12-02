@@ -192,7 +192,7 @@ public class LoginView extends JFrame {
             if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
                 JOptionPane.showMessageDialog(this, "Área administrativa em desenvolvimento.");
             } else {
-                new HomeView(usuario).setVisible(true);
+                new HomeView(usuario).setVisible(true); // LEMBRAR DE ARRUMAR AQ!
             }
             dispose();
         });

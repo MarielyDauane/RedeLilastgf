@@ -1,9 +1,9 @@
 package view.Aluno;
 
 import com.formdev.flatlaf.FlatClientProperties;
-import com.formdev.flatlaf.FlatLightLaf;
 import model.Relato;
 import model.Usuario;
+import view.Comunidade.PainelComunidades;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -18,9 +18,11 @@ public class HomeView extends JFrame {
 
     private JPanel centroPanel;
     private final Usuario usuario;
+    private PainelComunidades painelComunidades;
 
     private JButton btnInicio;
     private JButton btnPublicarRelato;
+    private JButton btnComunidade;
     private JButton btnEstatisticas;
     private JButton btnMeuPerfil;
     private JButton btnSair;
@@ -66,12 +68,14 @@ public class HomeView extends JFrame {
 
         btnInicio = criarBotaoMenu("Início");
         btnPublicarRelato = criarBotaoMenu("Publicar relato");
+        btnComunidade = criarBotaoMenu("Comunidade");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
         btnMeuPerfil = criarBotaoMenu("Meu perfil");
 
         JButton[] botoesNavegacao = {
                 btnInicio,
                 btnPublicarRelato,
+                btnComunidade,
                 btnEstatisticas,
                 btnMeuPerfil
         };
@@ -119,6 +123,14 @@ public class HomeView extends JFrame {
         trocarTela(new PainelPublicarRelato(usuario, this), btnPublicarRelato);
     }
 
+    public void abrirComunidade() {
+        if (painelComunidades == null) {
+            painelComunidades = new PainelComunidades(usuario);
+        }
+        trocarTela(painelComunidades, btnComunidade);
+        painelComunidades.recarregar();
+    }
+
     public void abrirComentarios(Relato relato) {
         trocarTela(new PainelComentarios(usuario, relato, this), btnInicio);
     }
@@ -132,12 +144,16 @@ public class HomeView extends JFrame {
     }
 
     private void trocarTela(JPanel novoPainel, JButton botaoAtivo) {
+        if (painelComunidades != null && novoPainel != painelComunidades) {
+            painelComunidades.pausar();
+        }
+
         centroPanel.removeAll();
         centroPanel.add(novoPainel, BorderLayout.CENTER);
         centroPanel.revalidate();
         centroPanel.repaint();
 
-        JButton[] todos = {btnInicio, btnPublicarRelato, btnEstatisticas, btnMeuPerfil};
+        JButton[] todos = {btnInicio, btnPublicarRelato, btnComunidade, btnEstatisticas, btnMeuPerfil};
         for (JButton b : todos) {
             b.setBackground(COR_SIDEBAR_ITEM);
             b.setForeground(new Color(240, 230, 250));
@@ -154,14 +170,17 @@ public class HomeView extends JFrame {
     private void configurarEventos() {
         btnInicio.addActionListener(e -> abrirFeed());
         btnPublicarRelato.addActionListener(e -> abrirPublicarRelato());
+        btnComunidade.addActionListener(e -> abrirComunidade());
         btnEstatisticas.addActionListener(e ->
                 trocarTela(new PainelEstatisticas(usuario), btnEstatisticas));
         btnMeuPerfil.addActionListener(e -> abrirPerfil());
 
         btnSair.addActionListener(e -> {
+            if (painelComunidades != null) {
+                painelComunidades.pausar();
+            }
             dispose();
             new LoginView().setVisible(true);
         });
     }
-
 }
