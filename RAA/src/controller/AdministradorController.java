@@ -1,10 +1,7 @@
 package controller;
 
-import model.RelatoModeracao;
-import model.ResumoAdministracao;
-import model.StatusCadastro;
-import model.StatusRelato;
-import model.UsuarioGestao;
+import dao.AdministradorDao;
+import model.*;
 
 import java.util.List;
 
