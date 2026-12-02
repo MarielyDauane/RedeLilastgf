@@ -195,6 +195,95 @@ INSERT INTO curso (nome, campus_id) VALUES
                                         ('Zootecnia', 3);
 
 
+-- =====================================================================
+-- MÓDULO DO ADMINISTRADOR (responsável: Almerindo Neto)
+-- Requisitos: RFA01 a RFA06, RNFA02, RNA01.
+-- Precisa ficar DEPOIS das tabelas usuario e relato.
+-- =====================================================================
 
+-- ---------------------------------------------------------------------
+-- 1. ADMINISTRADOR: especialização de USUARIO (mesmo id_pessoa)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS administrador (
+    id_pessoa INT PRIMARY KEY,
+    CONSTRAINT fk_administrador_usuario
+        FOREIGN KEY (id_pessoa) REFERENCES usuario(id_pessoa)
+        ON DELETE CASCADE
+);
 
+-- Usuários que já foram cadastrados como ADMINISTRADOR passam a ter a linha
+-- correspondente na tabela de especialização.
+INSERT IGNORE INTO administrador (id_pessoa)
+SELECT id_pessoa FROM usuario WHERE tipo = 'ADMINISTRADOR';
 
+-- ---------------------------------------------------------------------
+-- 2. USUARIO: análise de cadastro (RFA04)
+--    - status ganha REJEITADO
+--    - data_cadastro: quando o pedido foi feito (RNFA02: analisar em até 24h)
+--    - guarda QUAL administrador analisou e QUANDO
+-- ---------------------------------------------------------------------
+ALTER TABLE usuario
+    MODIFY COLUMN status ENUM('PENDENTE', 'APROVADO', 'REJEITADO') NOT NULL DEFAULT 'PENDENTE',
+    ADD COLUMN data_cadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ADD COLUMN id_admin_analise INT NULL,
+    ADD COLUMN data_analise DATETIME NULL,
+    ADD CONSTRAINT fk_usuario_admin_analise
+        FOREIGN KEY (id_admin_analise) REFERENCES administrador(id_pessoa)
+        ON DELETE SET NULL;
+
+-- ---------------------------------------------------------------------
+-- 3. RELATO: moderação (RFA01, RFA02) e limite diário (RNA01)
+--    - data_envio com hora (a coluna "data" do grupo é só DATE)
+--    - guarda QUAL administrador moderou e QUANDO
+-- ---------------------------------------------------------------------
+ALTER TABLE relato
+    ADD COLUMN data_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ADD COLUMN id_admin_moderador INT NULL,
+    ADD COLUMN data_moderacao DATETIME NULL,
+    ADD CONSTRAINT fk_relato_admin_moderador
+        FOREIGN KEY (id_admin_moderador) REFERENCES administrador(id_pessoa)
+        ON DELETE SET NULL;
+
+CREATE INDEX idx_relato_status ON relato (status, data_envio);
+CREATE INDEX idx_relato_autor_envio ON relato (autor_id, data_envio);
+
+-- Observação: não usamos CHECK para exigir id_admin_moderador quando o
+-- status for APROVADO/REJEITADO porque o MySQL não permite CHECK em coluna
+-- usada por FK com ON DELETE SET NULL. Essa regra é garantida no
+-- AdministradorDao (o UPDATE sempre grava status + admin + data juntos).
+
+-- ---------------------------------------------------------------------
+-- 4. RNA01: uma usuária publica no máximo 5 relatos a cada 24 horas
+-- ---------------------------------------------------------------------
+DROP TRIGGER IF EXISTS trg_relato_limite_24h;
+
+DELIMITER $$
+CREATE TRIGGER trg_relato_limite_24h
+BEFORE INSERT ON relato
+FOR EACH ROW
+BEGIN
+    IF (SELECT COUNT(*)
+          FROM relato
+         WHERE autor_id = NEW.autor_id
+           AND data_envio >= NOW() - INTERVAL 24 HOUR) >= 5 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Limite atingido: no máximo 5 relatos a cada 24 horas.';
+    END IF;
+END$$
+DELIMITER ;
+
+-- ---------------------------------------------------------------------
+-- 5. Administrador inicial (para conseguir entrar no painel)
+--    E-mail: admin@redelilas.com | Senha: admin123  -> TROQUE depois.
+--    Não usa IDs fixos: pega o id gerado com LAST_INSERT_ID().
+-- ---------------------------------------------------------------------
+INSERT INTO pessoa (nome)
+SELECT 'Administração Rede Lilás' FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE email = 'admin@redelilas.com');
+
+INSERT INTO usuario (id_pessoa, email, senha, tipo, status)
+SELECT LAST_INSERT_ID(), 'admin@redelilas.com', 'admin123', 'ADMINISTRADOR', 'APROVADO' FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE email = 'admin@redelilas.com');
+
+INSERT IGNORE INTO administrador (id_pessoa)
+SELECT id_pessoa FROM usuario WHERE tipo = 'ADMINISTRADOR';

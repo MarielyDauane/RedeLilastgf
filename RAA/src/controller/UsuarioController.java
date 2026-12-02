@@ -27,6 +27,10 @@ public class UsuarioController {
             JOptionPane.showMessageDialog(null, "Seu cadastro ainda está aguardando aprovação do administrador.");
             return null;
         }
+        if (usuario != null && "REJEITADO".equalsIgnoreCase(usuario.getStatus())) {
+            JOptionPane.showMessageDialog(null, "Seu pedido de cadastro não foi aprovado pela administração.");
+            return null;
+        }
         if (usuario == null) {
             JOptionPane.showMessageDialog(null, "E-mail ou senha inválidos.");
         }
