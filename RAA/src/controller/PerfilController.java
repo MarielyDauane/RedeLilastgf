@@ -10,7 +10,6 @@ public class PerfilController {
         this.perfilDao = new PerfilDao();
     }
 
-    // Método inteligente: se o usuário já tem perfil, atualiza; se não tem, cria!
     public String salvarPerfil(int idPessoa, String nomePerfil, String bio, String fotoCaminho, String telefone) {
         if (nomePerfil == null || nomePerfil.trim().isEmpty()) {
             return "O nome de perfil é obrigatório.";

@@ -211,24 +211,13 @@ public class PainelPublicarRelato extends JPanel {
                     local,
                     chkAnonimo.isSelected(),
                     categoriaEnum,
-                    usuario != null ? usuario.getIdPessoa() : 1
+                    usuario.getIdPessoa()
             );
-        } catch (Exception ignored) {
+            JOptionPane.showMessageDialog(this, "Relato enviado para análise com sucesso!");
+            homeView.abrirFeed();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao salvar relato no banco: " + e.getMessage());
         }
-
-        Relato relato = new Relato();
-        relato.setIdRelato(GerenciadorRelatos.relatos.size() + 1);
-        relato.setTitulo(titulo);
-        relato.setDescricao(descricao);
-        relato.setLocal(local);
-        relato.setUsuarioAnonimo(chkAnonimo.isSelected());
-        relato.setCategoria(CategoriaRelato.valueOf(categoriaEnum));
-        relato.setStatus(StatusRelato.PENDENTE);
-        relato.setData(LocalDate.now());
-        GerenciadorRelatos.relatos.add(relato);
-
-        JOptionPane.showMessageDialog(this, "Relato enviado para análise com sucesso!");
-        homeView.abrirFeed();
     }
 
     private JLabel criarLabel(String texto) {

@@ -160,59 +160,49 @@ public class PainelPerfil extends JPanel {
     }
 
     private void carregarDados() {
+        lblBio.setText("");
         try {
-            if (usuario != null && usuario.getIdPessoa() > 0) {
-                Perfil perfil = perfilController.carregarPerfil(usuario.getIdPessoa());
-                if (perfil != null) {
-                    if (perfil.getNomePerfil() != null && !perfil.getNomePerfil().isEmpty()) {
-                        lblArroba.setText(perfil.getNomePerfil().startsWith("@")
-                                ? perfil.getNomePerfil()
-                                : "@" + perfil.getNomePerfil());
-                    }
-                    if (perfil.getBio() != null && !perfil.getBio().isEmpty()) {
-                        lblBio.setText(perfil.getBio());
-                    }
-                    if (perfil.getFotoCaminho() != null && !perfil.getFotoCaminho().isEmpty()) {
-                        File arq = new File(perfil.getFotoCaminho());
-                        if (arq.exists()) {
-                            lblFoto.setImagem(ImageIO.read(arq));
-                        }
+            Perfil perfil = perfilController.carregarPerfil(usuario.getIdPessoa());
+            if (perfil != null) {
+                if (perfil.getNomePerfil() != null && !perfil.getNomePerfil().isEmpty()) {
+                    lblArroba.setText(perfil.getNomePerfil().startsWith("@")
+                            ? perfil.getNomePerfil()
+                            : "@" + perfil.getNomePerfil());
+                }
+                if (perfil.getBio() != null) {
+                    lblBio.setText(perfil.getBio());
+                }
+                if (perfil.getFotoCaminho() != null && !perfil.getFotoCaminho().isEmpty()) {
+                    File arq = new File(perfil.getFotoCaminho());
+                    if (arq.exists()) {
+                        lblFoto.setImagem(ImageIO.read(arq));
                     }
                 }
             }
-        } catch (Exception ignored) {
-        }
 
-        List<Relato> meus = new ArrayList<>();
-        try {
-            if (usuario != null && usuario.getIdPessoa() > 0) {
-                List<Relato> doBanco = relatoController.listarRelatosDoAluno(usuario.getIdPessoa());
-                if (doBanco != null) meus.addAll(doBanco);
+            List<Relato> meus = relatoController.listarRelatosDoAluno(usuario.getIdPessoa());
+            if (meus == null) meus = new ArrayList<>();
+
+            lblQtdRelatos.setText(String.valueOf(meus.size()));
+            listaMeusRelatosPanel.removeAll();
+
+            if (meus.isEmpty()) {
+                JLabel vazio = new JLabel("Você ainda não publicou nenhum relato.");
+                vazio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+                vazio.setForeground(COR_TEXTO_SEC);
+                listaMeusRelatosPanel.add(vazio);
+            } else {
+                for (Relato r : meus) {
+                    listaMeusRelatosPanel.add(criarMiniCardRelato(r));
+                    listaMeusRelatosPanel.add(Box.createVerticalStrut(10));
+                }
             }
-        } catch (Exception ignored) {
+
+            listaMeusRelatosPanel.revalidate();
+            listaMeusRelatosPanel.repaint();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao carregar dados do perfil: " + e.getMessage());
         }
-
-        if (meus.isEmpty()) {
-            meus.addAll(GerenciadorRelatos.relatos);
-        }
-
-        lblQtdRelatos.setText(String.valueOf(meus.size()));
-        listaMeusRelatosPanel.removeAll();
-
-        if (meus.isEmpty()) {
-            JLabel vazio = new JLabel("Você ainda não publicou nenhum relato.");
-            vazio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            vazio.setForeground(COR_TEXTO_SEC);
-            listaMeusRelatosPanel.add(vazio);
-        } else {
-            for (Relato r : meus) {
-                listaMeusRelatosPanel.add(criarMiniCardRelato(r));
-                listaMeusRelatosPanel.add(Box.createVerticalStrut(10));
-            }
-        }
-
-        listaMeusRelatosPanel.revalidate();
-        listaMeusRelatosPanel.repaint();
     }
 
     private JPanel criarMiniCardRelato(Relato r) {

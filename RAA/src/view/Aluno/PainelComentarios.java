@@ -168,35 +168,14 @@ public class PainelComentarios extends JPanel {
 
     private void carregarComentarios() {
         try {
-            if (relato != null && relato.getIdRelato() > 0) {
-                List<Comentario> doBanco = comentarioController.mostrarComentario(relato.getIdRelato());
-                if (doBanco != null && !doBanco.isEmpty()) {
-                    comentarios = doBanco;
-                    atualizarLista();
-                    return;
-                }
-            }
-        } catch (Exception ignored) {
+            List<Comentario> doBanco = comentarioController.mostrarComentario(relato.getIdRelato());
+            comentarios = (doBanco != null) ? doBanco : new ArrayList<>();
+            atualizarLista();
+        } catch (Exception e) {
+            comentarios = new ArrayList<>();
+            atualizarLista();
+            JOptionPane.showMessageDialog(this, "Erro ao carregar comentários: " + e.getMessage());
         }
-
-        comentarios = new ArrayList<>();
-        Comentario c1 = new Comentario();
-        c1.setTexto("Você não está sozinha! Conte com a gente no campus.");
-        c1.setData(LocalDate.now().minusDays(1));
-        Aluno a1 = new Aluno();
-        a1.setNome("LuaRosa");
-        c1.setAutor(a1);
-
-        Comentario c2 = new Comentario();
-        c2.setTexto("Estamos juntas, qualquer coisa chama no apoio!");
-        c2.setData(LocalDate.now());
-        Aluno a2 = new Aluno();
-        a2.setNome("SonheSempre");
-        c2.setAutor(a2);
-
-        comentarios.add(c1);
-        comentarios.add(c2);
-        atualizarLista();
     }
 
     private void enviarComentario() {
@@ -206,25 +185,13 @@ public class PainelComentarios extends JPanel {
         boolean anonimo = chkAnonimo.isSelected();
 
         try {
-            if (relato != null && usuario != null) {
-                comentarioController.adicionarComentario(texto, anonimo, usuario.getIdPessoa(), relato.getIdRelato());
-            }
-        } catch (Exception ignored) {
+            comentarioController.adicionarComentario(texto, anonimo, usuario.getIdPessoa(), relato.getIdRelato());
+            txtNovoComentario.setText("");
+            carregarComentarios();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao enviar comentário: " + e.getMessage());
         }
-
-        Comentario novo = new Comentario();
-        novo.setTexto(texto);
-        novo.setAnonimo(anonimo);
-        novo.setData(LocalDate.now());
-        Aluno autor = new Aluno();
-        autor.setNome(usuario != null ? usuario.getNome() : "Você");
-        novo.setAutor(autor);
-
-        comentarios.add(0, novo);
-        txtNovoComentario.setText("");
-        atualizarLista();
     }
-
     private void atualizarLista() {
         listaComentariosPanel.removeAll();
         lblContador.setText("Comentários (" + comentarios.size() + ")");

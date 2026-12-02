@@ -99,14 +99,18 @@ public class PainelEstatisticas extends JPanel {
     }
 
     private void carregarEstatisticas() {
-        List<Relato> relatos = new ArrayList<>();
-        try {
-            List<Relato> doBanco = relatoController.mostrarRelatos();
-            if (doBanco != null) relatos.addAll(doBanco);
-        } catch (Exception ignored) {
-        }
+        contagemPorLocal.clear();
+        contagemPorTipo.clear();
 
-        if (relatos.size() >= 3) {
+        try {
+            List<Relato> relatos = relatoController.mostrarRelatos();
+            if (relatos == null || relatos.isEmpty()) {
+                totalRelatos = 0;
+                localMaisFrequente = "Sem registros";
+                tipoMaisFrequente = "Sem registros";
+                return;
+            }
+
             totalRelatos = relatos.size();
             for (Relato r : relatos) {
                 String loc = (r.getLocal() != null && !r.getLocal().isBlank()) ? r.getLocal() : "Não informado";
@@ -118,23 +122,10 @@ public class PainelEstatisticas extends JPanel {
 
             localMaisFrequente = Collections.max(contagemPorLocal.entrySet(), Map.Entry.comparingByValue()).getKey();
             tipoMaisFrequente = Collections.max(contagemPorTipo.entrySet(), Map.Entry.comparingByValue()).getKey();
-        } else {
-
-            totalRelatos = 148;
-            localMaisFrequente = "Campus II - Bloco B";
-            tipoMaisFrequente = "Assédio Moral";
-
-            contagemPorLocal.put("Campus II - Bloco B", 54);
-            contagemPorLocal.put("Campus I - Folha 31", 41);
-            contagemPorLocal.put("Estacionamento / Acesso", 28);
-            contagemPorLocal.put("Biblioteca Central", 15);
-            contagemPorLocal.put("Campus III - Cidade Jardim", 10);
-
-            contagemPorTipo.put("Assédio Moral", 58);
-            contagemPorTipo.put("Assédio Sexual", 36);
-            contagemPorTipo.put("Discriminação", 27);
-            contagemPorTipo.put("Opressão", 17);
-            contagemPorTipo.put("Outros", 10);
+        } catch (Exception e) {
+            totalRelatos = 0;
+            localMaisFrequente = "Erro ao carregar";
+            tipoMaisFrequente = "Erro ao carregar";
         }
     }
 

@@ -156,50 +156,13 @@ public class PainelFeedRelatos extends JPanel {
     private void carregarRelatos() {
         try {
             List<Relato> doBanco = relatoController.mostrarRelatos();
-            if (doBanco != null && !doBanco.isEmpty()) {
-                listaRelatos = doBanco;
-                atualizarCards();
-                return;
-            }
-        } catch (Exception ignored) {
+            listaRelatos = (doBanco != null) ? doBanco : new ArrayList<>();
+            atualizarCards();
+        } catch (Exception e) {
+            listaRelatos = new ArrayList<>();
+            atualizarCards();
+            JOptionPane.showMessageDialog(this, "Erro ao carregar relatos do banco: " + e.getMessage());
         }
-
-        listaRelatos = new ArrayList<>();
-        for (Relato r : GerenciadorRelatos.relatos) {
-            if (r.getStatus() == StatusRelato.APROVADO) {
-                listaRelatos.add(r);
-            }
-        }
-
-        if (listaRelatos.isEmpty()) {
-            Relato r1 = new Relato();
-            r1.setIdRelato(1);
-            r1.setTitulo("Cansaço emocional no semestre");
-            r1.setDescricao("Às vezes eu sinto que faço tudo sozinha no laboratório e ninguém valoriza... é cansativo demais.");
-            r1.setCategoria(CategoriaRelato.OPRESSAO);
-            r1.setLocal("Campus II - Bloco B");
-            r1.setData(LocalDate.now().minusDays(2));
-            r1.setUsuarioAnonimo(true);
-            r1.setStatus(StatusRelato.APROVADO);
-
-            Relato r2 = new Relato();
-            r2.setIdRelato(2);
-            r2.setTitulo("Superação após apoio da rede");
-            r2.setDescricao("Eu consegui! Depois de muito esforço e do acolhimento que recebi aqui, finalmente estou bem.");
-            r2.setCategoria(CategoriaRelato.OUTRO);
-            r2.setLocal("Campus I - Folha 31");
-            r2.setData(LocalDate.now().minusDays(3));
-            r2.setUsuarioAnonimo(false);
-            Aluno a2 = new Aluno();
-            a2.setNome("Flor de Julho");
-            r2.setAutor(a2);
-            r2.setStatus(StatusRelato.APROVADO);
-
-            listaRelatos.add(r1);
-            listaRelatos.add(r2);
-        }
-
-        atualizarCards();
     }
 
     private void atualizarCards() {
