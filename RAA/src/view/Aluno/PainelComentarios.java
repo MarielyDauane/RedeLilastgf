@@ -1,33 +1,27 @@
 package view.Aluno;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import controller.ComentarioController;
-import model.*;
+import model.Comentario;
+import model.Relato;
+import model.Usuario;
+import view.Componentes.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PainelComentarios extends JPanel {
-
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
 
     private final Usuario usuario;
     private final Relato relato;
     private final HomeView homeView;
     private final ComentarioController comentarioController = new ComentarioController();
 
-    private JPanel listaComentariosPanel;
-    private JTextField txtNovoComentario;
-    private JCheckBox chkAnonimo;
-    private JLabel lblContador;
-    private List<Comentario> comentarios = new ArrayList<>();
+    private final ListaVertical listaComentarios = new ListaVertical(8);
+    private final JTextField campo = new JTextField();
+    private final JCheckBox chkAnonimo = new JCheckBox("Comentar anonimamente");
 
     public PainelComentarios(Usuario usuario, Relato relato, HomeView homeView) {
         this.usuario = usuario;
@@ -35,191 +29,139 @@ public class PainelComentarios extends JPanel {
         this.homeView = homeView;
 
         setLayout(new BorderLayout(0, 14));
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setBackground(Tema.FUNDO_APP);
+        setBorder(new EmptyBorder(22, 28, 16, 20));
 
-        montarTopo();
+        montarCabecalho();
         montarCentro();
-        montarRodape();
+        montarBarraEnvio();
         carregarComentarios();
     }
 
-    private void montarTopo() {
+    private void montarCabecalho() {
+        CartaoArredondado cabecalho = new CartaoArredondado(Tema.BRANCO, null, 24, true);
+        cabecalho.setPreenchimento(14, 20);
+        cabecalho.setLayout(new BorderLayout(0, 10));
+
         JPanel topo = new JPanel();
-        topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
         topo.setOpaque(false);
+        topo.setLayout(new BoxLayout(topo, BoxLayout.X_AXIS));
 
-        JPanel barraVoltar = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        barraVoltar.setOpaque(false);
-        JButton btnVoltar = new JButton("← Voltar ao Feed");
-        btnVoltar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnVoltar.setForeground(COR_PRIMARIA);
-        btnVoltar.setContentAreaFilled(false);
-        btnVoltar.setBorderPainted(false);
-        btnVoltar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnVoltar.addActionListener(e -> homeView.abrirFeed());
-        barraVoltar.add(btnVoltar);
-
-        JPanel cardRelato = new JPanel(new BorderLayout(0, 10));
-        cardRelato.setBackground(Color.WHITE);
-        cardRelato.setBorder(new EmptyBorder(18, 22, 18, 22));
-        cardRelato.putClientProperty(FlatClientProperties.STYLE, "arc: 20;");
-
-        JPanel headerRelato = new JPanel(new BorderLayout());
-        headerRelato.setOpaque(false);
+        JButton voltar = Botoes.contorno("Voltar", Tema.PRIMARIA_ESCURA, Icones.seta(16, Tema.PRIMARIA_ESCURA));
+        voltar.addActionListener(e -> homeView.abrirFeed());
 
         String autorNome = (relato != null && !relato.isUsuarioAnonimo() && relato.getAutor() != null)
-                ? relato.getAutor().getNome()
-                : "Usuária Anônima";
-        String dataStr = (relato != null && relato.getData() != null) ? relato.getData().toString() : "Hoje";
+                ? relato.getAutor().getNome() : "Usuária Anônima";
+        String dataStr = (relato != null && relato.getData() != null) ? relato.getData().toString() : "";
 
-        JLabel lblAutor = new JLabel(autorNome + "  •  " + dataStr);
-        lblAutor.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        lblAutor.setForeground(COR_TEXTO_TITULO);
+        JLabel titulo = new JLabel(relato != null && relato.getTitulo() != null ? relato.getTitulo() : "Relato");
+        titulo.setFont(Tema.fonte(Font.BOLD, 18));
+        titulo.setForeground(Tema.PRIMARIA_ESCURA);
 
-        String catTexto = (relato != null && relato.getCategoria() != null)
-                ? relato.getCategoria().name().replace("_", " ")
-                : "RELATO";
-        JLabel tagCat = new JLabel(catTexto);
-        tagCat.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        tagCat.setForeground(COR_PRIMARIA);
-        tagCat.setOpaque(true);
-        tagCat.setBackground(new Color(243, 232, 255));
-        tagCat.setBorder(new EmptyBorder(4, 10, 4, 10));
+        JLabel info = new JLabel(autorNome + "  ·  " + dataStr);
+        info.setFont(Tema.fonte(Font.PLAIN, 13));
+        info.setForeground(Tema.TEXTO_SUAVE);
 
-        headerRelato.add(lblAutor, BorderLayout.WEST);
-        headerRelato.add(tagCat, BorderLayout.EAST);
+        topo.add(voltar);
+        topo.add(Box.createHorizontalStrut(16));
+        topo.add(new Pilha(0).adicionar(titulo, 2).adicionar(info, 0));
+        topo.add(Box.createHorizontalGlue());
 
-        JTextArea txtDesc = new JTextArea(relato != null ? relato.getDescricao() : "");
-        txtDesc.setEditable(false);
-        txtDesc.setLineWrap(true);
-        txtDesc.setWrapStyleWord(true);
-        txtDesc.setOpaque(false);
-        txtDesc.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        txtDesc.setForeground(new Color(55, 45, 70));
+        String cat = (relato != null && relato.getCategoria() != null)
+                ? relato.getCategoria().name().replace("_", " ") : "RELATO";
+        topo.add(new Selo(cat, Tema.PRIMARIA));
 
-        cardRelato.add(headerRelato, BorderLayout.NORTH);
-        cardRelato.add(txtDesc, BorderLayout.CENTER);
+        TextoQuebrado textoRelato = new TextoQuebrado(relato != null ? relato.getDescricao() : "");
+        textoRelato.setFont(Tema.fonte(Font.PLAIN, 14));
+        textoRelato.setForeground(Tema.TEXTO);
 
-        topo.add(barraVoltar);
-        topo.add(Box.createVerticalStrut(8));
-        topo.add(cardRelato);
-
-        add(topo, BorderLayout.NORTH);
+        cabecalho.add(topo, BorderLayout.NORTH);
+        cabecalho.add(textoRelato, BorderLayout.CENTER);
+        add(cabecalho, BorderLayout.NORTH);
     }
 
     private void montarCentro() {
-        JPanel centro = new JPanel(new BorderLayout(0, 10));
-        centro.setOpaque(false);
-
-        lblContador = new JLabel("Comentários");
-        lblContador.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblContador.setForeground(COR_TEXTO_TITULO);
-        centro.add(lblContador, BorderLayout.NORTH);
-
-        listaComentariosPanel = new JPanel();
-        listaComentariosPanel.setLayout(new BoxLayout(listaComentariosPanel, BoxLayout.Y_AXIS));
-        listaComentariosPanel.setBackground(COR_FUNDO);
-
-        JScrollPane scroll = new JScrollPane(listaComentariosPanel);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-
-        centro.add(scroll, BorderLayout.CENTER);
-        add(centro, BorderLayout.CENTER);
+        JScrollPane rolagem = new JScrollPane(listaComentarios);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(24);
+        add(rolagem, BorderLayout.CENTER);
     }
 
-    private void montarRodape() {
-        JPanel rodape = new JPanel(new BorderLayout(10, 6));
-        rodape.setBackground(Color.WHITE);
-        rodape.setBorder(new EmptyBorder(12, 16, 12, 16));
-        rodape.putClientProperty(FlatClientProperties.STYLE, "arc: 18;");
-
-        chkAnonimo = new JCheckBox("Comentar anonimamente");
+    private void montarBarraEnvio() {
         chkAnonimo.setOpaque(false);
-        chkAnonimo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        chkAnonimo.setForeground(COR_TEXTO_SEC);
-        rodape.add(chkAnonimo, BorderLayout.NORTH);
+        chkAnonimo.setFont(Tema.fonte(Font.PLAIN, 12));
+        chkAnonimo.setForeground(Tema.TEXTO_SUAVE);
 
-        txtNovoComentario = new JTextField();
-        txtNovoComentario.setPreferredSize(new Dimension(0, 38));
-        txtNovoComentario.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtNovoComentario.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Escreva uma mensagem de apoio...");
-        txtNovoComentario.putClientProperty(FlatClientProperties.STYLE,
-                "arc: 14; background: #FAF7FD; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; margin: 0,12,0,12;");
-        txtNovoComentario.addActionListener(e -> enviarComentario());
+        campo.putClientProperty("JTextField.placeholderText", "Escreva uma mensagem de apoio...");
+        campo.setMargin(new Insets(10, 14, 10, 14));
+        campo.setFont(Tema.fonte(Font.PLAIN, 14));
+        campo.addActionListener(e -> enviarComentario());
 
-        JButton btnEnviar = new JButton("Enviar");
-        btnEnviar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnEnviar.setBackground(COR_PRIMARIA);
-        btnEnviar.setForeground(Color.WHITE);
-        btnEnviar.setPreferredSize(new Dimension(110, 38));
-        btnEnviar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnEnviar.putClientProperty(FlatClientProperties.STYLE, "arc: 16; borderWidth: 0; focusWidth: 0;");
-        btnEnviar.addActionListener(e -> enviarComentario());
+        JButton botaoEnviar = Botoes.primario("Enviar", Icones.enviar(16, Tema.BRANCO));
+        botaoEnviar.addActionListener(e -> enviarComentario());
 
-        rodape.add(txtNovoComentario, BorderLayout.CENTER);
-        rodape.add(btnEnviar, BorderLayout.EAST);
+        CartaoArredondado barra = new CartaoArredondado(Tema.BRANCO, null, 28, true);
+        barra.setPreenchimento(10, 14);
+        barra.setLayout(new BorderLayout(10, 6));
+        barra.add(chkAnonimo, BorderLayout.NORTH);
+        barra.add(campo, BorderLayout.CENTER);
+        barra.add(botaoEnviar, BorderLayout.EAST);
 
-        add(rodape, BorderLayout.SOUTH);
+        add(barra, BorderLayout.SOUTH);
     }
 
     private void carregarComentarios() {
         try {
             List<Comentario> doBanco = comentarioController.mostrarComentario(relato.getIdRelato());
-            comentarios = (doBanco != null) ? doBanco : new ArrayList<>();
-            atualizarLista();
+            List<CartaoArredondado> itens = new ArrayList<>();
+            if (doBanco != null) {
+                for (Comentario c : doBanco) {
+                    itens.add(criarCartaoComentario(c));
+                }
+            }
+            listaComentarios.setItens(itens, "Nenhum comentário ainda. Deixe a primeira mensagem de apoio!");
         } catch (Exception e) {
-            comentarios = new ArrayList<>();
-            atualizarLista();
-            JOptionPane.showMessageDialog(this, "Erro ao carregar comentários: " + e.getMessage());
+            listaComentarios.setItens(new ArrayList<>(), "Erro ao carregar comentários: " + e.getMessage());
         }
     }
 
+    private CartaoArredondado criarCartaoComentario(Comentario c) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 20, true);
+        card.setPreenchimento(14, 18);
+        card.setLayout(new BorderLayout(14, 0));
+
+        String nome = (c.isAnonimo() || c.getAutor() == null) ? "Usuária Anônima" : c.getAutor().getNome();
+        Color[] par = Tema.parMedalha(nome);
+
+        JPanel esq = new JPanel(new BorderLayout());
+        esq.setOpaque(false);
+        esq.add(new Medalha(40, par[0], par[1], Icones::balao, null), BorderLayout.NORTH);
+
+        JLabel header = new JLabel(nome + "  ·  " + (c.getData() != null ? c.getData() : ""));
+        header.setFont(Tema.fonte(Font.BOLD, 13));
+        header.setForeground(Tema.PRIMARIA_ESCURA);
+
+        TextoQuebrado texto = new TextoQuebrado(c.getTexto());
+        texto.setFont(Tema.fonte(Font.PLAIN, 14));
+        texto.setForeground(Tema.TEXTO);
+
+        card.add(esq, BorderLayout.WEST);
+        card.add(new Pilha(0).adicionar(header, 4).adicionar(texto, 0), BorderLayout.CENTER);
+        return card;
+    }
+
     private void enviarComentario() {
-        String texto = txtNovoComentario.getText().trim();
+        String texto = campo.getText().trim();
         if (texto.isEmpty()) return;
 
-        boolean anonimo = chkAnonimo.isSelected();
-
         try {
-            comentarioController.adicionarComentario(texto, anonimo, usuario.getIdPessoa(), relato.getIdRelato());
-            txtNovoComentario.setText("");
+            comentarioController.adicionarComentario(texto, chkAnonimo.isSelected(), usuario.getIdPessoa(), relato.getIdRelato());
+            campo.setText("");
             carregarComentarios();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Erro ao enviar comentário: " + e.getMessage());
         }
-    }
-    private void atualizarLista() {
-        listaComentariosPanel.removeAll();
-        lblContador.setText("Comentários (" + comentarios.size() + ")");
-
-        for (Comentario c : comentarios) {
-            JPanel card = new JPanel(new BorderLayout(0, 6));
-            card.setBackground(Color.WHITE);
-            card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 95));
-            card.setBorder(new EmptyBorder(12, 18, 12, 18));
-            card.putClientProperty(FlatClientProperties.STYLE, "arc: 16;");
-
-            String nome = (c.isAnonimo() || c.getAutor() == null) ? "Usuária Anônima" : c.getAutor().getNome();
-            JLabel lblHeader = new JLabel(nome + "  •  " + (c.getData() != null ? c.getData() : "Hoje"));
-            lblHeader.setFont(new Font("Segoe UI", Font.BOLD, 13));
-            lblHeader.setForeground(COR_TEXTO_TITULO);
-
-            JLabel lblTexto = new JLabel("<html>" + c.getTexto() + "</html>");
-            lblTexto.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-            lblTexto.setForeground(new Color(60, 50, 75));
-
-            card.add(lblHeader, BorderLayout.NORTH);
-            card.add(lblTexto, BorderLayout.CENTER);
-
-            listaComentariosPanel.add(card);
-            listaComentariosPanel.add(Box.createVerticalStrut(8));
-        }
-
-        listaComentariosPanel.revalidate();
-        listaComentariosPanel.repaint();
     }
 }

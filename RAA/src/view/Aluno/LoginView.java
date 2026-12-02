@@ -4,18 +4,15 @@ import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.FlatLightLaf;
 import controller.UsuarioController;
 import model.Usuario;
+import view.Componentes.Botoes;
+import view.Componentes.CartaoArredondado;
+import view.Componentes.Tema;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class LoginView extends JFrame {
-
-    private static final Color COR_SIDEBAR = new Color(91, 44, 111);
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
 
     private final UsuarioController controller = new UsuarioController();
 
@@ -25,97 +22,61 @@ public class LoginView extends JFrame {
     private JButton btnCriarConta;
 
     public LoginView() {
-        configurarJanela();
+        setTitle("Login - Rede Lilás");
+        setSize(960, 620);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setResizable(false);
+
         inicializarComponentes();
         montarTela();
         configurarEventos();
     }
 
-    private void configurarJanela() {
-        setTitle("Login - Rede Lilás");
-        setSize(950, 620);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setResizable(false);
-    }
-
     private void inicializarComponentes() {
         txtEmail = new JTextField();
-        txtEmail.setPreferredSize(new Dimension(320, 40));
-        txtEmail.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        txtEmail.setPreferredSize(new Dimension(330, 40));
+        txtEmail.setFont(Tema.fonte(Font.PLAIN, 14));
         txtEmail.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "seu.email@unifesspa.edu.br");
         txtEmail.putClientProperty(FlatClientProperties.STYLE,
                 "arc: 14; background: #FAF7FD; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; margin: 0,12,0,12;");
 
         txtSenha = new JPasswordField();
-        txtSenha.setPreferredSize(new Dimension(320, 40));
-        txtSenha.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        txtSenha.setPreferredSize(new Dimension(330, 40));
+        txtSenha.setFont(Tema.fonte(Font.PLAIN, 14));
         txtSenha.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Digite sua senha");
         txtSenha.putClientProperty(FlatClientProperties.STYLE,
                 "arc: 14; background: #FAF7FD; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; showRevealButton: true; margin: 0,12,0,12;");
 
-        btnEntrar = new JButton("Entrar");
-        btnEntrar.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        btnEntrar.setBackground(COR_PRIMARIA);
-        btnEntrar.setForeground(Color.WHITE);
-        btnEntrar.setPreferredSize(new Dimension(320, 42));
-        btnEntrar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnEntrar.putClientProperty(FlatClientProperties.STYLE, "arc: 20; borderWidth: 0; focusWidth: 0;");
+        btnEntrar = Botoes.primario("Entrar", null);
+        btnEntrar.setPreferredSize(new Dimension(330, 42));
 
-        btnCriarConta = new JButton("Criar uma conta");
-        btnCriarConta.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnCriarConta.setBackground(new Color(243, 232, 255));
-        btnCriarConta.setForeground(COR_PRIMARIA);
-        btnCriarConta.setPreferredSize(new Dimension(320, 40));
-        btnCriarConta.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCriarConta.putClientProperty(FlatClientProperties.STYLE, "arc: 20; borderWidth: 0; focusWidth: 0;");
+        btnCriarConta = Botoes.contorno("Criar uma conta", Tema.PRIMARIA_ESCURA);
+        btnCriarConta.setPreferredSize(new Dimension(330, 40));
     }
 
     private void montarTela() {
         JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(COR_FUNDO);
+        root.setBackground(Tema.FUNDO_APP);
 
+        // Lateral esquerda com a arte completa da Rede Lilás em tamanho grande
+        JPanel lateral = new JPanel(new GridBagLayout());
+        lateral.setBackground(new Color(235, 216, 250));
+        lateral.setPreferredSize(new Dimension(380, 0));
+        lateral.setBorder(new EmptyBorder(24, 24, 24, 24));
 
-        JPanel sidebar = new JPanel(new GridBagLayout());
-        sidebar.setBackground(COR_SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(300, 0));
-        sidebar.setBorder(new EmptyBorder(30, 24, 30, 24));
+        LogoRedeLilas bannerLogo = new LogoRedeLilas(330, 460, false);
+        lateral.add(bannerLogo);
+        root.add(lateral, BorderLayout.WEST);
 
-        JPanel conteudoSidebar = new JPanel();
-        conteudoSidebar.setLayout(new BoxLayout(conteudoSidebar, BoxLayout.Y_AXIS));
-        conteudoSidebar.setOpaque(false);
-
-        LogoRedeLilas logo = new LogoRedeLilas(130);
-        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JLabel lblMarca = new JLabel("Rede Lilás");
-        lblMarca.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        lblMarca.setForeground(Color.WHITE);
-        lblMarca.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JLabel lblSlogan = new JLabel("<html><center>Um espaço seguro de acolhimento,<br>escuta e apoio na universidade.</center></html>");
-        lblSlogan.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblSlogan.setForeground(new Color(230, 210, 245));
-        lblSlogan.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        conteudoSidebar.add(logo);
-        conteudoSidebar.add(Box.createVerticalStrut(18));
-        conteudoSidebar.add(lblMarca);
-        conteudoSidebar.add(Box.createVerticalStrut(10));
-        conteudoSidebar.add(lblSlogan);
-
-        sidebar.add(conteudoSidebar);
-        root.add(sidebar, BorderLayout.WEST);
-
-
+        // Área direita com cartão no padrão das telas de Comunidade
         JPanel areaCentral = new JPanel(new GridBagLayout());
-        areaCentral.setBackground(COR_FUNDO);
-        areaCentral.setBorder(new EmptyBorder(30, 40, 30, 40));
+        areaCentral.setBackground(Tema.FUNDO_APP);
+        areaCentral.setBorder(new EmptyBorder(24, 36, 24, 36));
 
-        JPanel cardLogin = new JPanel(new GridBagLayout());
-        cardLogin.setBackground(Color.WHITE);
-        cardLogin.setBorder(new EmptyBorder(36, 44, 36, 44));
-        cardLogin.putClientProperty(FlatClientProperties.STYLE, "arc: 24;");
+        CartaoArredondado cardLogin = new CartaoArredondado(Tema.BRANCO, null, 24, true);
+        cardLogin.setPreenchimento(34, 40);
+        cardLogin.setLayout(new GridBagLayout());
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -124,22 +85,22 @@ public class LoginView extends JFrame {
         gbc.anchor = GridBagConstraints.WEST;
 
         JLabel lblTitulo = new JLabel("Bem-vinda de volta!");
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        lblTitulo.setForeground(COR_TEXTO_TITULO);
+        lblTitulo.setFont(Tema.fonte(Font.BOLD, 26));
+        lblTitulo.setForeground(Tema.PRIMARIA_ESCURA);
         cardLogin.add(lblTitulo, gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(4, 0, 22, 0);
         JLabel lblSubtitulo = new JLabel("Faça login para acessar a Rede Lilás.");
-        lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        lblSubtitulo.setForeground(COR_TEXTO_SEC);
+        lblSubtitulo.setFont(Tema.fonte(Font.PLAIN, 14));
+        lblSubtitulo.setForeground(Tema.TEXTO_SUAVE);
         cardLogin.add(lblSubtitulo, gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 6, 0);
         JLabel lblEmail = new JLabel("E-mail");
-        lblEmail.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblEmail.setForeground(COR_TEXTO_TITULO);
+        lblEmail.setFont(Tema.fonte(Font.BOLD, 13));
+        lblEmail.setForeground(Tema.PRIMARIA_ESCURA);
         cardLogin.add(lblEmail, gbc);
 
         gbc.gridy++;
@@ -149,8 +110,8 @@ public class LoginView extends JFrame {
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 6, 0);
         JLabel lblSenha = new JLabel("Senha");
-        lblSenha.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblSenha.setForeground(COR_TEXTO_TITULO);
+        lblSenha.setFont(Tema.fonte(Font.BOLD, 13));
+        lblSenha.setForeground(Tema.PRIMARIA_ESCURA);
         cardLogin.add(lblSenha, gbc);
 
         gbc.gridy++;
@@ -164,8 +125,8 @@ public class LoginView extends JFrame {
         gbc.gridy++;
         gbc.insets = new Insets(4, 0, 8, 0);
         JLabel lblCadastro = new JLabel("Ainda não faz parte da rede?", SwingConstants.CENTER);
-        lblCadastro.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblCadastro.setForeground(COR_TEXTO_SEC);
+        lblCadastro.setFont(Tema.fonte(Font.PLAIN, 13));
+        lblCadastro.setForeground(Tema.TEXTO_SUAVE);
         cardLogin.add(lblCadastro, gbc);
 
         gbc.gridy++;
@@ -188,12 +149,7 @@ public class LoginView extends JFrame {
             }
 
             JOptionPane.showMessageDialog(this, "Bem-vinda(o), " + usuario.getNome() + "!");
-
-            if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
-                JOptionPane.showMessageDialog(this, "Área administrativa em desenvolvimento.");
-            } else {
-                new HomeView(usuario).setVisible(true); // LEMBRAR DE ARRUMAR AQ!
-            }
+            new HomeView(usuario).setVisible(true);
             dispose();
         });
 
@@ -204,6 +160,4 @@ public class LoginView extends JFrame {
 
         txtSenha.addActionListener(e -> btnEntrar.doClick());
     }
-
-
 }

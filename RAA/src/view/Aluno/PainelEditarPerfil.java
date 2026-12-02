@@ -1,25 +1,20 @@
 package view.Aluno;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import controller.PerfilController;
 import controller.UsuarioController;
 import model.Perfil;
 import model.Usuario;
+import view.Componentes.*;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 
 public class PainelEditarPerfil extends JPanel {
-
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
 
     private final Usuario usuario;
     private final HomeView homeView;
@@ -38,111 +33,72 @@ public class PainelEditarPerfil extends JPanel {
         this.usuario = usuario;
         this.homeView = homeView;
 
-        setLayout(new GridBagLayout());
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setLayout(new BorderLayout());
+        setBackground(Tema.FUNDO_APP);
 
-        montarCard();
+        montarPagina();
         carregarDadosAtuais();
     }
 
-    private void montarCard() {
-        JPanel card = new JPanel(new BorderLayout(0, 18));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(28, 34, 28, 34));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 24;");
+    private void montarPagina() {
+        Pilha pagina = new Pilha(0);
+        pagina.adicionar(LogoRedeLilas.criarBannerHorizontal(
+                "Editar perfil",
+                "Atualize sua foto, nome de exibição, telefone e biografia.",
+                Icones.usuario(24, Color.WHITE)
+        ), 10);
 
-        JLabel titulo = new JLabel("Editar perfil");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        titulo.setForeground(COR_TEXTO_TITULO);
-        card.add(titulo, BorderLayout.NORTH);
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 22, true);
+        card.setPreenchimento(22, 26);
+        card.setLayout(new BorderLayout(28, 16));
 
-        JPanel corpo = new JPanel(new BorderLayout(32, 0));
-        corpo.setOpaque(false);
+        JPanel colFoto = new JPanel();
+        colFoto.setLayout(new BoxLayout(colFoto, BoxLayout.Y_AXIS));
+        colFoto.setOpaque(false);
 
-        JPanel painelFoto = new JPanel();
-        painelFoto.setLayout(new BoxLayout(painelFoto, BoxLayout.Y_AXIS));
-        painelFoto.setOpaque(false);
-        painelFoto.setBorder(new EmptyBorder(10, 10, 0, 10));
-
-        lblFoto = new AvatarCircular(120);
+        lblFoto = new AvatarCircular(116);
         lblFoto.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JButton btnAlterarFoto = new JButton("Alterar foto");
-        btnAlterarFoto.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnAlterarFoto.setBackground(new Color(243, 232, 255));
-        btnAlterarFoto.setForeground(COR_PRIMARIA);
+        JButton btnAlterarFoto = Botoes.contorno("Escolher foto", Tema.PRIMARIA_ESCURA, Icones.imagem(16, Tema.PRIMARIA_ESCURA));
         btnAlterarFoto.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnAlterarFoto.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAlterarFoto.putClientProperty(FlatClientProperties.STYLE, "arc: 16; borderWidth: 0; focusWidth: 0; margin: 6,16,6,16;");
         btnAlterarFoto.addActionListener(e -> escolherFoto());
 
-        painelFoto.add(lblFoto);
-        painelFoto.add(Box.createVerticalStrut(12));
-        painelFoto.add(btnAlterarFoto);
-
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(false);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
+        colFoto.add(lblFoto);
+        colFoto.add(Box.createVerticalStrut(12));
+        colFoto.add(btnAlterarFoto);
 
         txtNomeCompleto = criarCampo("Seu nome completo");
         txtNomeUsuario = criarCampo("@seu_usuario");
         txtEmail = criarCampo("seu.email@unifesspa.edu.br");
         txtTelefone = criarCampo("(94) 99999-9999");
 
-        adicionarCampo(form, gbc, "Nome completo", txtNomeCompleto);
-        adicionarCampo(form, gbc, "Nome de usuário", txtNomeUsuario);
-
         JPanel linhaContato = new JPanel(new GridLayout(1, 2, 14, 0));
         linhaContato.setOpaque(false);
+        linhaContato.add(new Pilha(0).adicionar(rotulo("E-mail"), 4).adicionar(txtEmail, 0));
+        linhaContato.add(new Pilha(0).adicionar(rotulo("Telefone"), 4).adicionar(txtTelefone, 0));
 
-        JPanel pEmail = new JPanel(new BorderLayout(0, 4));
-        pEmail.setOpaque(false);
-        pEmail.add(criarLabel("E-mail"), BorderLayout.NORTH);
-        pEmail.add(txtEmail, BorderLayout.CENTER);
-
-        JPanel pTel = new JPanel(new BorderLayout(0, 4));
-        pTel.setOpaque(false);
-        pTel.add(criarLabel("Telefone"), BorderLayout.NORTH);
-        pTel.add(txtTelefone, BorderLayout.CENTER);
-
-        linhaContato.add(pEmail);
-        linhaContato.add(pTel);
-        gbc.insets = new Insets(0, 0, 12, 0);
-        form.add(linhaContato, gbc);
-        gbc.gridy++;
-
-        gbc.insets = new Insets(0, 0, 4, 0);
-        form.add(criarLabel("Biografia"), gbc);
-        gbc.gridy++;
-        gbc.weighty = 1;
-        gbc.fill = GridBagConstraints.BOTH;
-        txtBio = new JTextArea(3, 30);
+        txtBio = new JTextArea(3, 20);
         txtBio.setLineWrap(true);
         txtBio.setWrapStyleWord(true);
-        txtBio.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtBio.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Conte um pouco sobre você...");
+        txtBio.setMargin(new Insets(8, 12, 8, 12));
+        txtBio.setFont(Tema.fonte(Font.PLAIN, 14));
+        txtBio.putClientProperty("JTextArea.placeholderText", "Conte um pouco sobre você...");
         JScrollPane scrollBio = new JScrollPane(txtBio);
-        scrollBio.setBorder(BorderFactory.createLineBorder(new Color(226, 212, 240)));
-        form.add(scrollBio, gbc);
+        scrollBio.setBorder(BorderFactory.createLineBorder(Tema.BORDA));
 
-        corpo.add(painelFoto, BorderLayout.WEST);
-        corpo.add(form, BorderLayout.CENTER);
-        card.add(corpo, BorderLayout.CENTER);
+        Pilha campos = new Pilha(6);
+        campos.adicionar(rotulo("Nome completo"), 4);
+        campos.adicionar(txtNomeCompleto, 12);
+        campos.adicionar(rotulo("Nome de usuário"), 4);
+        campos.adicionar(txtNomeUsuario, 12);
+        campos.adicionar(linhaContato, 12);
+        campos.adicionar(rotulo("Biografia"), 4);
+        campos.adicionar(scrollBio, 0);
 
         JPanel rodape = new JPanel(new BorderLayout());
         rodape.setOpaque(false);
 
-        JButton btnExcluir = new JButton("Excluir conta");
-        btnExcluir.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnExcluir.setForeground(new Color(220, 38, 38));
-        btnExcluir.setContentAreaFilled(false);
-        btnExcluir.setBorderPainted(false);
-        btnExcluir.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JButton btnExcluir = Botoes.contorno("Excluir conta", Tema.REPROVADO);
         btnExcluir.addActionListener(e -> {
             if (usuario != null) {
                 usuarioController.deletarUsuario(usuario.getIdPessoa());
@@ -151,123 +107,119 @@ public class PainelEditarPerfil extends JPanel {
             }
         });
 
-        JPanel botoesDireita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        botoesDireita.setOpaque(false);
+        JPanel botoesDir = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        botoesDir.setOpaque(false);
 
-        JButton btnCancelar = new JButton("Cancelar");
-        btnCancelar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnCancelar.setBackground(new Color(240, 235, 248));
-        btnCancelar.setForeground(COR_TEXTO_TITULO);
-        btnCancelar.setPreferredSize(new Dimension(115, 40));
-        btnCancelar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCancelar.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
+        JButton btnCancelar = Botoes.contorno("Cancelar", Tema.PRIMARIA_ESCURA);
         btnCancelar.addActionListener(e -> homeView.abrirPerfil());
 
-        JButton btnSalvar = new JButton("Salvar alterações");
-        btnSalvar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnSalvar.setBackground(COR_PRIMARIA);
-        btnSalvar.setForeground(Color.WHITE);
-        btnSalvar.setPreferredSize(new Dimension(160, 40));
-        btnSalvar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnSalvar.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
+        JButton btnSalvar = Botoes.primario("Salvar alterações", Icones.check(16, Tema.BRANCO));
         btnSalvar.addActionListener(e -> salvarAlteracoes());
 
-        botoesDireita.add(btnCancelar);
-        botoesDireita.add(btnSalvar);
+        botoesDir.add(btnCancelar);
+        botoesDir.add(btnSalvar);
 
         rodape.add(btnExcluir, BorderLayout.WEST);
-        rodape.add(botoesDireita, BorderLayout.EAST);
+        rodape.add(botoesDir, BorderLayout.EAST);
+
+        card.add(colFoto, BorderLayout.WEST);
+        card.add(campos, BorderLayout.CENTER);
         card.add(rodape, BorderLayout.SOUTH);
 
-        GridBagConstraints gbcMain = new GridBagConstraints();
-        gbcMain.fill = GridBagConstraints.BOTH;
-        gbcMain.weightx = 1;
-        gbcMain.weighty = 1;
-        add(card, gbcMain);
+        pagina.adicionar(card, 0);
+
+        PainelRolavel corpo = new PainelRolavel(new BorderLayout());
+        corpo.setOpaque(false);
+        corpo.setBorder(new EmptyBorder(22, 28, 16, 20));
+        corpo.add(pagina, BorderLayout.NORTH);
+
+        JScrollPane rolagem = new JScrollPane(corpo);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(28);
+
+        add(rolagem, BorderLayout.CENTER);
     }
 
-    private void adicionarCampo(JPanel form, GridBagConstraints gbc, String label, JTextField campo) {
-        gbc.insets = new Insets(0, 0, 4, 0);
-        form.add(criarLabel(label), gbc);
-        gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        form.add(campo, gbc);
-        gbc.gridy++;
-    }
-
-    private JLabel criarLabel(String texto) {
-        JLabel lbl = new JLabel(texto);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lbl.setForeground(COR_TEXTO_TITULO);
-        return lbl;
+    private JLabel rotulo(String texto) {
+        JLabel l = new JLabel(texto);
+        l.setFont(Tema.fonte(Font.BOLD, 14));
+        l.setForeground(Tema.PRIMARIA_ESCURA);
+        return l;
     }
 
     private JTextField criarCampo(String placeholder) {
         JTextField campo = new JTextField();
-        campo.setPreferredSize(new Dimension(0, 38));
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        campo.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
-        campo.putClientProperty(FlatClientProperties.STYLE,
-                "arc: 14; background: #FAF7FD; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; margin: 0,10,0,10;");
+        campo.putClientProperty("JTextField.placeholderText", placeholder);
+        campo.setMargin(new Insets(8, 12, 8, 12));
         return campo;
     }
 
     private void carregarDadosAtuais() {
+        txtBio.setText("");
         if (usuario != null) {
             txtNomeCompleto.setText(usuario.getNome());
             txtEmail.setText(usuario.getEmail());
             txtNomeUsuario.setText("@" + usuario.getNome().toLowerCase().replace(" ", "_"));
         }
-        txtBio.setText("Sonhe, estude, ore e confie.");
 
         try {
             if (usuario != null && usuario.getIdPessoa() > 0) {
                 Perfil perfil = perfilController.carregarPerfil(usuario.getIdPessoa());
                 if (perfil != null) {
-                    if (perfil.getNomePerfil() != null) txtNomeUsuario.setText(perfil.getNomePerfil());
-                    if (perfil.getTelefone() != null) txtTelefone.setText(perfil.getTelefone());
-                    if (perfil.getBio() != null) txtBio.setText(perfil.getBio());
-                    if (perfil.getFotoCaminho() != null && !perfil.getFotoCaminho().isEmpty()) {
+                    if (perfil.getNomePerfil() != null && !perfil.getNomePerfil().isBlank()) {
+                        txtNomeUsuario.setText(perfil.getNomePerfil());
+                    }
+                    if (perfil.getTelefone() != null) {
+                        txtTelefone.setText(perfil.getTelefone());
+                    }
+                    if (perfil.getBio() != null) {
+                        txtBio.setText(perfil.getBio());
+                    }
+                    if (perfil.getFotoCaminho() != null && !perfil.getFotoCaminho().isBlank()) {
                         caminhoFotoAtual = perfil.getFotoCaminho();
                         File f = new File(caminhoFotoAtual);
-                        if (f.exists()) lblFoto.setImagem(ImageIO.read(f));
+                        if (f.exists()) {
+                            lblFoto.setImagem(ImageIO.read(f));
+                        }
                     }
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao carregar perfil: " + e.getMessage());
         }
     }
 
     private void salvarAlteracoes() {
-        if (usuario != null) {
-            usuario.setNome(txtNomeCompleto.getText().trim());
-            usuario.setEmail(txtEmail.getText().trim());
+        if (usuario == null || usuario.getIdPessoa() <= 0) {
+            JOptionPane.showMessageDialog(this, "Usuário inválido.");
+            return;
         }
 
         try {
-            if (usuario != null && usuario.getIdPessoa() > 0) {
-                perfilController.salvarPerfil(
-                        usuario.getIdPessoa(),
-                        txtNomeUsuario.getText().trim(),
-                        txtBio.getText().trim(),
-                        caminhoFotoAtual,
-                        txtTelefone.getText().trim()
-                );
-            }
-        } catch (Exception ignored) {
-        }
+            usuario.setNome(txtNomeCompleto.getText().trim());
+            usuario.setEmail(txtEmail.getText().trim());
 
-        JOptionPane.showMessageDialog(this, "Alterações salvas com sucesso!");
-        homeView.abrirPerfil();
+            perfilController.salvarPerfil(
+                    usuario.getIdPessoa(),
+                    txtNomeUsuario.getText().trim(),
+                    txtBio.getText().trim(),
+                    caminhoFotoAtual,
+                    txtTelefone.getText().trim()
+            );
+
+            JOptionPane.showMessageDialog(this, "Alterações salvas com sucesso!");
+            homeView.abrirPerfil();
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erro ao salvar perfil no banco: " + e.getMessage());
+        }
     }
 
     private void escolherFoto() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Selecione uma foto de perfil");
-        chooser.setFileFilter(new FileNameExtensionFilter("Imagens (JPG, PNG)", "jpg", "jpeg", "png"));
-
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            File arquivo = chooser.getSelectedFile();
+        File arquivo = EscolherImagem.escolher(this);
+        if (arquivo != null) {
             caminhoFotoAtual = arquivo.getAbsolutePath();
             try {
                 lblFoto.setImagem(ImageIO.read(arquivo));
@@ -296,7 +248,6 @@ public class PainelEditarPerfil extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
             Ellipse2D.Double circulo = new Ellipse2D.Double(2, 2, tamanho - 4, tamanho - 4);
             if (imagem != null) {
                 g2.setClip(circulo);

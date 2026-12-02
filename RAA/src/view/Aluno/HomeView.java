@@ -3,6 +3,7 @@ package view.Aluno;
 import com.formdev.flatlaf.FlatClientProperties;
 import model.Relato;
 import model.Usuario;
+import view.Componentes.Tema;
 import view.Comunidade.PainelComunidades;
 
 import javax.swing.*;
@@ -13,8 +14,6 @@ public class HomeView extends JFrame {
 
     private static final Color COR_SIDEBAR = new Color(91, 44, 111);
     private static final Color COR_SIDEBAR_ITEM = new Color(108, 54, 130);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
 
     private JPanel centroPanel;
     private final Usuario usuario;
@@ -31,7 +30,7 @@ public class HomeView extends JFrame {
         this.usuario = usuario;
 
         setTitle("Rede Lilás");
-        setSize(1140, 760);
+        setSize(1160, 760);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
@@ -46,25 +45,29 @@ public class HomeView extends JFrame {
     private void criarMenu() {
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(COR_SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(235, 0));
-        sidebar.setBorder(new EmptyBorder(26, 18, 24, 18));
+        sidebar.setPreferredSize(new Dimension(255, 0));
+        sidebar.setBorder(new EmptyBorder(24, 16, 22, 16));
 
         JPanel topo = new JPanel();
         topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
         topo.setOpaque(false);
 
-        LogoRedeLilas logo = new LogoRedeLilas(96);
-        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Logo circular ao lado esquerdo do nome "Rede Lilás"
+        JPanel cabecalhoLogo = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        cabecalhoLogo.setOpaque(false);
+        cabecalhoLogo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cabecalhoLogo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
 
+        LogoRedeLilas logo = new LogoRedeLilas(46);
         JLabel titulo = new JLabel("Rede Lilás");
-        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 21));
+        titulo.setFont(Tema.fonte(Font.BOLD, 21));
         titulo.setForeground(Color.WHITE);
 
-        topo.add(logo);
-        topo.add(Box.createVerticalStrut(10));
-        topo.add(titulo);
-        topo.add(Box.createVerticalStrut(28));
+        cabecalhoLogo.add(logo);
+        cabecalhoLogo.add(titulo);
+
+        topo.add(cabecalhoLogo);
+        topo.add(Box.createVerticalStrut(26));
 
         btnInicio = criarBotaoMenu("Início");
         btnPublicarRelato = criarBotaoMenu("Publicar relato");
@@ -82,7 +85,7 @@ public class HomeView extends JFrame {
 
         for (JButton btn : botoesNavegacao) {
             topo.add(btn);
-            topo.add(Box.createVerticalStrut(8));
+            topo.add(Box.createVerticalStrut(10));
         }
 
         sidebar.add(topo, BorderLayout.NORTH);
@@ -96,22 +99,23 @@ public class HomeView extends JFrame {
 
     private JButton criarBotaoMenu(String texto) {
         JButton btn = new JButton(texto);
-        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        btn.setPreferredSize(new Dimension(198, 42));
+        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btn.setMinimumSize(new Dimension(220, 44));
+        btn.setPreferredSize(new Dimension(223, 44));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         btn.setBackground(COR_SIDEBAR_ITEM);
         btn.setForeground(Color.WHITE);
-        btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        btn.setFont(Tema.fonte(Font.PLAIN, 14));
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.putClientProperty(FlatClientProperties.STYLE,
-                "arc: 14; borderWidth: 0; focusWidth: 0; margin: 0,16,0,16;");
+                "arc: 14; borderWidth: 0; focusWidth: 0; margin: 0,18,0,18;");
         return btn;
     }
 
     private void criarCentro() {
         centroPanel = new JPanel(new BorderLayout());
-        centroPanel.setBackground(COR_FUNDO);
+        centroPanel.setBackground(Tema.FUNDO_APP);
         add(centroPanel, BorderLayout.CENTER);
     }
 
@@ -157,13 +161,13 @@ public class HomeView extends JFrame {
         for (JButton b : todos) {
             b.setBackground(COR_SIDEBAR_ITEM);
             b.setForeground(new Color(240, 230, 250));
-            b.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            b.setFont(Tema.fonte(Font.PLAIN, 14));
         }
 
         if (botaoAtivo != null) {
-            botaoAtivo.setBackground(COR_PRIMARIA);
+            botaoAtivo.setBackground(Tema.PRIMARIA);
             botaoAtivo.setForeground(Color.WHITE);
-            botaoAtivo.setFont(new Font("Segoe UI", Font.BOLD, 14));
+            botaoAtivo.setFont(Tema.fonte(Font.BOLD, 14));
         }
     }
 

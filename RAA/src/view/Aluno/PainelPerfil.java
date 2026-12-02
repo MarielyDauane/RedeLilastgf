@@ -1,9 +1,12 @@
 package view.Aluno;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import controller.PerfilController;
 import controller.RelatoController;
-import model.*;
+import model.Perfil;
+import model.Relato;
+import model.StatusRelato;
+import model.Usuario;
+import view.Componentes.*;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -17,11 +20,6 @@ import java.util.List;
 
 public class PainelPerfil extends JPanel {
 
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
-
     private final Usuario usuario;
     private final HomeView homeView;
     private final PerfilController perfilController = new PerfilController();
@@ -30,208 +28,194 @@ public class PainelPerfil extends JPanel {
     private AvatarCircular lblFoto;
     private JLabel lblNome;
     private JLabel lblArroba;
-    private JLabel lblBio;
+    private TextoQuebrado lblBio;
     private JLabel lblQtdRelatos;
-    private JPanel listaMeusRelatosPanel;
+    private JLabel lblQtdAprovados;
+    private JLabel lblQtdPendentes;
+    private final ListaVertical listaMeusRelatos = new ListaVertical();
 
     public PainelPerfil(Usuario usuario, HomeView homeView) {
         this.usuario = usuario;
         this.homeView = homeView;
 
-        setLayout(new BorderLayout(0, 16));
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setLayout(new BorderLayout());
+        setBackground(Tema.FUNDO_APP);
 
-        montarTopoPerfil();
-        montarMeusRelatos();
+        montarPagina();
         carregarDados();
     }
 
-    private void montarTopoPerfil() {
-        JPanel blocoSuperior = new JPanel();
-        blocoSuperior.setLayout(new BoxLayout(blocoSuperior, BoxLayout.Y_AXIS));
-        blocoSuperior.setOpaque(false);
+    private void montarPagina() {
+        Pilha pagina = new Pilha(0);
+        pagina.adicionar(LogoRedeLilas.criarBannerHorizontal(
+                "Meu perfil",
+                "Gerencie suas informações pessoais e acompanhe o status dos seus relatos.",
+                Icones.usuario(24, Color.WHITE)
+        ), 8);
 
-        JPanel cardHeader = new JPanel(new BorderLayout(20, 0));
-        cardHeader.setBackground(Color.WHITE);
-        cardHeader.setBorder(new EmptyBorder(22, 26, 22, 26));
-        cardHeader.putClientProperty(FlatClientProperties.STYLE, "arc: 22;");
+        CartaoArredondado cardPerfil = new CartaoArredondado(Tema.BRANCO, null, 22, true);
+        cardPerfil.setPreenchimento(20, 24);
+        cardPerfil.setLayout(new BorderLayout(20, 0));
 
-        lblFoto = new AvatarCircular(92);
+        lblFoto = new AvatarCircular(86);
 
-        JPanel infoUsuario = new JPanel();
-        infoUsuario.setLayout(new BoxLayout(infoUsuario, BoxLayout.Y_AXIS));
-        infoUsuario.setOpaque(false);
-
-        String nomeInicial = (usuario != null && usuario.getNome() != null) ? usuario.getNome() : "Usuária Rede Lilás";
+        String nomeInicial = (usuario != null && usuario.getNome() != null) ? usuario.getNome() : "Usuária";
         lblNome = new JLabel(nomeInicial);
-        lblNome.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lblNome.setForeground(COR_TEXTO_TITULO);
+        lblNome.setFont(Tema.fonte(Font.BOLD, 20));
+        lblNome.setForeground(Tema.PRIMARIA_ESCURA);
 
         lblArroba = new JLabel("@" + nomeInicial.toLowerCase().replace(" ", "_"));
-        lblArroba.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblArroba.setForeground(COR_TEXTO_SEC);
+        lblArroba.setFont(Tema.fonte(Font.PLAIN, 13));
+        lblArroba.setForeground(Tema.TEXTO_SUAVE);
 
-        lblBio = new JLabel("Sonhe, estude, ore e confie.");
-        lblBio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        lblBio.setForeground(new Color(65, 55, 80));
+        lblBio = new TextoQuebrado("");
+        lblBio.setFont(Tema.fonte(Font.PLAIN, 14));
+        lblBio.setForeground(Tema.TEXTO);
 
-        infoUsuario.add(lblNome);
-        infoUsuario.add(Box.createVerticalStrut(2));
-        infoUsuario.add(lblArroba);
-        infoUsuario.add(Box.createVerticalStrut(10));
-        infoUsuario.add(lblBio);
+        Pilha centroInfo = new Pilha(4);
+        centroInfo.adicionar(lblNome, 2);
+        centroInfo.adicionar(lblArroba, 8);
+        centroInfo.adicionar(lblBio, 0);
 
-        JPanel direitaBotao = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        direitaBotao.setOpaque(false);
-        JButton btnEditar = new JButton("Editar perfil");
-        btnEditar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnEditar.setBackground(COR_PRIMARIA);
-        btnEditar.setForeground(Color.WHITE);
-        btnEditar.setPreferredSize(new Dimension(130, 38));
-        btnEditar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnEditar.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
+        JButton btnEditar = Botoes.primario("Editar perfil", null);
         btnEditar.addActionListener(e -> homeView.abrirEditarPerfil());
-        direitaBotao.add(btnEditar);
+        JPanel direita = new JPanel(new BorderLayout());
+        direita.setOpaque(false);
+        direita.add(btnEditar, BorderLayout.NORTH);
 
-        cardHeader.add(lblFoto, BorderLayout.WEST);
-        cardHeader.add(infoUsuario, BorderLayout.CENTER);
-        cardHeader.add(direitaBotao, BorderLayout.EAST);
+        cardPerfil.add(lblFoto, BorderLayout.WEST);
+        cardPerfil.add(centroInfo, BorderLayout.CENTER);
+        cardPerfil.add(direita, BorderLayout.EAST);
 
-        JPanel gridMetricas = new JPanel(new GridLayout(1, 3, 16, 0));
+        pagina.adicionar(cardPerfil, 8);
+
+        JPanel gridMetricas = new JPanel(new GridLayout(1, 3, 14, 0));
         gridMetricas.setOpaque(false);
-        gridMetricas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 86));
+        gridMetricas.setBorder(new EmptyBorder(0, Tema.MARGEM_SOMBRA, 0, Tema.MARGEM_SOMBRA));
 
         lblQtdRelatos = new JLabel("0");
-        gridMetricas.add(criarCardMetrica(lblQtdRelatos, "Relatos"));
-        gridMetricas.add(criarCardMetrica(new JLabel("18"), "Comentários"));
-        gridMetricas.add(criarCardMetrica(new JLabel("64"), "Apoios"));
+        lblQtdAprovados = new JLabel("0");
+        lblQtdPendentes = new JLabel("0");
 
-        blocoSuperior.add(cardHeader);
-        blocoSuperior.add(Box.createVerticalStrut(14));
-        blocoSuperior.add(gridMetricas);
+        gridMetricas.add(criarCartaoMetrica(lblQtdRelatos, "Total de relatos"));
+        gridMetricas.add(criarCartaoMetrica(lblQtdAprovados, "Publicados"));
+        gridMetricas.add(criarCartaoMetrica(lblQtdPendentes, "Em análise"));
+        pagina.adicionar(gridMetricas, 12);
 
-        add(blocoSuperior, BorderLayout.NORTH);
+        JLabel tituloRelatos = new JLabel("Meus relatos");
+        tituloRelatos.setFont(Tema.fonte(Font.BOLD, 17));
+        tituloRelatos.setForeground(Tema.PRIMARIA_ESCURA);
+        tituloRelatos.setBorder(new EmptyBorder(4, Tema.MARGEM_SOMBRA + 2, 0, 0));
+        pagina.adicionar(tituloRelatos, 6);
+        pagina.adicionar(listaMeusRelatos, 0);
+
+        PainelRolavel corpo = new PainelRolavel(new BorderLayout());
+        corpo.setOpaque(false);
+        corpo.setBorder(new EmptyBorder(22, 28, 16, 20));
+        corpo.add(pagina, BorderLayout.NORTH);
+
+        JScrollPane rolagem = new JScrollPane(corpo);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(28);
+
+        add(rolagem, BorderLayout.CENTER);
     }
 
-    private JPanel criarCardMetrica(JLabel lblValor, String titulo) {
-        JPanel card = new JPanel();
+    private CartaoArredondado criarCartaoMetrica(JLabel valor, String rotulo) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 20, true);
+        card.setPreenchimento(14, 18);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(14, 16, 14, 16));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 18;");
 
-        lblValor.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lblValor.setForeground(COR_PRIMARIA);
-        lblValor.setAlignmentX(Component.CENTER_ALIGNMENT);
+        valor.setFont(Tema.fonte(Font.BOLD, 22));
+        valor.setForeground(Tema.PRIMARIA);
+        valor.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel lblSub = new JLabel(titulo);
-        lblSub.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblSub.setForeground(COR_TEXTO_SEC);
-        lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel sub = new JLabel(rotulo);
+        sub.setFont(Tema.fonte(Font.BOLD, 12));
+        sub.setForeground(Tema.TEXTO_SUAVE);
+        sub.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        card.add(lblValor);
+        card.add(valor);
         card.add(Box.createVerticalStrut(2));
-        card.add(lblSub);
+        card.add(sub);
         return card;
     }
 
-    private void montarMeusRelatos() {
-        JPanel secaoRelatos = new JPanel(new BorderLayout(0, 10));
-        secaoRelatos.setOpaque(false);
-
-        JLabel lblSecao = new JLabel("Meus relatos");
-        lblSecao.setFont(new Font("Segoe UI", Font.BOLD, 17));
-        lblSecao.setForeground(COR_TEXTO_TITULO);
-        secaoRelatos.add(lblSecao, BorderLayout.NORTH);
-
-        listaMeusRelatosPanel = new JPanel();
-        listaMeusRelatosPanel.setLayout(new BoxLayout(listaMeusRelatosPanel, BoxLayout.Y_AXIS));
-        listaMeusRelatosPanel.setBackground(COR_FUNDO);
-
-        JScrollPane scroll = new JScrollPane(listaMeusRelatosPanel);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-
-        secaoRelatos.add(scroll, BorderLayout.CENTER);
-        add(secaoRelatos, BorderLayout.CENTER);
-    }
-
     private void carregarDados() {
-        lblBio.setText("");
+        lblBio.setText("Sem biografia cadastrada.");
         try {
-            Perfil perfil = perfilController.carregarPerfil(usuario.getIdPessoa());
-            if (perfil != null) {
-                if (perfil.getNomePerfil() != null && !perfil.getNomePerfil().isEmpty()) {
-                    lblArroba.setText(perfil.getNomePerfil().startsWith("@")
-                            ? perfil.getNomePerfil()
-                            : "@" + perfil.getNomePerfil());
-                }
-                if (perfil.getBio() != null) {
-                    lblBio.setText(perfil.getBio());
-                }
-                if (perfil.getFotoCaminho() != null && !perfil.getFotoCaminho().isEmpty()) {
-                    File arq = new File(perfil.getFotoCaminho());
-                    if (arq.exists()) {
-                        lblFoto.setImagem(ImageIO.read(arq));
+            if (usuario != null && usuario.getIdPessoa() > 0) {
+                Perfil perfil = perfilController.carregarPerfil(usuario.getIdPessoa());
+                if (perfil != null) {
+                    if (perfil.getNomePerfil() != null && !perfil.getNomePerfil().isBlank()) {
+                        lblArroba.setText(perfil.getNomePerfil().startsWith("@")
+                                ? perfil.getNomePerfil()
+                                : "@" + perfil.getNomePerfil());
+                    }
+                    if (perfil.getBio() != null && !perfil.getBio().isBlank()) {
+                        lblBio.setText(perfil.getBio());
+                    }
+                    if (perfil.getFotoCaminho() != null && !perfil.getFotoCaminho().isBlank()) {
+                        File arq = new File(perfil.getFotoCaminho());
+                        if (arq.exists()) {
+                            lblFoto.setImagem(ImageIO.read(arq));
+                        }
                     }
                 }
-            }
 
-            List<Relato> meus = relatoController.listarRelatosDoAluno(usuario.getIdPessoa());
-            if (meus == null) meus = new ArrayList<>();
+                List<Relato> meus = relatoController.listarRelatosDoAluno(usuario.getIdPessoa());
+                if (meus == null) meus = new ArrayList<>();
 
-            lblQtdRelatos.setText(String.valueOf(meus.size()));
-            listaMeusRelatosPanel.removeAll();
+                int aprovados = 0;
+                int pendentes = 0;
+                List<CartaoArredondado> cartoes = new ArrayList<>();
 
-            if (meus.isEmpty()) {
-                JLabel vazio = new JLabel("Você ainda não publicou nenhum relato.");
-                vazio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-                vazio.setForeground(COR_TEXTO_SEC);
-                listaMeusRelatosPanel.add(vazio);
-            } else {
                 for (Relato r : meus) {
-                    listaMeusRelatosPanel.add(criarMiniCardRelato(r));
-                    listaMeusRelatosPanel.add(Box.createVerticalStrut(10));
+                    if (r.getStatus() == StatusRelato.APROVADO) aprovados++;
+                    else pendentes++;
+                    cartoes.add(criarMiniCardRelato(r));
                 }
-            }
 
-            listaMeusRelatosPanel.revalidate();
-            listaMeusRelatosPanel.repaint();
+                lblQtdRelatos.setText(String.valueOf(meus.size()));
+                lblQtdAprovados.setText(String.valueOf(aprovados));
+                lblQtdPendentes.setText(String.valueOf(pendentes));
+                listaMeusRelatos.setItens(cartoes, "Você ainda não publicou nenhum relato.");
+            }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Erro ao carregar dados do perfil: " + e.getMessage());
         }
     }
 
-    private JPanel criarMiniCardRelato(Relato r) {
-        JPanel card = new JPanel(new BorderLayout(0, 6));
-        card.setBackground(Color.WHITE);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 105));
-        card.setBorder(new EmptyBorder(14, 18, 14, 18));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 16;");
+    private CartaoArredondado criarMiniCardRelato(Relato r) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 20, true);
+        card.setPreenchimento(16, 20);
+        card.setLayout(new BorderLayout(14, 0));
 
-        JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
+        JLabel titulo = new JLabel(r.getTitulo() != null ? r.getTitulo() : "Relato");
+        titulo.setFont(Tema.fonte(Font.BOLD, 16));
+        titulo.setForeground(Tema.PRIMARIA_ESCURA);
 
-        JLabel tagCat = new JLabel(r.getCategoria() != null ? r.getCategoria().name().replace("_", " ") : "RELATO");
-        tagCat.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        tagCat.setForeground(COR_PRIMARIA);
+        String cat = r.getCategoria() != null ? r.getCategoria().name().replace("_", " ") : "GERAL";
+        JLabel meta = new JLabel(cat + (r.getData() != null ? "  ·  " + r.getData() : ""));
+        meta.setFont(Tema.fonte(Font.PLAIN, 12));
+        meta.setForeground(Tema.TEXTO_SUAVE);
 
-        JLabel lblStatus = new JLabel("Status: " + (r.getStatus() != null ? r.getStatus().name() : "PENDENTE"));
-        lblStatus.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        lblStatus.setForeground(r.getStatus() == StatusRelato.APROVADO ? new Color(22, 163, 74) : new Color(217, 119, 6));
+        TextoQuebrado desc = new TextoQuebrado(r.getDescricao());
+        desc.setFont(Tema.fonte(Font.PLAIN, 14));
+        desc.setForeground(Tema.TEXTO);
 
-        topo.add(tagCat, BorderLayout.WEST);
-        topo.add(lblStatus, BorderLayout.EAST);
+        String statusStr = r.getStatus() != null ? r.getStatus().name() : "PENDENTE";
+        Color corStatus = r.getStatus() == StatusRelato.APROVADO ? Tema.APROVADO : Tema.PENDENTE;
+        Selo selo = new Selo(statusStr, corStatus);
 
-        JLabel lblDesc = new JLabel("<html>" + r.getDescricao() + "</html>");
-        lblDesc.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblDesc.setForeground(new Color(55, 45, 70));
+        JPanel dir = new JPanel(new BorderLayout());
+        dir.setOpaque(false);
+        dir.add(selo, BorderLayout.NORTH);
 
-        card.add(topo, BorderLayout.NORTH);
-        card.add(lblDesc, BorderLayout.CENTER);
+        card.add(new Pilha(0).adicionar(titulo, 2).adicionar(meta, 6).adicionar(desc, 0), BorderLayout.CENTER);
+        card.add(dir, BorderLayout.EAST);
         return card;
     }
 
@@ -254,7 +238,6 @@ public class PainelPerfil extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
             Ellipse2D.Double circulo = new Ellipse2D.Double(2, 2, tamanho - 4, tamanho - 4);
             if (imagem != null) {
                 g2.setClip(circulo);
@@ -263,7 +246,6 @@ public class PainelPerfil extends JPanel {
             } else {
                 g2.setColor(new Color(196, 165, 235));
                 g2.fill(circulo);
-                // Silhueta vetorial limpa
                 g2.setColor(Color.WHITE);
                 int headD = tamanho / 3;
                 g2.fillOval((tamanho - headD) / 2, tamanho / 4, headD, headD);

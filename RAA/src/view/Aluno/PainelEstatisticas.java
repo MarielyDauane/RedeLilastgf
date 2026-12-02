@@ -3,7 +3,9 @@ package view.Aluno;
 import com.formdev.flatlaf.FlatClientProperties;
 import controller.RelatoController;
 import model.Relato;
+import model.StatusRelato;
 import model.Usuario;
+import view.Componentes.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -13,106 +15,41 @@ import java.util.List;
 
 public class PainelEstatisticas extends JPanel {
 
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
-
     private final RelatoController relatoController = new RelatoController();
 
     private int totalRelatos = 0;
-    private String localMaisFrequente = "Campus II - Bloco B";
-    private String tipoMaisFrequente = "Assédio Moral";
+    private String localMaisFrequente = "Sem registros";
+    private String tipoMaisFrequente = "Sem registros";
     private final Map<String, Integer> contagemPorLocal = new LinkedHashMap<>();
     private final Map<String, Integer> contagemPorTipo = new LinkedHashMap<>();
 
     public PainelEstatisticas(Usuario usuario) {
-        setLayout(new BorderLayout(0, 18));
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setLayout(new BorderLayout());
+        setBackground(Tema.FUNDO_APP);
 
         carregarEstatisticas();
-
-
-        JPanel header = new JPanel(new BorderLayout());
-        header.setOpaque(false);
-
-        JPanel titulos = new JPanel();
-        titulos.setLayout(new BoxLayout(titulos, BoxLayout.Y_AXIS));
-        titulos.setOpaque(false);
-
-        JLabel titulo = new JLabel("Estatísticas de Ocorrências");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        titulo.setForeground(COR_TEXTO_TITULO);
-
-        JLabel subtitulo = new JLabel("Panorama de relatos ocorridos, locais com maior incidência e tipos de assédio.");
-        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        subtitulo.setForeground(COR_TEXTO_SEC);
-
-        titulos.add(titulo);
-        titulos.add(Box.createVerticalStrut(4));
-        titulos.add(subtitulo);
-
-        JComboBox<String> cbPeriodo = new JComboBox<>(new String[]{"Últimos 30 dias", "Semestre atual", "Todo o período"});
-        cbPeriodo.setPreferredSize(new Dimension(170, 36));
-        cbPeriodo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        cbPeriodo.putClientProperty(FlatClientProperties.STYLE, "arc: 14; background: #FFFFFF; borderColor: #E2D4F0;");
-
-        header.add(titulos, BorderLayout.WEST);
-        header.add(cbPeriodo, BorderLayout.EAST);
-        add(header, BorderLayout.NORTH);
-
-
-        JPanel corpo = new JPanel(new BorderLayout(0, 18));
-        corpo.setOpaque(false);
-
-        JPanel gridCards = new JPanel(new GridLayout(1, 3, 18, 0));
-        gridCards.setOpaque(false);
-        gridCards.setPreferredSize(new Dimension(0, 118));
-
-        gridCards.add(criarCardIndicador(
-                "Relatos ocorridos",
-                String.valueOf(totalRelatos),
-                "Total de registros acolhidos na rede"
-        ));
-        gridCards.add(criarCardIndicador(
-                "Onde mais acontece",
-                localMaisFrequente,
-                "Local com maior número de ocorrências"
-        ));
-        gridCards.add(criarCardIndicador(
-                "Tipo mais recorrente",
-                tipoMaisFrequente,
-                "Categoria predominante entre os relatos"
-        ));
-
-        JPanel gridGraficos = new JPanel(new GridLayout(1, 2, 18, 0));
-        gridGraficos.setOpaque(false);
-
-        gridGraficos.add(criarCardLocais());
-        gridGraficos.add(criarCardTiposAssedio());
-
-        corpo.add(gridCards, BorderLayout.NORTH);
-        corpo.add(gridGraficos, BorderLayout.CENTER);
-
-        add(corpo, BorderLayout.CENTER);
+        montarPagina();
     }
 
     private void carregarEstatisticas() {
         contagemPorLocal.clear();
         contagemPorTipo.clear();
+        totalRelatos = 0;
 
         try {
             List<Relato> relatos = relatoController.mostrarRelatos();
             if (relatos == null || relatos.isEmpty()) {
-                totalRelatos = 0;
-                localMaisFrequente = "Sem registros";
-                tipoMaisFrequente = "Sem registros";
                 return;
             }
 
-            totalRelatos = relatos.size();
             for (Relato r : relatos) {
+                // Considera apenas relatos já APROVADOS nas estatísticas
+                if (r.getStatus() != StatusRelato.APROVADO) {
+                    continue;
+                }
+
+                totalRelatos++;
+
                 String loc = (r.getLocal() != null && !r.getLocal().isBlank()) ? r.getLocal() : "Não informado";
                 contagemPorLocal.put(loc, contagemPorLocal.getOrDefault(loc, 0) + 1);
 
@@ -120,13 +57,54 @@ public class PainelEstatisticas extends JPanel {
                 contagemPorTipo.put(tipo, contagemPorTipo.getOrDefault(tipo, 0) + 1);
             }
 
-            localMaisFrequente = Collections.max(contagemPorLocal.entrySet(), Map.Entry.comparingByValue()).getKey();
-            tipoMaisFrequente = Collections.max(contagemPorTipo.entrySet(), Map.Entry.comparingByValue()).getKey();
+            if (totalRelatos > 0) {
+                localMaisFrequente = Collections.max(contagemPorLocal.entrySet(), Map.Entry.comparingByValue()).getKey();
+                tipoMaisFrequente = Collections.max(contagemPorTipo.entrySet(), Map.Entry.comparingByValue()).getKey();
+            }
         } catch (Exception e) {
-            totalRelatos = 0;
             localMaisFrequente = "Erro ao carregar";
             tipoMaisFrequente = "Erro ao carregar";
         }
+    }
+
+    private void montarPagina() {
+        Pilha pagina = new Pilha(0);
+        pagina.adicionar(LogoRedeLilas.criarBannerHorizontal(
+                "Estatísticas de Ocorrências",
+                "Panorama de relatos ocorridos, locais com maior incidência e tipos de assédio.",
+                Icones.grafico(24, Color.WHITE)
+        ), 10);
+
+        JPanel gridCards = new JPanel(new GridLayout(1, 3, 14, 0));
+        gridCards.setOpaque(false);
+        gridCards.setBorder(new EmptyBorder(0, Tema.MARGEM_SOMBRA, 0, Tema.MARGEM_SOMBRA));
+
+        gridCards.add(criarCardIndicador("Relatos ocorridos", String.valueOf(totalRelatos), "Relatos aprovados na rede"));
+        gridCards.add(criarCardIndicador("Onde mais acontece", localMaisFrequente, "Local com maior incidência"));
+        gridCards.add(criarCardIndicador("Tipo mais recorrente", tipoMaisFrequente, "Categoria predominante"));
+        pagina.adicionar(gridCards, 12);
+
+        JPanel gridGraficos = new JPanel(new GridLayout(1, 2, 14, 0));
+        gridGraficos.setOpaque(false);
+        gridGraficos.setBorder(new EmptyBorder(0, Tema.MARGEM_SOMBRA, 0, Tema.MARGEM_SOMBRA));
+        gridGraficos.setPreferredSize(new Dimension(0, 320));
+
+        gridGraficos.add(criarCardLocais());
+        gridGraficos.add(criarCardTiposAssedio());
+        pagina.adicionar(gridGraficos, 0);
+
+        PainelRolavel corpo = new PainelRolavel(new BorderLayout());
+        corpo.setOpaque(false);
+        corpo.setBorder(new EmptyBorder(22, 28, 16, 20));
+        corpo.add(pagina, BorderLayout.NORTH);
+
+        JScrollPane rolagem = new JScrollPane(corpo);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(28);
+
+        add(rolagem, BorderLayout.CENTER);
     }
 
     private String formatarCategoria(String raw) {
@@ -139,26 +117,24 @@ public class PainelEstatisticas extends JPanel {
         };
     }
 
-    private JPanel criarCardIndicador(String titulo, String destaque, String legenda) {
-        JPanel card = new JPanel();
+    private CartaoArredondado criarCardIndicador(String titulo, String destaque, String legenda) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 20, true);
+        card.setPreenchimento(16, 20);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(16, 20, 16, 20));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 20;");
 
         JLabel lblTitulo = new JLabel(titulo.toUpperCase());
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        lblTitulo.setForeground(COR_PRIMARIA);
+        lblTitulo.setFont(Tema.fonte(Font.BOLD, 11));
+        lblTitulo.setForeground(Tema.PRIMARIA);
         lblTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblValor = new JLabel(destaque);
-        lblValor.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        lblValor.setForeground(COR_TEXTO_TITULO);
+        lblValor.setFont(Tema.fonte(Font.BOLD, 19));
+        lblValor.setForeground(Tema.PRIMARIA_ESCURA);
         lblValor.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblLeg = new JLabel(legenda);
-        lblLeg.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblLeg.setForeground(COR_TEXTO_SEC);
+        lblLeg.setFont(Tema.fonte(Font.PLAIN, 12));
+        lblLeg.setForeground(Tema.TEXTO_SUAVE);
         lblLeg.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         card.add(lblTitulo);
@@ -169,76 +145,88 @@ public class PainelEstatisticas extends JPanel {
         return card;
     }
 
-    private JPanel criarCardLocais() {
-        JPanel card = new JPanel(new BorderLayout(0, 14));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(22, 24, 22, 24));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 22;");
+    private CartaoArredondado criarCardLocais() {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 22, true);
+        card.setPreenchimento(20, 22);
+        card.setLayout(new BorderLayout(0, 14));
 
         JLabel lbl = new JLabel("Onde mais acontecem assédios");
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lbl.setForeground(COR_TEXTO_TITULO);
+        lbl.setFont(Tema.fonte(Font.BOLD, 16));
+        lbl.setForeground(Tema.PRIMARIA_ESCURA);
         card.add(lbl, BorderLayout.NORTH);
 
         JPanel listaBarras = new JPanel();
         listaBarras.setLayout(new BoxLayout(listaBarras, BoxLayout.Y_AXIS));
         listaBarras.setOpaque(false);
 
-        int max = contagemPorLocal.values().stream().max(Integer::compareTo).orElse(1);
+        if (contagemPorLocal.isEmpty()) {
+            JLabel vazio = new JLabel("Nenhum relato aprovado registrado ainda.");
+            vazio.setFont(Tema.fonte(Font.PLAIN, 13));
+            vazio.setForeground(Tema.TEXTO_SUAVE);
+            listaBarras.add(vazio);
+        } else {
+            int max = contagemPorLocal.values().stream().max(Integer::compareTo).orElse(1);
+            for (Map.Entry<String, Integer> entry : contagemPorLocal.entrySet()) {
+                JPanel item = new JPanel(new BorderLayout(0, 5));
+                item.setOpaque(false);
+                item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
 
-        for (Map.Entry<String, Integer> entry : contagemPorLocal.entrySet()) {
-            JPanel item = new JPanel(new BorderLayout(0, 5));
-            item.setOpaque(false);
-            item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+                JPanel topoItem = new JPanel(new BorderLayout());
+                topoItem.setOpaque(false);
 
-            JPanel topoItem = new JPanel(new BorderLayout());
-            topoItem.setOpaque(false);
+                JLabel lblNome = new JLabel(entry.getKey());
+                lblNome.setFont(Tema.fonte(Font.BOLD, 13));
+                lblNome.setForeground(Tema.PRIMARIA_ESCURA);
 
-            JLabel lblNome = new JLabel(entry.getKey());
-            lblNome.setFont(new Font("Segoe UI", Font.BOLD, 13));
-            lblNome.setForeground(COR_TEXTO_TITULO);
+                JLabel lblQtd = new JLabel(entry.getValue() + " relatos");
+                lblQtd.setFont(Tema.fonte(Font.PLAIN, 12));
+                lblQtd.setForeground(Tema.TEXTO_SUAVE);
 
-            JLabel lblQtd = new JLabel(entry.getValue() + " relatos");
-            lblQtd.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            lblQtd.setForeground(COR_TEXTO_SEC);
+                topoItem.add(lblNome, BorderLayout.WEST);
+                topoItem.add(lblQtd, BorderLayout.EAST);
 
-            topoItem.add(lblNome, BorderLayout.WEST);
-            topoItem.add(lblQtd, BorderLayout.EAST);
+                JProgressBar barra = new JProgressBar(0, max);
+                barra.setValue(entry.getValue());
+                barra.setPreferredSize(new Dimension(0, 10));
+                barra.setForeground(Tema.PRIMARIA);
+                barra.setBackground(new Color(243, 232, 255));
+                barra.putClientProperty(FlatClientProperties.STYLE, "arc: 10;");
 
-            JProgressBar barra = new JProgressBar(0, max);
-            barra.setValue(entry.getValue());
-            barra.setPreferredSize(new Dimension(0, 10));
-            barra.setForeground(COR_PRIMARIA);
-            barra.setBackground(new Color(243, 232, 255));
-            barra.putClientProperty(FlatClientProperties.STYLE, "arc: 10;");
+                item.add(topoItem, BorderLayout.NORTH);
+                item.add(barra, BorderLayout.SOUTH);
 
-            item.add(topoItem, BorderLayout.NORTH);
-            item.add(barra, BorderLayout.SOUTH);
-
-            listaBarras.add(item);
-            listaBarras.add(Box.createVerticalStrut(12));
+                listaBarras.add(item);
+                listaBarras.add(Box.createVerticalStrut(10));
+            }
         }
 
         card.add(listaBarras, BorderLayout.CENTER);
         return card;
     }
 
-    private JPanel criarCardTiposAssedio() {
-        JPanel card = new JPanel(new BorderLayout(0, 12));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(22, 24, 22, 24));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 22;");
+    private CartaoArredondado criarCardTiposAssedio() {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 22, true);
+        card.setPreenchimento(20, 22);
+        card.setLayout(new BorderLayout(0, 12));
 
         JLabel lbl = new JLabel("Tipos de assédios registrados");
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lbl.setForeground(COR_TEXTO_TITULO);
+        lbl.setFont(Tema.fonte(Font.BOLD, 16));
+        lbl.setForeground(Tema.PRIMARIA_ESCURA);
         card.add(lbl, BorderLayout.NORTH);
+
+        if (contagemPorTipo.isEmpty()) {
+            JLabel vazio = new JLabel("Nenhum relato aprovado registrado ainda.");
+            vazio.setFont(Tema.fonte(Font.PLAIN, 13));
+            vazio.setForeground(Tema.TEXTO_SUAVE);
+            card.add(vazio, BorderLayout.CENTER);
+            return card;
+        }
 
         JPanel conteudo = new JPanel(new GridLayout(1, 2, 12, 0));
         conteudo.setOpaque(false);
 
         Color[] paleta = {
-                new Color(124, 58, 237),
+                Tema.PRIMARIA,
                 new Color(192, 132, 252),
                 new Color(236, 72, 153),
                 new Color(245, 158, 11),
@@ -269,7 +257,7 @@ public class PainelEstatisticas extends JPanel {
                 }
 
                 int furo = (int) (d * 0.56);
-                g2.setColor(Color.WHITE);
+                g2.setColor(Tema.BRANCO);
                 g2.fillOval(x + (d - furo) / 2, y + (d - furo) / 2, furo, furo);
                 g2.dispose();
             }
@@ -279,7 +267,7 @@ public class PainelEstatisticas extends JPanel {
         JPanel legenda = new JPanel();
         legenda.setLayout(new BoxLayout(legenda, BoxLayout.Y_AXIS));
         legenda.setOpaque(false);
-        legenda.setBorder(new EmptyBorder(24, 0, 0, 0));
+        legenda.setBorder(new EmptyBorder(18, 0, 0, 0));
 
         int idx = 0;
         for (Map.Entry<String, Integer> entry : contagemPorTipo.entrySet()) {
@@ -288,7 +276,7 @@ public class PainelEstatisticas extends JPanel {
 
             JPanel linhaLeg = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
             linhaLeg.setOpaque(false);
-            linhaLeg.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+            linhaLeg.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
 
             JPanel bolinha = new JPanel() {
                 @Override
@@ -304,13 +292,13 @@ public class PainelEstatisticas extends JPanel {
             bolinha.setOpaque(false);
 
             JLabel lblItem = new JLabel(entry.getKey() + " (" + pct + "%)");
-            lblItem.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            lblItem.setForeground(COR_TEXTO_TITULO);
+            lblItem.setFont(Tema.fonte(Font.BOLD, 12));
+            lblItem.setForeground(Tema.PRIMARIA_ESCURA);
 
             linhaLeg.add(bolinha);
             linhaLeg.add(lblItem);
             legenda.add(linhaLeg);
-            legenda.add(Box.createVerticalStrut(6));
+            legenda.add(Box.createVerticalStrut(4));
             idx++;
         }
 

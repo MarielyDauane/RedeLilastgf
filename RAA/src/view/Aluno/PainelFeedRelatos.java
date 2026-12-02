@@ -1,29 +1,28 @@
 package view.Aluno;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import controller.RelatoController;
-import model.*;
+import model.Relato;
+import model.StatusRelato;
+import model.Usuario;
+import view.Componentes.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.time.LocalDate;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PainelFeedRelatos extends JPanel {
 
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
-
     private final Usuario usuario;
     private final HomeView homeView;
     private final RelatoController relatoController = new RelatoController();
 
-    private JTextField txtBusca;
-    private JPanel painelListaRelatos;
+    private final JTextField campoBusca = new JTextField();
+    private final ListaVertical listaRelatosPanel = new ListaVertical();
     private String categoriaSelecionada = "TODAS";
     private List<Relato> listaRelatos = new ArrayList<>();
 
@@ -31,65 +30,29 @@ public class PainelFeedRelatos extends JPanel {
         this.usuario = usuario;
         this.homeView = homeView;
 
-        setLayout(new BorderLayout(0, 14));
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setLayout(new BorderLayout());
+        setBackground(Tema.FUNDO_APP);
 
-        montarTopo();
-        montarLista();
+        montarPagina();
         carregarRelatos();
     }
 
-    private void montarTopo() {
-        JPanel topo = new JPanel();
-        topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
-        topo.setOpaque(false);
+    private void montarPagina() {
+        Pilha pagina = new Pilha(0);
 
-        JPanel linhaHeader = new JPanel(new BorderLayout(14, 0));
-        linhaHeader.setOpaque(false);
+        pagina.adicionar(LogoRedeLilas.criarBannerHorizontal(
+                "Feed de relatos",
+                "Você não está sozinha. Aqui, todas as histórias merecem ser ouvidas.",
+                Icones.balao(24, Color.WHITE)
+        ), 8);
 
-        JLabel lblTitulo = new JLabel("Feed de relatos");
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        lblTitulo.setForeground(COR_TEXTO_TITULO);
+        JPanel barraAcoes = new JPanel(new BorderLayout(12, 0));
+        barraAcoes.setOpaque(false);
+        barraAcoes.setBorder(new EmptyBorder(0, Tema.MARGEM_SOMBRA, 0, Tema.MARGEM_SOMBRA));
 
-        JPanel direitaHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        direitaHeader.setOpaque(false);
-
-        txtBusca = new JTextField();
-        txtBusca.setPreferredSize(new Dimension(240, 38));
-        txtBusca.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtBusca.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Buscar por palavras-chave...");
-        txtBusca.putClientProperty(FlatClientProperties.STYLE,
-                "arc: 18; background: #FFFFFF; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; margin: 0,12,0,12;");
-        txtBusca.addActionListener(e -> atualizarCards());
-
-        JButton btnCompartilhar = new JButton("+ Compartilhe seu relato");
-        btnCompartilhar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnCompartilhar.setBackground(COR_PRIMARIA);
-        btnCompartilhar.setForeground(Color.WHITE);
-        btnCompartilhar.setPreferredSize(new Dimension(195, 38));
-        btnCompartilhar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCompartilhar.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
-        btnCompartilhar.addActionListener(e -> homeView.abrirPublicarRelato());
-
-        direitaHeader.add(txtBusca);
-        direitaHeader.add(btnCompartilhar);
-
-        linhaHeader.add(lblTitulo, BorderLayout.WEST);
-        linhaHeader.add(direitaHeader, BorderLayout.EAST);
-
-        JPanel banner = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 10));
-        banner.setBackground(new Color(237, 226, 252));
-        banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-        banner.putClientProperty(FlatClientProperties.STYLE, "arc: 16;");
-
-        JLabel lblBanner = new JLabel("Você não está sozinha. Aqui, todas as histórias merecem ser ouvidas.");
-        lblBanner.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblBanner.setForeground(COR_TEXTO_TITULO);
-        banner.add(lblBanner);
-
-        JPanel barraFiltros = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        barraFiltros.setOpaque(false);
+        JPanel chips = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        chips.setOpaque(false);
+        ButtonGroup grupo = new ButtonGroup();
 
         String[][] filtros = {
                 {"TODAS", "Todas"},
@@ -100,57 +63,52 @@ public class PainelFeedRelatos extends JPanel {
                 {"OUTRO", "Outros"}
         };
 
-        List<JButton> botoesFiltro = new ArrayList<>();
         for (String[] f : filtros) {
-            JButton btn = new JButton(f[1]);
-            btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            btn.putClientProperty(FlatClientProperties.STYLE, "arc: 16; borderWidth: 0; focusWidth: 0; margin: 5,14,5,14;");
-
-            if (f[0].equals("TODAS")) {
-                btn.setBackground(COR_PRIMARIA);
-                btn.setForeground(Color.WHITE);
-            } else {
-                btn.setBackground(Color.WHITE);
-                btn.setForeground(COR_TEXTO_TITULO);
-            }
-
-            btn.addActionListener(e -> {
+            JToggleButton chip = Botoes.chip(f[1]);
+            if (f[0].equals("TODAS")) chip.setSelected(true);
+            chip.addActionListener(e -> {
                 categoriaSelecionada = f[0];
-                for (JButton b : botoesFiltro) {
-                    b.setBackground(Color.WHITE);
-                    b.setForeground(COR_TEXTO_TITULO);
-                }
-                btn.setBackground(COR_PRIMARIA);
-                btn.setForeground(Color.WHITE);
                 atualizarCards();
             });
-
-            botoesFiltro.add(btn);
-            barraFiltros.add(btn);
+            grupo.add(chip);
+            chips.add(chip);
         }
 
-        topo.add(linhaHeader);
-        topo.add(Box.createVerticalStrut(12));
-        topo.add(banner);
-        topo.add(Box.createVerticalStrut(12));
-        topo.add(barraFiltros);
+        JButton btnCompartilhar = Botoes.primario("Compartilhar relato", Icones.mais(16, Tema.BRANCO));
+        btnCompartilhar.addActionListener(e -> homeView.abrirPublicarRelato());
 
-        add(topo, BorderLayout.NORTH);
-    }
+        barraAcoes.add(chips, BorderLayout.CENTER);
+        barraAcoes.add(btnCompartilhar, BorderLayout.EAST);
+        pagina.adicionar(barraAcoes, 8);
 
-    private void montarLista() {
-        painelListaRelatos = new JPanel();
-        painelListaRelatos.setLayout(new BoxLayout(painelListaRelatos, BoxLayout.Y_AXIS));
-        painelListaRelatos.setBackground(COR_FUNDO);
+        campoBusca.putClientProperty("JTextField.placeholderText", "Buscar relatos por palavra-chave ou título");
+        campoBusca.setMargin(new Insets(9, 14, 9, 14));
+        campoBusca.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { atualizarCards(); }
+            @Override public void removeUpdate(DocumentEvent e) { atualizarCards(); }
+            @Override public void changedUpdate(DocumentEvent e) { atualizarCards(); }
+        });
 
-        JScrollPane scroll = new JScrollPane(painelListaRelatos);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        JPanel campoComMargem = new JPanel(new BorderLayout());
+        campoComMargem.setOpaque(false);
+        campoComMargem.setBorder(new EmptyBorder(0, Tema.MARGEM_SOMBRA, 0, Tema.MARGEM_SOMBRA));
+        campoComMargem.add(campoBusca, BorderLayout.CENTER);
 
-        add(scroll, BorderLayout.CENTER);
+        pagina.adicionar(campoComMargem, 8);
+        pagina.adicionar(listaRelatosPanel, 0);
+
+        PainelRolavel corpo = new PainelRolavel(new BorderLayout());
+        corpo.setOpaque(false);
+        corpo.setBorder(new EmptyBorder(22, 28, 16, 20));
+        corpo.add(pagina, BorderLayout.NORTH);
+
+        JScrollPane rolagem = new JScrollPane(corpo);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(28);
+
+        add(rolagem, BorderLayout.CENTER);
     }
 
     private void carregarRelatos() {
@@ -166,109 +124,97 @@ public class PainelFeedRelatos extends JPanel {
     }
 
     private void atualizarCards() {
-        painelListaRelatos.removeAll();
-        String termo = txtBusca.getText() != null ? txtBusca.getText().trim().toLowerCase() : "";
+        String termo = normalizar(campoBusca.getText());
+        List<CartaoArredondado> cartoes = new ArrayList<>();
 
         for (Relato r : listaRelatos) {
+            if (r.getStatus() != StatusRelato.APROVADO) {
+                continue;
+            }
+
             boolean bateCategoria = categoriaSelecionada.equals("TODAS")
                     || (r.getCategoria() != null && r.getCategoria().name().equals(categoriaSelecionada));
 
             boolean bateBusca = termo.isEmpty()
-                    || (r.getDescricao() != null && r.getDescricao().toLowerCase().contains(termo))
-                    || (r.getTitulo() != null && r.getTitulo().toLowerCase().contains(termo));
+                    || normalizar(r.getDescricao()).contains(termo)
+                    || normalizar(r.getTitulo()).contains(termo);
 
             if (bateCategoria && bateBusca) {
-                painelListaRelatos.add(criarCardRelato(r));
-                painelListaRelatos.add(Box.createVerticalStrut(12));
+                cartoes.add(criarCardRelato(r));
             }
         }
 
-        if (painelListaRelatos.getComponentCount() == 0) {
-            JLabel vazio = new JLabel("Nenhum relato encontrado para este filtro.");
-            vazio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            vazio.setForeground(COR_TEXTO_SEC);
-            painelListaRelatos.add(vazio);
-        }
-
-        painelListaRelatos.revalidate();
-        painelListaRelatos.repaint();
+        listaRelatosPanel.setItens(cartoes, "Nenhum relato aprovado encontrado para este filtro.");
     }
 
-    private JPanel criarCardRelato(Relato relato) {
-        JPanel card = new JPanel(new BorderLayout(0, 10));
-        card.setBackground(Color.WHITE);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 175));
-        card.setBorder(new EmptyBorder(18, 22, 16, 22));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 20;");
-
-        JPanel topoCard = new JPanel(new BorderLayout());
-        topoCard.setOpaque(false);
+    private CartaoArredondado criarCardRelato(Relato relato) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 22, true);
+        card.setPreenchimento(18, 22);
+        card.setLayout(new BorderLayout(16, 0));
 
         String nomeExibicao = relato.isUsuarioAnonimo() || relato.getAutor() == null
                 ? "Usuária Anônima"
                 : relato.getAutor().getNome();
 
-        JLabel lblAutor = new JLabel(nomeExibicao + "  •  " + relato.getData());
-        lblAutor.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        lblAutor.setForeground(COR_TEXTO_TITULO);
+        Color[] par = Tema.parMedalha(nomeExibicao);
+        JPanel badge = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, par[0], getWidth(), getHeight(), par[1]));
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        badge.setOpaque(false);
+        badge.setPreferredSize(new Dimension(52, 52));
+        badge.add(new JLabel(Icones.balao(24, Color.WHITE)));
 
-        JLabel tagCat = new JLabel(relato.getCategoria() != null ? relato.getCategoria().name().replace("_", " ") : "GERAL");
-        tagCat.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        tagCat.setForeground(COR_PRIMARIA);
-        tagCat.setOpaque(true);
-        tagCat.setBackground(new Color(243, 232, 255));
-        tagCat.setBorder(new EmptyBorder(4, 10, 4, 10));
+        JPanel esquerda = new JPanel(new BorderLayout());
+        esquerda.setOpaque(false);
+        esquerda.add(badge, BorderLayout.NORTH);
 
-        topoCard.add(lblAutor, BorderLayout.WEST);
-        topoCard.add(tagCat, BorderLayout.EAST);
+        JLabel lblTitulo = new JLabel(relato.getTitulo() != null && !relato.getTitulo().isBlank()
+                ? relato.getTitulo() : "Relato");
+        lblTitulo.setFont(Tema.fonte(Font.BOLD, 17));
+        lblTitulo.setForeground(Tema.PRIMARIA_ESCURA);
 
-        JTextArea txtCorpo = new JTextArea(relato.getDescricao());
-        txtCorpo.setEditable(false);
-        txtCorpo.setLineWrap(true);
-        txtCorpo.setWrapStyleWord(true);
-        txtCorpo.setOpaque(false);
-        txtCorpo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        txtCorpo.setForeground(new Color(55, 45, 70));
+        String dataStr = relato.getData() != null ? relato.getData().toString() : "";
+        String localStr = relato.getLocal() != null ? relato.getLocal() : "UNIFESSPA";
+        JLabel lblMeta = new JLabel(nomeExibicao + "  ·  " + dataStr + "  ·  " + localStr);
+        lblMeta.setFont(Tema.fonte(Font.PLAIN, 13));
+        lblMeta.setForeground(Tema.TEXTO_SUAVE);
 
-        JPanel rodapeCard = new JPanel(new BorderLayout());
-        rodapeCard.setOpaque(false);
+        TextoQuebrado descricao = new TextoQuebrado(relato.getDescricao());
+        descricao.setFont(Tema.fonte(Font.PLAIN, 14));
+        descricao.setForeground(Tema.TEXTO);
 
-        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        acoes.setOpaque(false);
+        Pilha centro = new Pilha(4);
+        centro.adicionar(lblTitulo, 2);
+        centro.adicionar(lblMeta, 8);
+        centro.adicionar(descricao, 0);
 
-        JButton btnCurtir = new JButton("Apoiar");
-        btnCurtir.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnCurtir.setForeground(COR_TEXTO_SEC);
-        btnCurtir.setContentAreaFilled(false);
-        btnCurtir.setBorderPainted(false);
-        btnCurtir.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCurtir.addActionListener(e -> {
-            btnCurtir.setText("Apoiado");
-            btnCurtir.setForeground(COR_PRIMARIA);
-        });
+        String catTexto = relato.getCategoria() != null
+                ? relato.getCategoria().name().replace("_", " ")
+                : "GERAL";
+        Selo seloCategoria = new Selo(catTexto, Tema.PRIMARIA);
 
-        JButton btnComentar = new JButton("Comentar");
-        btnComentar.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnComentar.setForeground(COR_TEXTO_SEC);
-        btnComentar.setContentAreaFilled(false);
-        btnComentar.setBorderPainted(false);
-        btnComentar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JButton btnComentar = Botoes.contorno("Comentar", Tema.PRIMARIA_ESCURA, Icones.balao(15, Tema.PRIMARIA_ESCURA));
         btnComentar.addActionListener(e -> homeView.abrirComentarios(relato));
 
-        acoes.add(btnCurtir);
-        acoes.add(btnComentar);
+        Pilha direita = new Pilha(8).adicionar(seloCategoria, 8).adicionar(btnComentar, 0);
 
-        JLabel lblLocal = new JLabel("Local: " + (relato.getLocal() != null ? relato.getLocal() : "UNIFESSPA"));
-        lblLocal.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblLocal.setForeground(COR_TEXTO_SEC);
-
-        rodapeCard.add(acoes, BorderLayout.WEST);
-        rodapeCard.add(lblLocal, BorderLayout.EAST);
-
-        card.add(topoCard, BorderLayout.NORTH);
-        card.add(txtCorpo, BorderLayout.CENTER);
-        card.add(rodapeCard, BorderLayout.SOUTH);
+        card.add(esquerda, BorderLayout.WEST);
+        card.add(centro, BorderLayout.CENTER);
+        card.add(direita, BorderLayout.EAST);
 
         return card;
+    }
+
+    private static String normalizar(String s) {
+        return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase().trim();
     }
 }
