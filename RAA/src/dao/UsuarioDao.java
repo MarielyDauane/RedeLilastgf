@@ -27,7 +27,7 @@ public class UsuarioDao {
                u.status
             FROM usuario u
             INNER JOIN pessoa p
-               ON p.id_pessoa = u.pessoa_id
+               ON p.id_pessoa = u.id_pessoa
             WHERE u.email = ?
              AND u.senha = ?
             """;
@@ -58,10 +58,10 @@ public class UsuarioDao {
                        Curso curso) {
 
         String sqlPessoa = "INSERT INTO pessoa(nome) VALUES(?)";
-        String sqlUsuario = "INSERT INTO usuario(pessoa_id, email, senha, tipo, status) VALUES(?, ?, ?, ?, ?)";
-        String sqlAluno = "INSERT INTO aluno(usuario_id, data_nascimento, cidade_id, curso_id) VALUES(?, ?, ?, ?)";
+        String sqlUsuario = "INSERT INTO usuario(id_pessoa, email, senha, tipo, status) VALUES(?, ?, ?, ?, ?)";
+        String sqlAluno = "INSERT INTO aluno(id_pessoa, data_nascimento, cidade_id, curso_id) VALUES(?, ?, ?, ?)";
         String sqlAdministrador = "INSERT INTO administrador(usuario_id) VALUES(?)";
-        String sqlGestor = "INSERT INTO gestor(usuario_id) VALUES(?)";
+        String sqlGestor = "INSERT INTO gestor_institucional(id_pessoa) VALUES(?)";
         String sqlVoluntario = "INSERT INTO voluntario(usuario_id, contato) VALUES(?, NULL)";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -103,7 +103,7 @@ public class UsuarioDao {
                     ps.setInt(1, pessoaId);
                     ps.executeUpdate();
                 }
-            } else if ("GESTOR".equalsIgnoreCase(usuario.getTipo())) {
+            } else if ("GESTOR_INSTITUCIONAL".equalsIgnoreCase(usuario.getTipo())) {
                 try (PreparedStatement ps = conn.prepareStatement(sqlGestor)) {
                     ps.setInt(1, pessoaId);
                     ps.executeUpdate();
@@ -149,7 +149,7 @@ public class UsuarioDao {
 
     public void atualizar(Usuario usuario) {
         String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
-        String sqlUsuario = "UPDATE usuario SET email = ?, senha = ? WHERE pessoa_id = ?";
+        String sqlUsuario = "UPDATE usuario SET email = ?, senha = ? WHERE id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection()) {
             conn.setAutoCommit(false);
@@ -196,7 +196,7 @@ public class UsuarioDao {
                u.status
             FROM usuario u
             INNER JOIN pessoa p
-               ON u.pessoa_id = p.id_pessoa
+               ON u.id_pessoa = p.id_pessoa
             ORDER BY p.nome
             """;
 
@@ -223,7 +223,7 @@ public class UsuarioDao {
     }
 
     public void aprovarUsuario(int idPessoa) {
-        String sql = "UPDATE usuario SET status='APROVADO' WHERE pessoa_id=?";
+        String sql = "UPDATE usuario SET status='APROVADO' WHERE id_pessoa=?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

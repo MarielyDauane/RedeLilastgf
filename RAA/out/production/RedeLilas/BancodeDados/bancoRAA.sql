@@ -198,8 +198,11 @@ CREATE TABLE mensagem (
     INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
 
-ALTER TABLE voluntario
-ADD COLUMN biografia TEXT;
-
+CREATE TABLE voluntario(
+                           usuario_id INT NOT NULL PRIMARY KEY,
+                           contato VARCHAR(150),
+                           apresentacao TEXT,
+                           FOREIGN KEY(usuario_id) REFERENCES usuario(pessoa_id) ON DELETE CASCADE
+);
 
 
