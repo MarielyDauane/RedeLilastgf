@@ -2,6 +2,7 @@ package model;
 
 public class Voluntario extends Usuario {
     private String contato;
+    private String biografia;
 
     public Voluntario() {}
 
@@ -15,7 +16,15 @@ public class Voluntario extends Usuario {
         return contato;
     }
 
-    public void setContato(String contato) {
-        this.contato = contato;
+    public void setContato(String contato){
+    this.contato = contato;
+    }
+
+    public String getBiografia() {
+        return biografia;
+    }
+
+    public void setBiografia(String biografia) {
+        this.biografia = biografia;
     }
 }

@@ -20,17 +20,22 @@ public class VoluntarioController {
         return dao.mostrarInfos(idPessoa);
     }
 
-    public void atualizarVoluntario(int idPessoa, String nome, String email, String contato) {
+    public boolean atualizarVoluntario(int idPessoa, String nome, String email, String contato, String biografia) {
+        if (nome == null || nome.trim().isEmpty() || email == null || email.trim().isEmpty()) {
+            return false;
+        }
+
         Voluntario voluntario = new Voluntario();
         voluntario.setIdPessoa(idPessoa);
-        voluntario.setNome(nome);
-        voluntario.setEmail(email);
+        voluntario.setNome(nome.trim());
+        voluntario.setEmail(email.trim());
         voluntario.setContato(contato);
+        voluntario.setBiografia(biografia);
 
-        dao.atualizarVoluntario(voluntario);
+        return dao.atualizarVoluntario(voluntario);
     }
 
-    public void deletarVoluntario(int idPessoa) {
-        dao.deletarVoluntario(idPessoa);
+    public boolean deletarVoluntario(int idPessoa) {
+        return dao.deletarVoluntario(idPessoa);
     }
 }
