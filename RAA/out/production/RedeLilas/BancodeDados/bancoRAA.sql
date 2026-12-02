@@ -138,6 +138,13 @@ CREATE TABLE mensagem (
                           FOREIGN KEY (autor_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE,
                           INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
+CREATE TABLE voluntario(
+                           usuario_id INT NOT NULL PRIMARY KEY,
+                           contato VARCHAR(150),
+                           apresentacao TEXT,
+                           FOREIGN KEY(usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
+);
+
 
 
 SET SQL_SAFE_UPDATES = 0;
