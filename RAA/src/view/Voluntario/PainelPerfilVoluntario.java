@@ -1,6 +1,5 @@
 package view.Voluntario;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import controller.ComunicadoController;
 import controller.VoluntarioController;
 import model.Comunicado;
@@ -15,219 +14,189 @@ import java.util.List;
 
 public class PainelPerfilVoluntario extends JPanel {
 
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
-    private static final Color COR_TEXTO_SEC = new Color(115, 95, 135);
-
     private final Usuario usuario;
     private final HomeVoluntarioView home;
     private final VoluntarioController voluntarioController = new VoluntarioController();
     private final ComunicadoController comunicadoController = new ComunicadoController();
 
-    private JPanel painelLista;
+    private EstiloLilas.ListaVertical listaComunicados;
+    private JLabel lblTotal;
+    private JLabel lblUltimo;
 
     public PainelPerfilVoluntario(Usuario usuario, HomeVoluntarioView home) {
         this.usuario = usuario;
         this.home = home;
 
-        setLayout(new BorderLayout(0, 18));
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setLayout(new BorderLayout());
+        setOpaque(false);
 
         Voluntario dados = voluntarioController.mostrarInfos(usuario.getIdPessoa());
 
-        add(montarCardPerfil(dados), BorderLayout.NORTH);
-        add(montarSecaoComunicados(), BorderLayout.CENTER);
+        EstiloLilas.ListaVertical conteudo = EstiloLilas.listaVertical();
+
+        conteudo.add(EstiloLilas.banner("Meu perfil",
+                "Gerencie suas informações e acompanhe seus comunicados.", EstiloLilas.ICONE_PESSOA));
+        conteudo.add(Box.createVerticalStrut(10));
+        conteudo.add(montarCardPerfil(dados));
+        conteudo.add(Box.createVerticalStrut(14));
+        conteudo.add(montarNumeros());
+        conteudo.add(Box.createVerticalStrut(18));
+        conteudo.add(EstiloLilas.tituloSecao("Meus comunicados"));
+        conteudo.add(Box.createVerticalStrut(10));
+
+        listaComunicados = EstiloLilas.listaVertical();
+        conteudo.add(listaComunicados);
+
+        add(EstiloLilas.tela(conteudo), BorderLayout.CENTER);
 
         carregarComunicados();
     }
 
     private JPanel montarCardPerfil(Voluntario dados) {
-        JPanel card = new JPanel(new BorderLayout(24, 0));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(24, 28, 24, 28));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 24;");
+        JPanel card = EstiloLilas.card(18);
+        card.setLayout(new BorderLayout(22, 0));
 
         String nome = dados != null ? dados.getNome() : usuario.getNome();
         String email = dados != null ? dados.getEmail() : usuario.getEmail();
-        String telefone = dados != null && dados.getContato() != null && !dados.getContato().isEmpty()
+        String telefone = dados != null && dados.getContato() != null && !dados.getContato().trim().isEmpty()
                 ? dados.getContato() : "Não informado";
-        String apresentacao = dados != null && dados.getBiografia() != null && !dados.getBiografia().isEmpty()
+        String apresentacao = dados != null && dados.getBiografia() != null && !dados.getBiografia().trim().isEmpty()
                 ? dados.getBiografia() : "Nenhuma apresentação ainda. Clique em \"Editar perfil\" para escrever a sua.";
 
-        AvatarInicial avatar = new AvatarInicial(nome, 90);
-
-        JPanel info = new JPanel();
-        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-        info.setOpaque(false);
-
-        JLabel lblTitulo = new JLabel("Meu perfil");
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblTitulo.setForeground(COR_PRIMARIA);
-
-        JLabel lblNome = new JLabel(nome);
-        lblNome.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        lblNome.setForeground(COR_TEXTO_TITULO);
-
-        JLabel lblContato = new JLabel("Informações de contato");
-        lblContato.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblContato.setForeground(COR_TEXTO_TITULO);
-
-        JLabel lblEmail = new JLabel("E-mail: " + email);
-        lblEmail.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblEmail.setForeground(COR_TEXTO_SEC);
-
-        JLabel lblTelefone = new JLabel("Telefone: " + telefone);
-        lblTelefone.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblTelefone.setForeground(COR_TEXTO_SEC);
-
-        JLabel lblApresentacaoTitulo = new JLabel("Apresentação");
-        lblApresentacaoTitulo.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblApresentacaoTitulo.setForeground(COR_TEXTO_TITULO);
-
-        JTextArea txtApresentacao = new JTextArea(apresentacao);
-        txtApresentacao.setEditable(false);
-        txtApresentacao.setLineWrap(true);
-        txtApresentacao.setWrapStyleWord(true);
-        txtApresentacao.setOpaque(false);
-        txtApresentacao.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtApresentacao.setForeground(COR_TEXTO_SEC);
-        txtApresentacao.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        for (JComponent c : new JComponent[]{lblTitulo, lblNome, lblContato, lblEmail, lblTelefone, lblApresentacaoTitulo}) {
-            c.setAlignmentX(Component.LEFT_ALIGNMENT);
-        }
-
-        info.add(lblTitulo);
-        info.add(lblNome);
-        info.add(Box.createVerticalStrut(14));
-        info.add(lblContato);
-        info.add(Box.createVerticalStrut(4));
-        info.add(lblEmail);
-        info.add(lblTelefone);
-        info.add(Box.createVerticalStrut(14));
-        info.add(lblApresentacaoTitulo);
-        info.add(Box.createVerticalStrut(4));
-        info.add(txtApresentacao);
-
-        JPanel botoes = new JPanel();
-        botoes.setLayout(new BoxLayout(botoes, BoxLayout.Y_AXIS));
-        botoes.setOpaque(false);
-
-        JButton btnEditar = criarBotao("Editar perfil", true);
-        btnEditar.addActionListener(e -> home.abrirEditarPerfil());
-
-        JButton btnPublicar = criarBotao("Publicar comunicado", false);
-        btnPublicar.addActionListener(e -> home.abrirPublicarComunicado());
-
-        botoes.add(btnEditar);
-        botoes.add(Box.createVerticalStrut(10));
-        botoes.add(btnPublicar);
+        JComponent avatar = EstiloLilas.avatarInicial(nome, 92);
 
         JPanel esquerda = new JPanel(new BorderLayout());
         esquerda.setOpaque(false);
         esquerda.add(avatar, BorderLayout.NORTH);
 
+        JLabel lblNome = new JLabel(nome);
+        lblNome.setFont(EstiloLilas.fonte(Font.BOLD, 22));
+        lblNome.setForeground(EstiloLilas.ROXO_ESCURO);
+
+        JLabel lblEmail = EstiloLilas.textoSecundario("E-mail: " + email, 13);
+        JLabel lblTelefone = EstiloLilas.textoSecundario("Telefone: " + telefone, 13);
+
+        JTextArea txtApresentacao = EstiloLilas.textoLeitura(apresentacao, 13);
+
+        JPanel info = new JPanel();
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.setOpaque(false);
+        for (JComponent c : new JComponent[]{lblNome, lblEmail, lblTelefone, txtApresentacao}) {
+            c.setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
+        info.add(lblNome);
+        info.add(Box.createVerticalStrut(4));
+        info.add(lblEmail);
+        info.add(lblTelefone);
+        info.add(Box.createVerticalStrut(10));
+        info.add(txtApresentacao);
+
+        JButton btnEditar = EstiloLilas.botaoPrimario("Editar perfil");
+        btnEditar.addActionListener(e -> home.abrirEditarPerfil());
+
+        JButton btnPublicar = EstiloLilas.botaoSecundario("Publicar comunicado");
+        btnPublicar.addActionListener(e -> home.abrirPublicarComunicado());
+
+        JPanel botoes = new JPanel(new GridLayout(2, 1, 0, 8));
+        botoes.setOpaque(false);
+        botoes.add(btnEditar);
+        botoes.add(btnPublicar);
+
+        JPanel direita = new JPanel(new BorderLayout());
+        direita.setOpaque(false);
+        direita.add(botoes, BorderLayout.NORTH);
+
         card.add(esquerda, BorderLayout.WEST);
         card.add(info, BorderLayout.CENTER);
-        card.add(botoes, BorderLayout.EAST);
+        card.add(direita, BorderLayout.EAST);
 
         return card;
     }
 
-    private JPanel montarSecaoComunicados() {
-        JPanel secao = new JPanel(new BorderLayout(0, 10));
-        secao.setOpaque(false);
+    private JPanel montarNumeros() {
+        JPanel grade = EstiloLilas.grade(2, 16);
 
-        JLabel titulo = new JLabel("Meus comunicados");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(COR_TEXTO_TITULO);
-        secao.add(titulo, BorderLayout.NORTH);
+        lblTotal = new JLabel("0", SwingConstants.CENTER);
+        lblUltimo = new JLabel("—", SwingConstants.CENTER);
 
-        painelLista = new JPanel();
-        painelLista.setLayout(new BoxLayout(painelLista, BoxLayout.Y_AXIS));
-        painelLista.setBackground(COR_FUNDO);
+        grade.add(criarCardNumero(lblTotal, "Comunicados publicados"));
+        grade.add(criarCardNumero(lblUltimo, "Último comunicado"));
 
-        JScrollPane scroll = new JScrollPane(painelLista);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-        secao.add(scroll, BorderLayout.CENTER);
+        return grade;
+    }
 
-        return secao;
+    private JPanel criarCardNumero(JLabel numero, String legenda) {
+        JPanel card = EstiloLilas.card(12);
+        card.setLayout(new GridLayout(2, 1, 0, 2));
+
+        numero.setFont(EstiloLilas.fonte(Font.BOLD, 24));
+        numero.setForeground(EstiloLilas.ROXO);
+
+        JLabel lblLegenda = new JLabel(legenda, SwingConstants.CENTER);
+        lblLegenda.setFont(EstiloLilas.fonte(Font.BOLD, 12));
+        lblLegenda.setForeground(EstiloLilas.ROXO_ESCURO);
+
+        card.add(numero);
+        card.add(lblLegenda);
+        return card;
     }
 
     private void carregarComunicados() {
-        painelLista.removeAll();
+        listaComunicados.removeAll();
 
         List<Comunicado> lista = comunicadoController.listarPorAutor(usuario.getIdPessoa());
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        lblTotal.setText(String.valueOf(lista.size()));
+        lblUltimo.setText(lista.isEmpty() ? "—" : lista.get(0).getDataPublicacao().format(formato));
 
         if (lista.isEmpty()) {
-            JLabel vazio = new JLabel("Você ainda não publicou nenhum comunicado.");
-            vazio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            vazio.setForeground(COR_TEXTO_SEC);
-            painelLista.add(vazio);
+            listaComunicados.add(EstiloLilas.vazio("Você ainda não publicou nenhum comunicado."));
         }
 
         for (Comunicado c : lista) {
-            painelLista.add(criarCardComunicado(c));
-            painelLista.add(Box.createVerticalStrut(10));
+            listaComunicados.add(criarCardComunicado(c));
+            listaComunicados.add(Box.createVerticalStrut(10));
         }
 
-        painelLista.revalidate();
-        painelLista.repaint();
+        listaComunicados.revalidate();
+        listaComunicados.repaint();
     }
 
     private JPanel criarCardComunicado(Comunicado c) {
-        JPanel card = new JPanel(new BorderLayout(0, 8));
-        card.setBackground(Color.WHITE);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
-        card.setBorder(new EmptyBorder(14, 20, 14, 20));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 18;");
+        JPanel card = EstiloLilas.card(14);
+        card.setLayout(new BorderLayout(0, 8));
 
         String data = c.getDataPublicacao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
 
-        JLabel lblTitulo = new JLabel(c.getTitulo() + "  •  " + data);
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        lblTitulo.setForeground(COR_TEXTO_TITULO);
+        JLabel lblTitulo = new JLabel(c.getTitulo());
+        lblTitulo.setFont(EstiloLilas.fonte(Font.BOLD, 16));
+        lblTitulo.setForeground(EstiloLilas.ROXO_ESCURO);
 
-        JLabel tag = new JLabel("PUBLICADO");
-        tag.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        tag.setForeground(COR_PRIMARIA);
-        tag.setOpaque(true);
-        tag.setBackground(new Color(243, 232, 255));
-        tag.setBorder(new EmptyBorder(4, 10, 4, 10));
+        JLabel lblData = EstiloLilas.textoSecundario(data, 12);
 
-        JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
-        topo.add(lblTitulo, BorderLayout.WEST);
-        topo.add(tag, BorderLayout.EAST);
+        JPanel titulos = new JPanel();
+        titulos.setLayout(new BoxLayout(titulos, BoxLayout.Y_AXIS));
+        titulos.setOpaque(false);
+        lblTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblData.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulos.add(lblTitulo);
+        titulos.add(lblData);
 
-        JTextArea txtConteudo = new JTextArea(c.getConteudo());
-        txtConteudo.setEditable(false);
-        txtConteudo.setLineWrap(true);
-        txtConteudo.setWrapStyleWord(true);
-        txtConteudo.setOpaque(false);
-        txtConteudo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtConteudo.setForeground(new Color(55, 45, 70));
-
-        JButton btnExcluir = new JButton("Excluir");
-        btnExcluir.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnExcluir.setForeground(new Color(153, 27, 27));
-        btnExcluir.setContentAreaFilled(false);
-        btnExcluir.setBorderPainted(false);
-        btnExcluir.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JButton btnExcluir = EstiloLilas.botaoPerigo("Excluir");
         btnExcluir.addActionListener(e -> excluir(c));
 
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        rodape.setOpaque(false);
-        rodape.add(btnExcluir);
+        JPanel direita = new JPanel(new BorderLayout());
+        direita.setOpaque(false);
+        direita.add(btnExcluir, BorderLayout.NORTH);
+
+        JPanel topo = new JPanel(new BorderLayout(12, 0));
+        topo.setOpaque(false);
+        topo.add(titulos, BorderLayout.CENTER);
+        topo.add(direita, BorderLayout.EAST);
 
         card.add(topo, BorderLayout.NORTH);
-        card.add(txtConteudo, BorderLayout.CENTER);
-        card.add(rodape, BorderLayout.SOUTH);
+        card.add(EstiloLilas.textoLeitura(c.getConteudo(), 14), BorderLayout.CENTER);
 
         return card;
     }
@@ -247,47 +216,6 @@ public class PainelPerfilVoluntario extends JPanel {
             carregarComunicados();
         } else {
             JOptionPane.showMessageDialog(this, "Não foi possível excluir o comunicado.");
-        }
-    }
-
-    private JButton criarBotao(String texto, boolean principal) {
-        JButton btn = new JButton(texto);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btn.setPreferredSize(new Dimension(180, 40));
-        btn.setMaximumSize(new Dimension(180, 40));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
-        if (principal) {
-            btn.setBackground(COR_PRIMARIA);
-            btn.setForeground(Color.WHITE);
-        } else {
-            btn.setBackground(new Color(240, 235, 248));
-            btn.setForeground(COR_TEXTO_TITULO);
-        }
-        return btn;
-    }
-
-    private static class AvatarInicial extends JComponent {
-        private final String inicial;
-
-        AvatarInicial(String nome, int tamanho) {
-            this.inicial = (nome != null && !nome.isEmpty()) ? nome.substring(0, 1).toUpperCase() : "V";
-            setPreferredSize(new Dimension(tamanho, tamanho));
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(new Color(237, 226, 252));
-            g2.fillOval(0, 0, getWidth(), getHeight());
-            g2.setColor(new Color(124, 58, 237));
-            g2.setFont(new Font("Segoe UI", Font.BOLD, getWidth() / 2));
-            FontMetrics fm = g2.getFontMetrics();
-            int x = (getWidth() - fm.stringWidth(inicial)) / 2;
-            int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
-            g2.drawString(inicial, x, y);
-            g2.dispose();
         }
     }
 }

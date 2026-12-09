@@ -3,17 +3,19 @@ package controller;
 import dao.VoluntarioDao;
 import model.Voluntario;
 
+import java.util.List;
+
 public class VoluntarioController {
     private VoluntarioDao dao = new VoluntarioDao();
 
-    public void cadastrarVoluntario(String nome, String email, String senha, String contato) {
+    public boolean cadastrarVoluntario(String nome, String email, String senha, String contato) {
         Voluntario voluntario = new Voluntario();
         voluntario.setNome(nome);
         voluntario.setEmail(email);
         voluntario.setSenha(senha);
         voluntario.setContato(contato);
 
-        dao.cadastrarVoluntario(voluntario);
+        return dao.cadastrarVoluntario(voluntario);
     }
 
     public Voluntario mostrarInfos(int idPessoa) {
@@ -33,6 +35,10 @@ public class VoluntarioController {
         voluntario.setBiografia(biografia);
 
         return dao.atualizarVoluntario(voluntario);
+    }
+
+    public List<Voluntario> listarVoluntarios() {
+        return dao.listarVoluntarios();
     }
 
     public boolean deletarVoluntario(int idPessoa) {

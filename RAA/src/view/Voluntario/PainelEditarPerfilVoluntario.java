@@ -1,19 +1,13 @@
 package view.Voluntario;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import controller.VoluntarioController;
 import model.Usuario;
 import model.Voluntario;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class PainelEditarPerfilVoluntario extends JPanel {
-
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
-    private static final Color COR_PRIMARIA = new Color(124, 58, 237);
-    private static final Color COR_TEXTO_TITULO = new Color(59, 13, 96);
 
     private final Usuario usuario;
     private final HomeVoluntarioView home;
@@ -28,24 +22,30 @@ public class PainelEditarPerfilVoluntario extends JPanel {
         this.usuario = usuario;
         this.home = home;
 
-        setLayout(new GridBagLayout());
-        setBackground(COR_FUNDO);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
+        setLayout(new BorderLayout());
+        setOpaque(false);
 
-        montarCard();
+        EstiloLilas.ListaVertical conteudo = EstiloLilas.listaVertical();
+        conteudo.add(EstiloLilas.banner("Editar perfil",
+                "Atualize seus dados de contato e sua apresentação.", EstiloLilas.ICONE_PESSOA));
+        conteudo.add(Box.createVerticalStrut(10));
+        conteudo.add(montarCard());
+
+        add(EstiloLilas.tela(conteudo), BorderLayout.CENTER);
+
         carregarDadosAtuais();
     }
 
-    private void montarCard() {
-        JPanel card = new JPanel(new BorderLayout(0, 18));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(28, 34, 28, 34));
-        card.putClientProperty(FlatClientProperties.STYLE, "arc: 24;");
+    private JPanel montarCard() {
+        JPanel card = EstiloLilas.card(22);
+        card.setLayout(new BorderLayout(0, 18));
 
-        JLabel titulo = new JLabel("Editar perfil");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        titulo.setForeground(COR_TEXTO_TITULO);
-        card.add(titulo, BorderLayout.NORTH);
+        // campos à direita
+        txtNome = EstiloLilas.campo("Seu nome completo");
+        txtEmail = EstiloLilas.campo("seu.email@unifesspa.edu.br");
+        txtTelefone = EstiloLilas.campo("(99) 99999-9999");
+        txtApresentacao = new JTextArea(5, 20);
+        JScrollPane scrollApresentacao = EstiloLilas.areaTexto(txtApresentacao);
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
@@ -54,94 +54,53 @@ public class PainelEditarPerfilVoluntario extends JPanel {
         gbc.gridx = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        gbc.anchor = GridBagConstraints.WEST;
 
-        txtNome = criarCampoTexto("Nome completo");
-        txtEmail = criarCampoTexto("E-mail");
-        txtTelefone = criarCampoTexto("(99) 99999-9999");
+        int linha = 0;
+        linha = adicionar(form, gbc, linha, "Nome completo", txtNome);
+        linha = adicionar(form, gbc, linha, "E-mail", txtEmail);
+        linha = adicionar(form, gbc, linha, "Telefone", txtTelefone);
+        adicionar(form, gbc, linha, "Apresentação", scrollApresentacao);
 
-        txtApresentacao = new JTextArea(5, 20);
-        txtApresentacao.setLineWrap(true);
-        txtApresentacao.setWrapStyleWord(true);
-        txtApresentacao.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtApresentacao.setBorder(new EmptyBorder(8, 10, 8, 10));
-        JScrollPane scrollApresentacao = new JScrollPane(txtApresentacao);
-        scrollApresentacao.putClientProperty(FlatClientProperties.STYLE, "arc: 14;");
+        JPanel corpo = new JPanel(new BorderLayout(28, 0));
+        corpo.setOpaque(false);
+        corpo.add(form, BorderLayout.CENTER);
 
-        gbc.gridy = 0;
-        form.add(criarLabel("Nome completo"), gbc);
-        gbc.gridy = 1;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        form.add(txtNome, gbc);
+        // botões do rodapé
+        JButton btnExcluir = EstiloLilas.botaoPerigo("Excluir minha conta");
+        btnExcluir.addActionListener(e -> excluirConta());
 
-        gbc.insets = new Insets(0, 0, 4, 0);
-        gbc.gridy = 2;
-        form.add(criarLabel("E-mail"), gbc);
-        gbc.gridy = 3;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        form.add(txtEmail, gbc);
+        JButton btnVoltar = EstiloLilas.botaoSecundario("Voltar");
+        btnVoltar.addActionListener(e -> home.abrirPerfil());
 
-        gbc.insets = new Insets(0, 0, 4, 0);
-        gbc.gridy = 4;
-        form.add(criarLabel("Telefone"), gbc);
-        gbc.gridy = 5;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        form.add(txtTelefone, gbc);
+        JButton btnSalvar = EstiloLilas.botaoPrimario("Salvar alterações");
+        btnSalvar.addActionListener(e -> salvar());
 
-        gbc.insets = new Insets(0, 0, 4, 0);
-        gbc.gridy = 6;
-        form.add(criarLabel("Apresentação"), gbc);
-        gbc.gridy = 7;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        form.add(scrollApresentacao, gbc);
-
-        card.add(form, BorderLayout.CENTER);
+        JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        direita.setOpaque(false);
+        direita.add(btnVoltar);
+        direita.add(btnSalvar);
 
         JPanel rodape = new JPanel(new BorderLayout());
         rodape.setOpaque(false);
-
-        JButton btnExcluir = new JButton("Excluir minha conta");
-        btnExcluir.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnExcluir.setBackground(new Color(254, 226, 226));
-        btnExcluir.setForeground(new Color(153, 27, 27));
-        btnExcluir.setPreferredSize(new Dimension(180, 40));
-        btnExcluir.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnExcluir.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
-        btnExcluir.addActionListener(e -> excluirConta());
-
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        botoes.setOpaque(false);
-
-        JButton btnVoltar = new JButton("Voltar");
-        btnVoltar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnVoltar.setBackground(new Color(240, 235, 248));
-        btnVoltar.setForeground(COR_TEXTO_TITULO);
-        btnVoltar.setPreferredSize(new Dimension(115, 40));
-        btnVoltar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnVoltar.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
-        btnVoltar.addActionListener(e -> home.abrirPerfil());
-
-        JButton btnSalvar = new JButton("Salvar alterações");
-        btnSalvar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnSalvar.setBackground(COR_PRIMARIA);
-        btnSalvar.setForeground(Color.WHITE);
-        btnSalvar.setPreferredSize(new Dimension(170, 40));
-        btnSalvar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnSalvar.putClientProperty(FlatClientProperties.STYLE, "arc: 18; borderWidth: 0; focusWidth: 0;");
-        btnSalvar.addActionListener(e -> salvar());
-
-        botoes.add(btnVoltar);
-        botoes.add(btnSalvar);
-
         rodape.add(btnExcluir, BorderLayout.WEST);
-        rodape.add(botoes, BorderLayout.EAST);
-        card.add(rodape, BorderLayout.SOUTH);
+        rodape.add(direita, BorderLayout.EAST);
 
-        GridBagConstraints gbcMain = new GridBagConstraints();
-        gbcMain.fill = GridBagConstraints.BOTH;
-        gbcMain.weightx = 1;
-        gbcMain.weighty = 1;
-        add(card, gbcMain);
+        card.add(corpo, BorderLayout.CENTER);
+        card.add(rodape, BorderLayout.SOUTH);
+        return card;
+    }
+
+    // rótulo + campo, um embaixo do outro
+    private int adicionar(JPanel form, GridBagConstraints gbc, int linha, String rotulo, JComponent campo) {
+        gbc.gridy = linha;
+        gbc.insets = new Insets(0, 0, 4, 0);
+        form.add(EstiloLilas.rotulo(rotulo), gbc);
+
+        gbc.gridy = linha + 1;
+        gbc.insets = new Insets(0, 0, 14, 0);
+        form.add(campo, gbc);
+        return linha + 2;
     }
 
     private void carregarDadosAtuais() {
@@ -181,7 +140,7 @@ public class PainelEditarPerfilVoluntario extends JPanel {
             JOptionPane.showMessageDialog(this, "Perfil atualizado com sucesso!");
             home.abrirPerfil();
         } else {
-            JOptionPane.showMessageDialog(this, "Não foi possível atualizar. O e-mail pode já estar em uso.");
+            JOptionPane.showMessageDialog(this, "Não foi possível salvar. Verifique a conexão com o banco ou se o e-mail já está em uso.");
         }
     }
 
@@ -201,22 +160,4 @@ public class PainelEditarPerfilVoluntario extends JPanel {
             JOptionPane.showMessageDialog(this, "Não foi possível excluir a conta.");
         }
     }
-
-    private JLabel criarLabel(String texto) {
-        JLabel lbl = new JLabel(texto);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lbl.setForeground(COR_TEXTO_TITULO);
-        return lbl;
-    }
-
-    private JTextField criarCampoTexto(String placeholder) {
-        JTextField campo = new JTextField();
-        campo.setPreferredSize(new Dimension(0, 38));
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        campo.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
-        campo.putClientProperty(FlatClientProperties.STYLE,
-                "arc: 14; background: #FAF7FD; borderColor: #E2D4F0; focusedBorderColor: #7C3AED; margin: 0,10,0,10;");
-        return campo;
-    }
 }
-

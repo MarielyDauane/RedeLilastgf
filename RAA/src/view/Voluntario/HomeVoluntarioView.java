@@ -11,19 +11,24 @@ import view.Comunicado.PainelPublicarComunicado;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class HomeVoluntarioView extends JFrame {
 
-    private static final Color COR_SIDEBAR = new Color(91, 44, 111);
-    private static final Color COR_MENU = new Color(110, 58, 132);
-    private static final Color COR_ATIVO = new Color(124, 58, 237);
-    private static final Color COR_FUNDO = new Color(248, 243, 252);
+    private static final Color COR_SIDEBAR = new Color(88, 38, 110);
+    private static final Color COR_MENU = new Color(110, 56, 133);
+    private static final Color COR_ATIVO = new Color(124, 51, 207);
+    private static final Color COR_SAIR = new Color(122, 35, 85);
 
     private final Usuario usuario;
     private JPanel centro;
+
+    private final List<JButton> botoesMenu = new ArrayList<>();
     private JButton btnPerfil;
     private JButton btnRelatos;
     private JButton btnComunicados;
+    private JButton btnVoluntarios;
     private JButton btnEstatisticas;
     private JButton btnPublicar;
 
@@ -40,7 +45,7 @@ public class HomeVoluntarioView extends JFrame {
         add(montarSidebar(), BorderLayout.WEST);
 
         centro = new JPanel(new BorderLayout());
-        centro.setBackground(COR_FUNDO);
+        centro.setBackground(EstiloLilas.FUNDO);
         add(centro, BorderLayout.CENTER);
 
         abrirPerfil();
@@ -50,46 +55,46 @@ public class HomeVoluntarioView extends JFrame {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBackground(COR_SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(220, 0));
-        sidebar.setBorder(new EmptyBorder(28, 16, 20, 16));
+        sidebar.setPreferredSize(new Dimension(200, 0));
+        sidebar.setBorder(new EmptyBorder(22, 12, 18, 12));
 
-        LogoRedeLilas logo = new LogoRedeLilas(90);
-        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel cabecalho = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        cabecalho.setOpaque(false);
+        cabecalho.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        cabecalho.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel nome = new JLabel("Rede Lilás");
-        nome.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        nome.setFont(EstiloLilas.fonte(Font.BOLD, 20));
         nome.setForeground(Color.WHITE);
-        nome.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        cabecalho.add(new LogoRedeLilas(40));
+        cabecalho.add(nome);
 
         btnPerfil = criarBotaoMenu("Meu perfil");
         btnRelatos = criarBotaoMenu("Relatos");
         btnComunicados = criarBotaoMenu("Comunicados");
+        btnVoluntarios = criarBotaoMenu("Voluntários");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
         btnPublicar = criarBotaoMenu("Publicar comunicado");
 
         btnPerfil.addActionListener(e -> abrirPerfil());
         btnRelatos.addActionListener(e -> abrirRelatos());
         btnComunicados.addActionListener(e -> abrirComunicados());
+        btnVoluntarios.addActionListener(e -> abrirVoluntarios());
         btnEstatisticas.addActionListener(e -> abrirEstatisticas());
         btnPublicar.addActionListener(e -> abrirPublicarComunicado());
 
         JButton btnSair = criarBotaoMenu("Sair");
-        btnSair.setBackground(new Color(140, 40, 90));
+        btnSair.setBackground(COR_SAIR);
+        botoesMenu.remove(btnSair);
         btnSair.addActionListener(e -> sair());
 
-        sidebar.add(logo);
-        sidebar.add(Box.createVerticalStrut(10));
-        sidebar.add(nome);
-        sidebar.add(Box.createVerticalStrut(30));
-        sidebar.add(btnPerfil);
-        sidebar.add(Box.createVerticalStrut(10));
-        sidebar.add(btnRelatos);
-        sidebar.add(Box.createVerticalStrut(10));
-        sidebar.add(btnComunicados);
-        sidebar.add(Box.createVerticalStrut(10));
-        sidebar.add(btnEstatisticas);
-        sidebar.add(Box.createVerticalStrut(10));
-        sidebar.add(btnPublicar);
+        sidebar.add(cabecalho);
+        sidebar.add(Box.createVerticalStrut(26));
+        for (JButton botao : botoesMenu) {
+            sidebar.add(botao);
+            sidebar.add(Box.createVerticalStrut(8));
+        }
         sidebar.add(Box.createVerticalGlue());
         sidebar.add(btnSair);
 
@@ -97,25 +102,31 @@ public class HomeVoluntarioView extends JFrame {
     }
 
     private JButton criarBotaoMenu(String texto) {
-        JButton btn = new JButton(texto);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btn.setForeground(Color.WHITE);
-        btn.setBackground(COR_MENU);
-        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.putClientProperty(FlatClientProperties.STYLE, "arc: 14; borderWidth: 0; focusWidth: 0;");
-        return btn;
+        JButton botao = new JButton(texto);
+        botao.setFont(EstiloLilas.fonte(Font.PLAIN, 13));
+        botao.setForeground(Color.WHITE);
+        botao.setBackground(COR_MENU);
+        botao.setHorizontalAlignment(SwingConstants.LEFT);
+        botao.setAlignmentX(Component.LEFT_ALIGNMENT);
+        botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        botao.setPreferredSize(new Dimension(0, 40));
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botao.setFocusPainted(false);
+        botao.putClientProperty(FlatClientProperties.STYLE,
+                "arc: 12; borderWidth: 0; focusWidth: 0; margin: 0,14,0,14; "
+                        + "hoverBackground: #7A3E94; pressedBackground: #7A3E94;");
+        botoesMenu.add(botao);
+        return botao;
     }
 
     private void trocarTela(JPanel painel, JButton botaoAtivo) {
-        btnPerfil.setBackground(COR_MENU);
-        btnRelatos.setBackground(COR_MENU);
-        btnComunicados.setBackground(COR_MENU);
-        btnEstatisticas.setBackground(COR_MENU);
-        btnPublicar.setBackground(COR_MENU);
+        for (JButton botao : botoesMenu) {
+            botao.setBackground(COR_MENU);
+            botao.setFont(EstiloLilas.fonte(Font.PLAIN, 13));
+        }
         if (botaoAtivo != null) {
             botaoAtivo.setBackground(COR_ATIVO);
+            botaoAtivo.setFont(EstiloLilas.fonte(Font.BOLD, 13));
         }
 
         centro.removeAll();
@@ -138,6 +149,10 @@ public class HomeVoluntarioView extends JFrame {
 
     public void abrirComunicados() {
         trocarTela(new PainelFeedComunicados(), btnComunicados);
+    }
+
+    public void abrirVoluntarios() {
+        trocarTela(new PainelPerfisVoluntarios(), btnVoluntarios);
     }
 
     public void abrirEstatisticas() {

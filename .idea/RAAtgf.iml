@@ -18,6 +18,7 @@
         <SOURCES />
       </library>
     </orderEntry>
-    <orderEntry type="library" name="mysql-connector-j-26.10.0" level="project" />
+    <orderEntry type="library" exported="" name="mysql-connector-j-26.10.0" level="project" />
+    <orderEntry type="library" name="flatlaf-3.5.4" level="project" />
   </component>
 </module>
