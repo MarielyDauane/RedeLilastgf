@@ -2,11 +2,15 @@ package view.Voluntario;
 
 import controller.VoluntarioController;
 import model.Voluntario;
+import view.Aluno.LogoRedeLilas;
+import view.Componentes.*;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,100 +18,159 @@ public class PainelPerfisVoluntarios extends JPanel {
 
     private final VoluntarioController controller = new VoluntarioController();
 
-    private JTextField txtBusca;
-    private EstiloLilas.ListaVertical listaCards;
+    private final JTextField txtBusca = new JTextField();
+    private final ListaVertical listaCards = new ListaVertical();
     private List<Voluntario> voluntarios = new ArrayList<>();
 
     public PainelPerfisVoluntarios() {
         setLayout(new BorderLayout());
-        setOpaque(false);
+        setBackground(Tema.FUNDO_APP);
 
-        EstiloLilas.ListaVertical conteudo = EstiloLilas.listaVertical();
-        conteudo.add(EstiloLilas.banner("Voluntários",
+        montarPagina();
+        carregarVoluntarios();
+    }
+
+    private void montarPagina() {
+        Pilha pagina = new Pilha(0);
+
+        pagina.adicionar(LogoRedeLilas.criarBannerHorizontal(
+                "Nossos voluntários",
                 "Pessoas que podem te acolher e orientar. Entre em contato quando precisar.",
-                EstiloLilas.ICONE_GRUPO));
-        conteudo.add(Box.createVerticalStrut(12));
+                Icones.grupo(24, Color.WHITE)
+        ), 8);
 
-        txtBusca = EstiloLilas.campo("Buscar voluntário por nome");
-        txtBusca.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyReleased(KeyEvent e) {
-                atualizarCards();
-            }
+        txtBusca.putClientProperty("JTextField.placeholderText", "Buscar voluntário por nome");
+        txtBusca.setMargin(new Insets(9, 14, 9, 14));
+        txtBusca.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { atualizarCards(); }
+            @Override public void removeUpdate(DocumentEvent e) { atualizarCards(); }
+            @Override public void changedUpdate(DocumentEvent e) { atualizarCards(); }
         });
-        conteudo.add(txtBusca);
-        conteudo.add(Box.createVerticalStrut(14));
 
-        listaCards = EstiloLilas.listaVertical();
-        conteudo.add(listaCards);
+        JPanel campoComMargem = new JPanel(new BorderLayout());
+        campoComMargem.setOpaque(false);
+        campoComMargem.setBorder(new EmptyBorder(0, Tema.MARGEM_SOMBRA, 0, Tema.MARGEM_SOMBRA));
+        campoComMargem.add(txtBusca, BorderLayout.CENTER);
 
-        add(EstiloLilas.tela(conteudo), BorderLayout.CENTER);
+        pagina.adicionar(campoComMargem, 8);
+        pagina.adicionar(listaCards, 0);
 
-        voluntarios = controller.listarVoluntarios();
+        PainelRolavel corpo = new PainelRolavel(new BorderLayout());
+        corpo.setOpaque(false);
+        corpo.setBorder(new EmptyBorder(22, 28, 16, 20));
+        corpo.add(pagina, BorderLayout.NORTH);
+
+        JScrollPane rolagem = new JScrollPane(corpo);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(28);
+
+        add(rolagem, BorderLayout.CENTER);
+    }
+
+    private void carregarVoluntarios() {
+        try {
+            List<Voluntario> lista = controller.listarVoluntarios();
+            voluntarios = (lista != null) ? lista : new ArrayList<>();
+        } catch (Exception e) {
+            voluntarios = new ArrayList<>();
+            JOptionPane.showMessageDialog(this, "Erro ao carregar voluntários: " + e.getMessage());
+        }
         atualizarCards();
     }
 
     private void atualizarCards() {
-        listaCards.removeAll();
-        String termo = txtBusca.getText().trim().toLowerCase();
+        String termo = normalizar(txtBusca.getText());
+        List<CartaoArredondado> cartoes = new ArrayList<>();
 
         for (Voluntario v : voluntarios) {
             boolean bate = termo.isEmpty()
-                    || (v.getNome() != null && v.getNome().toLowerCase().contains(termo));
+                    || (v.getNome() != null && normalizar(v.getNome()).contains(termo));
 
             if (bate) {
-                listaCards.add(criarCard(v));
-                listaCards.add(Box.createVerticalStrut(12));
+                cartoes.add(criarCard(v));
             }
         }
 
-        if (listaCards.getComponentCount() == 0) {
-            listaCards.add(EstiloLilas.vazio("Nenhum voluntário encontrado."));
-        }
-
-        listaCards.revalidate();
-        listaCards.repaint();
+        listaCards.setItens(cartoes, "Nenhum voluntário encontrado.");
     }
 
-    private JPanel criarCard(Voluntario v) {
-        JPanel card = EstiloLilas.card(16);
-        card.setLayout(new BorderLayout(20, 0));
+    private CartaoArredondado criarCard(Voluntario v) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 22, true);
+        card.setPreenchimento(18, 22);
+        card.setLayout(new BorderLayout(18, 0));
 
-        JComponent avatar = EstiloLilas.avatarInicial(v.getNome(), 84);
+        String nome = (v.getNome() != null && !v.getNome().isBlank()) ? v.getNome() : "Voluntário(a)";
+        Color[] par = Tema.parMedalha(nome);
+        String iniciais = extrairIniciais(nome);
+
+        JPanel avatar = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, par[0], getWidth(), getHeight(), par[1]));
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        avatar.setOpaque(false);
+        avatar.setPreferredSize(new Dimension(64, 64));
+        JLabel lblIniciais = new JLabel(iniciais);
+        lblIniciais.setFont(Tema.fonte(Font.BOLD, 20));
+        lblIniciais.setForeground(Color.WHITE);
+        avatar.add(lblIniciais);
 
         JPanel esquerda = new JPanel(new BorderLayout());
         esquerda.setOpaque(false);
         esquerda.add(avatar, BorderLayout.NORTH);
 
-        String telefone = v.getContato() != null && !v.getContato().trim().isEmpty()
+        String telefone = (v.getContato() != null && !v.getContato().trim().isEmpty())
                 ? v.getContato() : "Não informado";
-        String bio = v.getBiografia() != null && !v.getBiografia().trim().isEmpty()
+        String bio = (v.getBiografia() != null && !v.getBiografia().trim().isEmpty())
                 ? v.getBiografia() : "Este voluntário ainda não escreveu uma apresentação.";
 
-        JLabel lblNome = new JLabel(v.getNome());
-        lblNome.setFont(EstiloLilas.fonte(Font.BOLD, 18));
-        lblNome.setForeground(EstiloLilas.ROXO_ESCURO);
+        JLabel lblNome = new JLabel(nome);
+        lblNome.setFont(Tema.fonte(Font.BOLD, 18));
+        lblNome.setForeground(Tema.PRIMARIA_ESCURA);
 
-        JLabel lblEmail = EstiloLilas.textoSecundario("E-mail: " + v.getEmail(), 13);
-        JLabel lblTelefone = EstiloLilas.textoSecundario("Telefone: " + telefone, 13);
-        JTextArea txtBio = EstiloLilas.textoLeitura(bio, 13);
+        JLabel lblContato = new JLabel("E-mail: " + (v.getEmail() != null ? v.getEmail() : "Não informado")
+                + "   ·   Telefone: " + telefone);
+        lblContato.setFont(Tema.fonte(Font.PLAIN, 13));
+        lblContato.setForeground(Tema.TEXTO_SUAVE);
 
-        JPanel info = new JPanel();
-        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-        info.setOpaque(false);
-        for (JComponent c : new JComponent[]{lblNome, lblEmail, lblTelefone, txtBio}) {
-            c.setAlignmentX(Component.LEFT_ALIGNMENT);
-        }
-        info.add(lblNome);
-        info.add(Box.createVerticalStrut(3));
-        info.add(lblEmail);
-        info.add(lblTelefone);
-        info.add(Box.createVerticalStrut(8));
-        info.add(txtBio);
+        TextoQuebrado txtBio = new TextoQuebrado(bio);
+        txtBio.setFont(Tema.fonte(Font.PLAIN, 14));
+        txtBio.setForeground(Tema.TEXTO);
+
+        Pilha info = new Pilha(4);
+        info.adicionar(lblNome, 2);
+        info.adicionar(lblContato, 8);
+        info.adicionar(txtBio, 0);
+
+        Selo selo = new Selo("VOLUNTÁRIO(A)", Tema.PRIMARIA);
+        JPanel direita = new JPanel(new BorderLayout());
+        direita.setOpaque(false);
+        direita.add(selo, BorderLayout.NORTH);
 
         card.add(esquerda, BorderLayout.WEST);
         card.add(info, BorderLayout.CENTER);
+        card.add(direita, BorderLayout.EAST);
 
         return card;
+    }
+
+    private static String extrairIniciais(String nome) {
+        String[] partes = nome.trim().split("\\s+");
+        if (partes.length == 0 || partes[0].isEmpty()) return "V";
+        if (partes.length == 1) return partes[0].substring(0, 1).toUpperCase();
+        return (partes[0].substring(0, 1) + partes[partes.length - 1].substring(0, 1)).toUpperCase();
+    }
+
+    private static String normalizar(String s) {
+        return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase().trim();
     }
 }

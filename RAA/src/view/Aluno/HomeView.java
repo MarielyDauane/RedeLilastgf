@@ -5,6 +5,7 @@ import model.Relato;
 import model.Usuario;
 import view.Componentes.Tema;
 import view.Comunidade.PainelComunidades;
+import view.Voluntario.PainelPerfisVoluntarios;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -22,6 +23,7 @@ public class HomeView extends JFrame {
     private JButton btnInicio;
     private JButton btnPublicarRelato;
     private JButton btnComunidade;
+    private JButton btnVoluntarios;
     private JButton btnEstatisticas;
     private JButton btnMeuPerfil;
     private JButton btnSair;
@@ -72,6 +74,7 @@ public class HomeView extends JFrame {
         btnInicio = criarBotaoMenu("Início");
         btnPublicarRelato = criarBotaoMenu("Publicar relato");
         btnComunidade = criarBotaoMenu("Comunidade");
+        btnVoluntarios = criarBotaoMenu("Nossos voluntários");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
         btnMeuPerfil = criarBotaoMenu("Meu perfil");
 
@@ -79,6 +82,7 @@ public class HomeView extends JFrame {
                 btnInicio,
                 btnPublicarRelato,
                 btnComunidade,
+                btnVoluntarios,
                 btnEstatisticas,
                 btnMeuPerfil
         };
@@ -135,6 +139,10 @@ public class HomeView extends JFrame {
         painelComunidades.recarregar();
     }
 
+    public void abrirVoluntarios() {
+        trocarTela(new PainelPerfisVoluntarios(), btnVoluntarios);
+    }
+
     public void abrirComentarios(Relato relato) {
         trocarTela(new PainelComentarios(usuario, relato, this), btnInicio);
     }
@@ -157,7 +165,7 @@ public class HomeView extends JFrame {
         centroPanel.revalidate();
         centroPanel.repaint();
 
-        JButton[] todos = {btnInicio, btnPublicarRelato, btnComunidade, btnEstatisticas, btnMeuPerfil};
+        JButton[] todos = {btnInicio, btnPublicarRelato, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil};
         for (JButton b : todos) {
             b.setBackground(COR_SIDEBAR_ITEM);
             b.setForeground(new Color(240, 230, 250));
@@ -175,6 +183,7 @@ public class HomeView extends JFrame {
         btnInicio.addActionListener(e -> abrirFeed());
         btnPublicarRelato.addActionListener(e -> abrirPublicarRelato());
         btnComunidade.addActionListener(e -> abrirComunidade());
+        btnVoluntarios.addActionListener(e -> abrirVoluntarios());
         btnEstatisticas.addActionListener(e ->
                 trocarTela(new PainelEstatisticas(usuario), btnEstatisticas));
         btnMeuPerfil.addActionListener(e -> abrirPerfil());

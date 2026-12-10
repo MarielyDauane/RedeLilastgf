@@ -16,8 +16,6 @@ import view.Componentes.Tema;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -239,14 +237,6 @@ public class CadastroView extends JFrame {
         }
     }
 
-    private String formatarDataParaSql(String dataDigitada) {
-        if (dataDigitada.contains("/")) {
-            LocalDate data = LocalDate.parse(dataDigitada, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-            return data.format(DateTimeFormatter.ISO_LOCAL_DATE);
-        }
-        return dataDigitada;
-    }
-
     private void configurarEventos() {
         cbCampus.addActionListener(e -> filtrarCursosPorCampus());
 
@@ -279,13 +269,12 @@ public class CadastroView extends JFrame {
             }
 
             try {
-                String dataSql = formatarDataParaSql(dataNasc);
                 boolean ok = usuarioController.inserirUsuario(
                         nome,
                         email,
                         senha,
                         tipoSelecionado.name(),
-                        dataSql,
+                        dataNasc,
                         cidade,
                         curso
                 );
