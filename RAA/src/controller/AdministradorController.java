@@ -156,4 +156,41 @@ public class AdministradorController {
     public void reprovarComunicado(Comunicado comunicado) {
         comunicados.reprovar(logada, comunicado.getId());
     }
+
+    // ---------------- Meu perfil ----------------
+
+    public PerfilAdministrador carregarMeuPerfil() {
+        return dao.carregarPerfil(logada.getIdPessoa());
+    }
+
+    public List<RelatoModeracao> listarMinhasModeracoes() {
+        return dao.listarModeradosPor(logada.getIdPessoa(), 5);
+    }
+
+    /** Valida e salva; senha em branco mantém a atual. */
+    public void salvarMeuPerfil(String nome, String email, String telefone, String bio,
+                                String novaSenha, String confirmacao) {
+        nome = nome == null ? "" : nome.trim();
+        email = email == null ? "" : email.trim();
+        if (nome.isEmpty()) {
+            throw new IllegalArgumentException("Informe o seu nome.");
+        }
+        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            throw new IllegalArgumentException("Informe um e-mail válido.");
+        }
+        if (novaSenha != null && !novaSenha.isEmpty()) {
+            if (novaSenha.length() < 6) {
+                throw new IllegalArgumentException("A nova senha precisa ter pelo menos 6 caracteres.");
+            }
+            if (!novaSenha.equals(confirmacao)) {
+                throw new IllegalArgumentException("A confirmação não confere com a nova senha.");
+            }
+        }
+        dao.atualizarPerfil(logada.getIdPessoa(), nome, email, telefone, bio, novaSenha);
+        logada.setNome(nome);
+        logada.setEmail(email);
+        if (novaSenha != null && !novaSenha.isEmpty()) {
+            logada.setSenha(novaSenha);
+        }
+    }
 }

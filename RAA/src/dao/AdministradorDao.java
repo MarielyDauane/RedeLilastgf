@@ -1,6 +1,7 @@
 package dao;
 
 import model.CategoriaRelato;
+import model.PerfilAdministrador;
 import model.RelatoModeracao;
 import model.ResumoAdministracao;
 import model.StatusCadastro;
@@ -16,6 +17,7 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -309,6 +311,144 @@ public class AdministradorDao {
             throw new ErroBancoException("Erro ao carregar o resumo do painel.", e);
         }
         return resumo;
+    }
+
+    // ------------------------------------------------------------------
+    // Meu perfil (administradora logada)
+    // ------------------------------------------------------------------
+
+    /** Dados da administradora (pessoa, usuario, perfil) e números da atuação dela. */
+    public PerfilAdministrador carregarPerfil(int idAdministradora) {
+        String sql = """
+                SELECT p.nome, u.email, pf.telefone, pf.bio,
+                       (SELECT COUNT(*) FROM relato r WHERE r.id_admin_moderador = u.id_pessoa) AS relatos,
+                       (SELECT COUNT(*) FROM usuario x WHERE x.id_admin_analise = u.id_pessoa) AS cadastros,
+                       GREATEST(
+                           COALESCE((SELECT MAX(r.data_moderacao) FROM relato r WHERE r.id_admin_moderador = u.id_pessoa), '1000-01-01'),
+                           COALESCE((SELECT MAX(x.data_analise) FROM usuario x WHERE x.id_admin_analise = u.id_pessoa), '1000-01-01')
+                       ) AS ultima
+                  FROM usuario u
+                  JOIN pessoa p       ON p.id_pessoa = u.id_pessoa
+                  LEFT JOIN perfil pf ON pf.id_pessoa = u.id_pessoa
+                 WHERE u.id_pessoa = ?
+                """;
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idAdministradora);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                PerfilAdministrador p = new PerfilAdministrador();
+                p.setIdPessoa(idAdministradora);
+                p.setNome(rs.getString("nome"));
+                p.setEmail(rs.getString("email"));
+                p.setTelefone(rs.getString("telefone"));
+                p.setBio(rs.getString("bio"));
+                p.setRelatosModerados(rs.getInt("relatos"));
+                p.setCadastrosAnalisados(rs.getInt("cadastros"));
+                LocalDateTime ultima = dataHora(rs.getTimestamp("ultima"));
+                p.setUltimaDecisao(ultima == null || ultima.getYear() < 1900 ? null : ultima);
+                return p;
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao carregar o perfil.", e);
+        }
+    }
+
+    /** Últimos relatos aprovados ou rejeitados pela administradora. */
+    public List<RelatoModeracao> listarModeradosPor(int idAdministradora, int limite) {
+        String sql = SELECT_RELATO + " WHERE r.id_admin_moderador = ? ORDER BY r.data_moderacao DESC LIMIT ?";
+        List<RelatoModeracao> lista = new ArrayList<>();
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idAdministradora);
+            ps.setInt(2, limite);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(lerRelato(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao listar as moderações.", e);
+        }
+        return lista;
+    }
+
+    /**
+     * Atualiza nome, e-mail, telefone, bio e (opcionalmente) a senha, numa transação.
+     * novaSenha vazia ou null = mantém a senha atual.
+     */
+    public void atualizarPerfil(int idAdministradora, String nome, String email,
+                                String telefone, String bio, String novaSenha) {
+        String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
+        String sqlUsuario = "UPDATE usuario SET email = ? WHERE id_pessoa = ?";
+        String sqlSenha = "UPDATE usuario SET senha = ? WHERE id_pessoa = ?";
+        String sqlPerfilUpdate = "UPDATE perfil SET telefone = ?, bio = ? WHERE id_pessoa = ?";
+        String sqlPerfilInsert = "INSERT INTO perfil (id_pessoa, nome_perfil, telefone, bio) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = Conexao.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(sqlPessoa)) {
+                    ps.setString(1, nome);
+                    ps.setInt(2, idAdministradora);
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = conn.prepareStatement(sqlUsuario)) {
+                    ps.setString(1, email);
+                    ps.setInt(2, idAdministradora);
+                    ps.executeUpdate();
+                }
+                if (novaSenha != null && !novaSenha.isEmpty()) {
+                    try (PreparedStatement ps = conn.prepareStatement(sqlSenha)) {
+                        ps.setString(1, novaSenha);
+                        ps.setInt(2, idAdministradora);
+                        ps.executeUpdate();
+                    }
+                }
+                int linhas;
+                try (PreparedStatement ps = conn.prepareStatement(sqlPerfilUpdate)) {
+                    textoOuNulo(ps, 1, telefone);
+                    textoOuNulo(ps, 2, bio);
+                    ps.setInt(3, idAdministradora);
+                    linhas = ps.executeUpdate();
+                }
+                if (linhas == 0) {
+                    try (PreparedStatement ps = conn.prepareStatement(sqlPerfilInsert)) {
+                        ps.setInt(1, idAdministradora);
+                        ps.setString(2, "@admin_" + idAdministradora);
+                        textoOuNulo(ps, 3, telefone);
+                        textoOuNulo(ps, 4, bio);
+                        ps.executeUpdate();
+                    }
+                }
+                conn.commit();
+            } catch (SQLIntegrityConstraintViolationException e) {
+                conn.rollback();
+                String msg = e.getMessage() == null ? "" : e.getMessage().toLowerCase();
+                if (msg.contains("email")) {
+                    throw new IllegalArgumentException("Este e-mail já está sendo usado por outra conta.");
+                }
+                if (msg.contains("telefone")) {
+                    throw new IllegalArgumentException("Este telefone já está cadastrado em outra conta.");
+                }
+                throw new IllegalArgumentException("Não foi possível salvar: algum dado já está em uso por outra conta.");
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao salvar o perfil.", e);
+        }
+    }
+
+    private static void textoOuNulo(PreparedStatement ps, int indice, String valor) throws SQLException {
+        if (valor == null || valor.isBlank()) {
+            ps.setNull(indice, Types.VARCHAR);
+        } else {
+            ps.setString(indice, valor.trim());
+        }
     }
 
     private static LocalDateTime dataHora(Timestamp ts) {
