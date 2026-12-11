@@ -1,7 +1,9 @@
 package view.Aluno;
 
+import controller.ComunicadoController;
 import controller.PerfilController;
 import controller.RelatoController;
+import model.Comunicado;
 import model.Perfil;
 import model.Relato;
 import model.StatusRelato;
@@ -24,6 +26,9 @@ public class PainelPerfil extends JPanel {
     private final HomeView homeView;
     private final PerfilController perfilController = new PerfilController();
     private final RelatoController relatoController = new RelatoController();
+    private final ComunicadoController comunicadoController = new ComunicadoController();
+    // Gestor institucional não tem relatos: o perfil dele mostra os comunicados
+    private final boolean ehGestor;
 
     private AvatarCircular lblFoto;
     private JLabel lblNome;
@@ -37,6 +42,7 @@ public class PainelPerfil extends JPanel {
     public PainelPerfil(Usuario usuario, HomeView homeView) {
         this.usuario = usuario;
         this.homeView = homeView;
+        this.ehGestor = homeView != null && homeView.ehGestor();
 
         setLayout(new BorderLayout());
         setBackground(Tema.FUNDO_APP);
@@ -49,7 +55,9 @@ public class PainelPerfil extends JPanel {
         Pilha pagina = new Pilha(0);
         pagina.adicionar(LogoRedeLilas.criarBannerHorizontal(
                 "Meu perfil",
-                "Gerencie suas informações pessoais e acompanhe o status dos seus relatos.",
+                ehGestor
+                        ? "Gerencie suas informações pessoais e acompanhe o status dos seus comunicados."
+                        : "Gerencie suas informações pessoais e acompanhe o status dos seus relatos.",
                 Icones.usuario(24, Color.WHITE)
         ), 8);
 
@@ -97,12 +105,12 @@ public class PainelPerfil extends JPanel {
         lblQtdAprovados = new JLabel("0");
         lblQtdPendentes = new JLabel("0");
 
-        gridMetricas.add(criarCartaoMetrica(lblQtdRelatos, "Total de relatos"));
-        gridMetricas.add(criarCartaoMetrica(lblQtdAprovados, "Publicados"));
+        gridMetricas.add(criarCartaoMetrica(lblQtdRelatos, ehGestor ? "Total de comunicados" : "Total de relatos"));
+        gridMetricas.add(criarCartaoMetrica(lblQtdAprovados, ehGestor ? "Aprovados" : "Publicados"));
         gridMetricas.add(criarCartaoMetrica(lblQtdPendentes, "Em análise"));
         pagina.adicionar(gridMetricas, 12);
 
-        JLabel tituloRelatos = new JLabel("Meus relatos");
+        JLabel tituloRelatos = new JLabel(ehGestor ? "Meus comunicados" : "Meus relatos");
         tituloRelatos.setFont(Tema.fonte(Font.BOLD, 17));
         tituloRelatos.setForeground(Tema.PRIMARIA_ESCURA);
         tituloRelatos.setBorder(new EmptyBorder(4, Tema.MARGEM_SOMBRA + 2, 0, 0));
@@ -165,6 +173,11 @@ public class PainelPerfil extends JPanel {
                     }
                 }
 
+                if (ehGestor) {
+                    carregarComunicados();
+                    return;
+                }
+
                 List<Relato> meus = relatoController.listarRelatosDoAluno(usuario.getIdPessoa());
                 if (meus == null) meus = new ArrayList<>();
 
@@ -186,6 +199,67 @@ public class PainelPerfil extends JPanel {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Erro ao carregar dados do perfil: " + e.getMessage());
         }
+    }
+
+    private void carregarComunicados() {
+        List<Comunicado> meus = comunicadoController.listarPorAutor(usuario.getIdPessoa());
+        if (meus == null) meus = new ArrayList<>();
+
+        int aprovados = 0;
+        int pendentes = 0;
+        List<CartaoArredondado> cartoes = new ArrayList<>();
+
+        for (Comunicado c : meus) {
+            if (Comunicado.APROVADO.equalsIgnoreCase(c.getStatus())) aprovados++;
+            else if (Comunicado.PENDENTE.equalsIgnoreCase(c.getStatus())) pendentes++;
+            cartoes.add(criarMiniCardComunicado(c));
+        }
+
+        lblQtdRelatos.setText(String.valueOf(meus.size()));
+        lblQtdAprovados.setText(String.valueOf(aprovados));
+        lblQtdPendentes.setText(String.valueOf(pendentes));
+        listaMeusRelatos.setItens(cartoes, "Você ainda não enviou nenhum comunicado.");
+    }
+
+    private CartaoArredondado criarMiniCardComunicado(Comunicado c) {
+        CartaoArredondado card = new CartaoArredondado(Tema.BRANCO, null, 20, true);
+        card.setPreenchimento(16, 20);
+        card.setLayout(new BorderLayout(14, 0));
+
+        JLabel titulo = new JLabel(c.getTitulo());
+        titulo.setFont(Tema.fonte(Font.BOLD, 16));
+        titulo.setForeground(Tema.PRIMARIA_ESCURA);
+
+        JLabel meta = new JLabel(c.getDataPublicacao() != null
+                ? "Enviado em " + c.getDataPublicacao().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                : "");
+        meta.setFont(Tema.fonte(Font.PLAIN, 12));
+        meta.setForeground(Tema.TEXTO_SUAVE);
+
+        TextoQuebrado desc = new TextoQuebrado(c.getConteudo());
+        desc.setFont(Tema.fonte(Font.PLAIN, 14));
+        desc.setForeground(Tema.TEXTO);
+
+        String texto;
+        Color cor;
+        if (Comunicado.APROVADO.equalsIgnoreCase(c.getStatus())) {
+            texto = "APROVADO";
+            cor = Tema.APROVADO;
+        } else if (Comunicado.REPROVADO.equalsIgnoreCase(c.getStatus())) {
+            texto = "REPROVADO";
+            cor = Tema.REPROVADO;
+        } else {
+            texto = "EM ANÁLISE";
+            cor = Tema.PENDENTE;
+        }
+
+        JPanel dir = new JPanel(new BorderLayout());
+        dir.setOpaque(false);
+        dir.add(new Selo(texto, cor), BorderLayout.NORTH);
+
+        card.add(new Pilha(0).adicionar(titulo, 2).adicionar(meta, 6).adicionar(desc, 0), BorderLayout.CENTER);
+        card.add(dir, BorderLayout.EAST);
+        return card;
     }
 
     private CartaoArredondado criarMiniCardRelato(Relato r) {

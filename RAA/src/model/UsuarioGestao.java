@@ -15,6 +15,7 @@ public class UsuarioGestao {
     private String nomeAnalisadoPor;
     private LocalDateTime dataAnalise;
     private int totalRelatos;
+    private int totalComunicados;
 
     public int getIdPessoa() { return idPessoa; }
     public void setIdPessoa(int idPessoa) { this.idPessoa = idPessoa; }
@@ -45,6 +46,13 @@ public class UsuarioGestao {
 
     public int getTotalRelatos() { return totalRelatos; }
     public void setTotalRelatos(int totalRelatos) { this.totalRelatos = totalRelatos; }
+
+    public int getTotalComunicados() { return totalComunicados; }
+    public void setTotalComunicados(int totalComunicados) { this.totalComunicados = totalComunicados; }
+
+    public boolean isAluna() {
+        return "ALUNO".equalsIgnoreCase(tipo) || "ALUNA".equalsIgnoreCase(tipo);
+    }
 
     public boolean isAdministrador() {
         return TipoUsuario.ADMINISTRADOR.name().equalsIgnoreCase(tipo);

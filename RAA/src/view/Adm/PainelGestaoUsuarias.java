@@ -248,7 +248,11 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
         conteudo.add(ComponentesAdm.linhaDetalhe("Perfil", u.getTipoRotulo()));
         if (u.getCurso() != null) conteudo.add(ComponentesAdm.linhaDetalhe("Curso", u.getCurso()));
         conteudo.add(ComponentesAdm.linhaDetalhe("Pedido em", ComponentesAdm.dataHora(u.getDataCadastro())));
-        conteudo.add(ComponentesAdm.linhaDetalhe("Relatos enviados", String.valueOf(u.getTotalRelatos())));
+        if (u.isAluna()) {
+            conteudo.add(ComponentesAdm.linhaDetalhe("Relatos enviados", String.valueOf(u.getTotalRelatos())));
+        } else {
+            conteudo.add(ComponentesAdm.linhaDetalhe("Comunicados enviados", String.valueOf(u.getTotalComunicados())));
+        }
         if (u.getNomeAnalisadoPor() != null) {
             conteudo.add(ComponentesAdm.linhaDetalhe("Analisado por", u.getNomeAnalisadoPor()));
             conteudo.add(ComponentesAdm.linhaDetalhe("Análise em", ComponentesAdm.dataHora(u.getDataAnalise())));
@@ -277,15 +281,20 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
         acoes.setOpaque(false);
         acoes.setBorder(new EmptyBorder(16, 0, 0, 0));
 
-        if (u.isAdministrador()) {
-            acoes.add(ComponentesAdm.texto("Conta de administração: sem ações disponíveis.",
-                    Font.PLAIN, 12, Tema.TEXTO_SUAVE), BorderLayout.WEST);
+        // Conta de administração: outro administrador pode aprovar/rejeitar o pedido;
+        // a própria conta e contas já analisadas não têm ações.
+        boolean propriaConta = u.getIdPessoa() == controller.getLogada().getIdPessoa();
+        if (u.isAdministrador() && (propriaConta || u.getStatus() != StatusCadastro.PENDENTE)) {
+            String aviso = propriaConta
+                    ? "Esta é a sua conta: sem ações disponíveis."
+                    : "Conta de administração: sem ações disponíveis.";
+            acoes.add(ComponentesAdm.texto(aviso, Font.PLAIN, 12, Tema.TEXTO_SUAVE), BorderLayout.WEST);
             return acoes;
         }
 
         List<JComponent> botoes = new ArrayList<>();
 
-        if (u.getStatus() != StatusCadastro.PENDENTE) {
+        if (u.getStatus() != StatusCadastro.PENDENTE && !u.isAdministrador()) {
             JButton excluir = Botoes.contorno("Excluir conta", ComponentesAdm.VERMELHO,
                     IconesAdm.lixeira(15, ComponentesAdm.VERMELHO));
             excluir.addActionListener(e -> confirmarEExecutar(
@@ -308,7 +317,8 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
             aprovar.putClientProperty("FlatLaf.style",
                     "arc: 999; borderWidth: 0; background: #2F8A64; hoverBackground: #277555; pressedBackground: #1F5E44");
             aprovar.addActionListener(e -> confirmarEExecutar(
-                    "Aprovar o cadastro de " + u.getNome() + "?\nEla poderá entrar e publicar relatos.",
+                    "Aprovar o cadastro de " + u.getNome() + "?\n"
+                            + (u.isAluna() ? "Ela poderá entrar e publicar relatos." : "Ela poderá entrar no sistema."),
                     "Aprovar cadastro", () -> controller.aprovarCadastro(u), "Cadastro aprovado."));
             botoes.add(aprovar);
         }

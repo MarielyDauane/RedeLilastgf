@@ -132,7 +132,10 @@ CREATE TABLE gestor_institucional (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL UNIQUE,
     telefone VARCHAR(20),
-    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
+    cargo VARCHAR(100) NOT NULL,
+    cidade_id INT NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE,
+    FOREIGN KEY (cidade_id) REFERENCES cidade(id_cidade)
 );
 
 
@@ -153,6 +156,7 @@ CREATE TABLE comunicado (
     titulo VARCHAR(200) NOT NULL,
     conteudo TEXT NOT NULL,
     data_publicacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('PENDENTE', 'APROVADO', 'REPROVADO') NOT NULL DEFAULT 'PENDENTE',
 
     FOREIGN KEY (pessoa_id) REFERENCES usuario(id_pessoa)
 );

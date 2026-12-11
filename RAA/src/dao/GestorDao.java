@@ -1,5 +1,6 @@
 package dao;
 
+import model.Cidade;
 import model.GestorInstitucional;
 import util.Conexao;
 
@@ -15,7 +16,7 @@ public class GestorDao {
 
         String sqlPessoa = "INSERT INTO pessoa (nome) VALUES (?)";
         String sqlUsuario = "INSERT INTO usuario (id_pessoa, email, tipo, senha, status) VALUES (?, ?, ?, ?, 'PENDENTE')";
-        String sqlGestor = "INSERT INTO gestor_institucional (usuario_id, telefone) VALUES (?, ?)";
+        String sqlGestor = "INSERT INTO gestor_institucional (usuario_id, telefone, cargo, cidade_id) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = Conexao.getConnection()) {
             conn.setAutoCommit(false);
@@ -44,6 +45,8 @@ public class GestorDao {
 
                     stmtGestor.setInt(1, idPessoaGerado);
                     stmtGestor.setString(2, gestor.getTelefone());
+                    stmtGestor.setString(3, gestor.getCargo());
+                    stmtGestor.setInt(4, gestor.getCidade().getIdCidade());
                     stmtGestor.executeUpdate();
 
                     conn.commit();
@@ -63,10 +66,12 @@ public class GestorDao {
     }
 
     public GestorInstitucional mostrarInfos(int idPessoa) {
-        String sql = "SELECT p.id_pessoa, p.nome, u.email, g.id AS id_gestor, g.telefone " +
+        String sql = "SELECT p.id_pessoa, p.nome, u.email, g.id AS id_gestor, g.telefone, g.cargo, " +
+                "ci.id_cidade, ci.nome AS nome_cidade " +
                 "FROM pessoa p " +
                 "INNER JOIN usuario u ON p.id_pessoa = u.id_pessoa " +
                 "INNER JOIN gestor_institucional g ON u.id_pessoa = g.usuario_id " +
+                "LEFT JOIN cidade ci ON g.cidade_id = ci.id_cidade " +
                 "WHERE p.id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection();
@@ -81,6 +86,11 @@ public class GestorDao {
                     gestor.setEmail(resultSet.getString("email"));
                     gestor.setIdGestor(resultSet.getInt("id_gestor"));
                     gestor.setTelefone(resultSet.getString("telefone"));
+                    gestor.setCargo(resultSet.getString("cargo"));
+
+                    if (resultSet.getInt("id_cidade") > 0) {
+                        gestor.setCidade(new Cidade(resultSet.getInt("id_cidade"), resultSet.getString("nome_cidade")));
+                    }
                     return gestor;
                 }
             }
@@ -93,7 +103,7 @@ public class GestorDao {
     public void atualizarGestor(GestorInstitucional gestor) {
         String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
         String sqlUsuario = "UPDATE usuario SET email = ? WHERE id_pessoa = ?";
-        String sqlGestor = "UPDATE gestor_institucional SET telefone = ? WHERE usuario_id = ?";
+        String sqlGestor = "UPDATE gestor_institucional SET telefone = ?, cargo = ?, cidade_id = ? WHERE usuario_id = ?";
 
         try (Connection conn = Conexao.getConnection()) {
             conn.setAutoCommit(false);
@@ -111,7 +121,9 @@ public class GestorDao {
                 int linhasUsuario = stmtUsuario.executeUpdate();
 
                 stmtGestor.setString(1, gestor.getTelefone());
-                stmtGestor.setInt(2, gestor.getIdPessoa());
+                stmtGestor.setString(2, gestor.getCargo());
+                stmtGestor.setInt(3, gestor.getCidade().getIdCidade());
+                stmtGestor.setInt(4, gestor.getIdPessoa());
                 int linhasGestor = stmtGestor.executeUpdate();
 
                 if (linhasUsuario > 0 && linhasGestor > 0) {

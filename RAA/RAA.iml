@@ -3,6 +3,17 @@
   <component name="NewModuleRootManager" inherit-compiler-output="true">
     <exclude-output />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="library" name="formdev.flatlaf" level="project" />
+    <orderEntry type="library" exported="" name="formdev.flatlaf" level="project" />
+    <orderEntry type="module-library">
+      <library>
+        <CLASSES>
+          <root url="jar://$USER_HOME$/Downloads/mysql-connector-j-9.3.0.jar (2)/__MACOSX/._mysql-connector-j-9.3.0.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+        <jarDirectory url="jar://$USER_HOME$/Downloads/mysql-connector-j-9.3.0.jar (2)/__MACOSX/._mysql-connector-j-9.3.0.jar!/" recursive="false" />
+      </library>
+    </orderEntry>
+    <orderEntry type="library" name="mysql.connector.j" level="project" />
   </component>
 </module>

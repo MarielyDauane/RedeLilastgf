@@ -59,14 +59,8 @@ public class LoginView extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Tema.FUNDO_APP);
 
-        // Lateral esquerda com a arte completa da Rede Lilás em tamanho grande
-        JPanel lateral = new JPanel(new GridBagLayout());
-        lateral.setBackground(new Color(235, 216, 250));
-        lateral.setPreferredSize(new Dimension(380, 0));
-        lateral.setBorder(new EmptyBorder(24, 24, 24, 24));
-
-        LogoRedeLilas bannerLogo = new LogoRedeLilas(330, 460, false);
-        lateral.add(bannerLogo);
+        // Lateral esquerda: marca (símbolo + nome) sobre fundo desenhado, sem imagem retangular
+        PainelMarca lateral = new PainelMarca(380);
         root.add(lateral, BorderLayout.WEST);
 
         // Área direita com cartão no padrão das telas de Comunidade

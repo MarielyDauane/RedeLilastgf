@@ -157,7 +157,8 @@ public class AdministradorDao {
                        u.data_cadastro, u.data_analise,
                        c.nome  AS curso,
                        pa.nome AS analisado_por,
-                       (SELECT COUNT(*) FROM relato r WHERE r.autor_id = u.id_pessoa) AS total_relatos
+                       (SELECT COUNT(*) FROM relato r WHERE r.autor_id = u.id_pessoa) AS total_relatos,
+                       (SELECT COUNT(*) FROM comunicado cm WHERE cm.pessoa_id = u.id_pessoa) AS total_comunicados
                   FROM usuario u
                   JOIN pessoa p       ON p.id_pessoa = u.id_pessoa
                   LEFT JOIN aluno al  ON al.id_pessoa = u.id_pessoa
@@ -181,6 +182,7 @@ public class AdministradorDao {
                 u.setCurso(rs.getString("curso"));
                 u.setNomeAnalisadoPor(rs.getString("analisado_por"));
                 u.setTotalRelatos(rs.getInt("total_relatos"));
+                u.setTotalComunicados(rs.getInt("total_comunicados"));
                 lista.add(u);
             }
         } catch (SQLException e) {
@@ -191,14 +193,14 @@ public class AdministradorDao {
 
     /**
      * RFA04 - aprova ou rejeita um pedido de criação de conta.
-     * Contas de administração não passam por aqui.
+     * Contas de administração também são analisadas, mas por OUTRO administrador
+     * (a regra de não analisar a própria conta fica no controller).
      */
     public boolean analisarCadastro(int idPessoa, StatusCadastro decisao, int idAdministradora) {
         String sql = """
                 UPDATE usuario
                    SET status = ?, id_admin_analise = ?, data_analise = NOW()
                  WHERE id_pessoa = ?
-                   AND tipo <> 'ADMINISTRADOR'
                 """;
         try (Connection conn = Conexao.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -287,6 +289,11 @@ public class AdministradorDao {
                     resumo.setCadastrosPendentes(rs.getInt(1));
                     resumo.setCadastrosAtrasados(rs.getInt(2));
                     resumo.setUsuariasAtivas(rs.getInt(3));
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM comunidade WHERE status = 'PENDENTE'")) {
+                if (rs.next()) {
+                    resumo.setComunidadesPendentes(rs.getInt(1));
                 }
             }
             try (ResultSet rs = st.executeQuery("""

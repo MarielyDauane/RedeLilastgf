@@ -78,7 +78,9 @@ public class PainelFeedRelatos extends JPanel {
         btnCompartilhar.addActionListener(e -> homeView.abrirPublicarRelato());
 
         barraAcoes.add(chips, BorderLayout.CENTER);
-        barraAcoes.add(btnCompartilhar, BorderLayout.EAST);
+        if (!homeView.ehGestor()) {
+            barraAcoes.add(btnCompartilhar, BorderLayout.EAST);
+        }
         pagina.adicionar(barraAcoes, 8);
 
         campoBusca.putClientProperty("JTextField.placeholderText", "Buscar relatos por palavra-chave ou título");

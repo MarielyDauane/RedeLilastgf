@@ -11,15 +11,29 @@ import java.awt.*;
 public class PainelPublicarComunicado extends JPanel {
 
     private final Usuario usuario;
-    private final HomeVoluntarioView home;
+    private final Runnable aoConcluir;
+    private final JComponent rodape;
     private final ComunicadoController controller = new ComunicadoController();
 
     private JTextField txtTitulo;
     private JTextArea txtDescricao;
 
     public PainelPublicarComunicado(Usuario usuario, HomeVoluntarioView home) {
+        this(usuario, home::abrirPerfil);
+    }
+
+    public PainelPublicarComunicado(Usuario usuario, Runnable aoConcluir) {
+        this(usuario, aoConcluir, null);
+    }
+
+    /**
+     * aoConcluir roda ao cancelar ou depois de publicar (permite usar o painel em outras telas).
+     * rodape (opcional) aparece embaixo do formulário, dentro da mesma rolagem.
+     */
+    public PainelPublicarComunicado(Usuario usuario, Runnable aoConcluir, JComponent rodape) {
         this.usuario = usuario;
-        this.home = home;
+        this.aoConcluir = aoConcluir;
+        this.rodape = rodape;
 
         setLayout(new BorderLayout());
         setOpaque(false);
@@ -29,6 +43,10 @@ public class PainelPublicarComunicado extends JPanel {
                 "Compartilhe avisos e informações importantes com a rede.", EstiloLilas.ICONE_MAIS));
         conteudo.add(Box.createVerticalStrut(10));
         conteudo.add(montarCard());
+        if (rodape != null) {
+            conteudo.add(Box.createVerticalStrut(22));
+            conteudo.add(rodape);
+        }
 
         add(EstiloLilas.tela(conteudo), BorderLayout.CENTER);
     }
@@ -64,10 +82,10 @@ public class PainelPublicarComunicado extends JPanel {
         form.add(scrollDescricao, gbc);
 
         JLabel aviso = EstiloLilas.textoSecundario(
-                "Seu comunicado será publicado na hora e ficará visível para toda a comunidade.", 12);
+                "Seu comunicado será analisado pela administração antes de ficar visível para a comunidade.", 12);
 
         JButton btnVoltar = EstiloLilas.botaoSecundario("Cancelar");
-        btnVoltar.addActionListener(e -> home.abrirPerfil());
+        btnVoltar.addActionListener(e -> aoConcluir.run());
 
         JButton btnPublicar = EstiloLilas.botaoPrimario("Publicar comunicado");
         btnPublicar.addActionListener(e -> publicar());
@@ -100,7 +118,7 @@ public class PainelPublicarComunicado extends JPanel {
 
         if (ok) {
             JOptionPane.showMessageDialog(this, controller.getMensagemSucesso());
-            home.abrirPerfil();   // o perfil recarrega e já mostra o novo comunicado
+            aoConcluir.run();   // voluntário: perfil recarrega e mostra o novo comunicado
         } else {
             JOptionPane.showMessageDialog(this, "Não foi possível publicar o comunicado.");
         }

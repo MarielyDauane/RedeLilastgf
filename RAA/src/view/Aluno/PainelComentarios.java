@@ -109,7 +109,10 @@ public class PainelComentarios extends JPanel {
         barra.add(campo, BorderLayout.CENTER);
         barra.add(botaoEnviar, BorderLayout.EAST);
 
-        add(barra, BorderLayout.SOUTH);
+        // Gestor institucional só acompanha os relatos, não comenta
+        if (!homeView.ehGestor()) {
+            add(barra, BorderLayout.SOUTH);
+        }
     }
 
     private void carregarComentarios() {

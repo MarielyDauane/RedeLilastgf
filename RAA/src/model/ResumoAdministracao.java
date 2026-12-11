@@ -11,6 +11,7 @@ public class ResumoAdministracao {
     private int cadastrosPendentes;
     private int cadastrosAtrasados;
     private int usuariasAtivas;
+    private int comunidadesPendentes;
     private Double horasMediaModeracao;
 
     public int relatos(StatusRelato status) {
@@ -32,6 +33,9 @@ public class ResumoAdministracao {
 
     public int getUsuariasAtivas() { return usuariasAtivas; }
     public void setUsuariasAtivas(int v) { this.usuariasAtivas = v; }
+
+    public int getComunidadesPendentes() { return comunidadesPendentes; }
+    public void setComunidadesPendentes(int v) { this.comunidadesPendentes = v; }
 
     public Double getHorasMediaModeracao() { return horasMediaModeracao; }
     public void setHorasMediaModeracao(Double v) { this.horasMediaModeracao = v; }

@@ -4,6 +4,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 import model.Relato;
 import model.Usuario;
 import view.Componentes.Tema;
+import view.Comunicado.PainelComunicadosGestor;
 import view.Comunidade.PainelComunidades;
 import view.Voluntario.PainelPerfisVoluntarios;
 
@@ -24,6 +25,7 @@ public class HomeView extends JFrame {
     private JButton btnPublicarRelato;
     private JButton btnComunidade;
     private JButton btnVoluntarios;
+    private JButton btnComunicados;
     private JButton btnEstatisticas;
     private JButton btnMeuPerfil;
     private JButton btnSair;
@@ -41,6 +43,7 @@ public class HomeView extends JFrame {
         criarCentro();
         configurarEventos();
 
+        // Gestor institucional não acessa os relatos publicados: começa em Comunicados
         abrirFeed();
     }
 
@@ -74,18 +77,15 @@ public class HomeView extends JFrame {
         btnInicio = criarBotaoMenu("Início");
         btnPublicarRelato = criarBotaoMenu("Publicar relato");
         btnComunidade = criarBotaoMenu("Comunidade");
-        btnVoluntarios = criarBotaoMenu("Nossos voluntários");
+        btnVoluntarios = criarBotaoMenu("Voluntários");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
         btnMeuPerfil = criarBotaoMenu("Meu perfil");
+        btnComunicados = criarBotaoMenu("Comunicados");
 
-        JButton[] botoesNavegacao = {
-                btnInicio,
-                btnPublicarRelato,
-                btnComunidade,
-                btnVoluntarios,
-                btnEstatisticas,
-                btnMeuPerfil
-        };
+        // Gestor institucional não vê os relatos; acompanha e publica comunicados
+        JButton[] botoesNavegacao = ehGestor()
+                ? new JButton[]{btnComunicados, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil}
+                : new JButton[]{btnInicio, btnPublicarRelato, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil};
 
         for (JButton btn : botoesNavegacao) {
             topo.add(btn);
@@ -99,6 +99,10 @@ public class HomeView extends JFrame {
         sidebar.add(btnSair, BorderLayout.SOUTH);
 
         add(sidebar, BorderLayout.WEST);
+    }
+
+    public boolean ehGestor() {
+        return usuario != null && "GESTOR_INSTITUCIONAL".equalsIgnoreCase(usuario.getTipo());
     }
 
     private JButton criarBotaoMenu(String texto) {
@@ -124,7 +128,19 @@ public class HomeView extends JFrame {
     }
 
     public void abrirFeed() {
+        if (ehGestor()) {
+            abrirComunicados();
+            return;
+        }
         trocarTela(new PainelFeedRelatos(usuario, this), btnInicio);
+    }
+
+    public void abrirComunicados() {
+        trocarTela(new PainelComunicadosGestor(usuario), btnComunicados);
+    }
+
+    public void abrirEstatisticas() {
+        trocarTela(new PainelEstatisticas(usuario), btnEstatisticas);
     }
 
     public void abrirPublicarRelato() {
@@ -144,6 +160,9 @@ public class HomeView extends JFrame {
     }
 
     public void abrirComentarios(Relato relato) {
+        if (ehGestor()) {
+            return;
+        }
         trocarTela(new PainelComentarios(usuario, relato, this), btnInicio);
     }
 
@@ -165,7 +184,8 @@ public class HomeView extends JFrame {
         centroPanel.revalidate();
         centroPanel.repaint();
 
-        JButton[] todos = {btnInicio, btnPublicarRelato, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil};
+        JButton[] todos = {btnInicio, btnPublicarRelato, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil,
+                btnComunicados};
         for (JButton b : todos) {
             b.setBackground(COR_SIDEBAR_ITEM);
             b.setForeground(new Color(240, 230, 250));
@@ -184,8 +204,8 @@ public class HomeView extends JFrame {
         btnPublicarRelato.addActionListener(e -> abrirPublicarRelato());
         btnComunidade.addActionListener(e -> abrirComunidade());
         btnVoluntarios.addActionListener(e -> abrirVoluntarios());
-        btnEstatisticas.addActionListener(e ->
-                trocarTela(new PainelEstatisticas(usuario), btnEstatisticas));
+        btnComunicados.addActionListener(e -> abrirComunicados());
+        btnEstatisticas.addActionListener(e -> abrirEstatisticas());
         btnMeuPerfil.addActionListener(e -> abrirPerfil());
 
         btnSair.addActionListener(e -> {

@@ -6,6 +6,9 @@ import model.ResumoAdministracao;
 import util.Tarefa;
 import view.Aluno.LoginView;
 import view.Aluno.LogoRedeLilas;
+import view.Aluno.PainelEstatisticas;
+import view.Comunidade.PainelComunidades;
+import view.Voluntario.PainelPerfisVoluntarios;
 import view.Componentes.Botoes;
 import view.Componentes.Tema;
 
@@ -59,7 +62,13 @@ public class JanelaAdministrador extends JFrame {
     private ItemMenu itemVisaoGeral;
     private ItemMenu itemModeracao;
     private ItemMenu itemUsuarias;
+    private ItemMenu itemComunidades;
+    private ItemMenu itemComunicados;
     private ItemMenu itemFeed;
+    private ItemMenu itemRedeComunidades;
+    private ItemMenu itemVoluntarios;
+    private ItemMenu itemEstatisticas;
+    private PainelComunidades painelRedeComunidades;
     private Pagina paginaAtual;
 
     public JanelaAdministrador(Administrador logada) {
@@ -102,9 +111,39 @@ public class JanelaAdministrador extends JFrame {
                 "Gestão de usuárias", "Aprove pedidos de cadastro e gerencie as contas da rede");
     }
 
+    public void abrirComunidades() {
+        mostrar(new PainelModeracaoComunidades(controller, this), itemComunidades,
+                "Comunidades", "Aprove ou reprove as solicitações de novas comunidades");
+    }
+
+    public void abrirComunicados() {
+        mostrar(new PainelModeracaoComunicados(controller, this), itemComunicados,
+                "Comunicados", "Aprove ou reprove os comunicados enviados por gestores e voluntárias");
+    }
+
     public void abrirFeed() {
         mostrar(new PainelFeedAdmin(controller, this), itemFeed,
                 "Feed publicado", "Relatos aprovados, como a comunidade vê");
+    }
+
+    /** Todas as comunidades (explorar, entrar, conversar), como as usuárias veem. */
+    public void abrirRedeComunidades() {
+        if (painelRedeComunidades == null) {
+            painelRedeComunidades = new PainelComunidades(controller.getLogada());
+        }
+        mostrar(painelRedeComunidades, itemRedeComunidades,
+                "Explorar comunidades", "Todas as comunidades da rede, com acesso às conversas");
+        painelRedeComunidades.recarregar();
+    }
+
+    public void abrirVoluntarios() {
+        mostrar(new PainelPerfisVoluntarios(), itemVoluntarios,
+                "Voluntários", "Perfis das voluntárias da Rede Lilás");
+    }
+
+    public void abrirEstatisticas() {
+        mostrar(new PainelEstatisticas(controller.getLogada()), itemEstatisticas,
+                "Estatísticas", "Panorama dos relatos aprovados na rede");
     }
 
     /** Atualiza os números dos selos do menu (chamado após cada decisão). */
@@ -115,6 +154,7 @@ public class JanelaAdministrador extends JFrame {
     private void aplicarContadores(ResumoAdministracao r) {
         itemModeracao.setContador(r.relatosAguardando());
         itemUsuarias.setContador(r.getCadastrosPendentes());
+        itemComunidades.setContador(r.getComunidadesPendentes());
     }
 
     private void mostrar(JComponent pagina, ItemMenu item, String titulo, String subtitulo) {
@@ -122,10 +162,14 @@ public class JanelaAdministrador extends JFrame {
         conteudo.add(pagina, BorderLayout.CENTER);
         conteudo.revalidate();
         conteudo.repaint();
-        paginaAtual = (Pagina) pagina;
+        if (painelRedeComunidades != null && pagina != painelRedeComunidades) {
+            painelRedeComunidades.pausar();
+        }
+        paginaAtual = (pagina instanceof Pagina p) ? p : null;
         lblTitulo.setText(titulo);
         lblSubtitulo.setText(subtitulo);
-        for (ItemMenu i : new ItemMenu[]{itemVisaoGeral, itemModeracao, itemUsuarias, itemFeed}) {
+        for (ItemMenu i : new ItemMenu[]{itemVisaoGeral, itemModeracao, itemUsuarias, itemComunidades, itemComunicados, itemFeed,
+                itemRedeComunidades, itemVoluntarios, itemEstatisticas}) {
             i.setSelecionado(i == item);
         }
         atualizarContadores();
@@ -172,12 +216,28 @@ public class JanelaAdministrador extends JFrame {
         itens.add(rotuloSecao("MODERAÇÃO"));
         itemModeracao = new ItemMenu("Relatos", IconesAdm::escudo, this::abrirModeracao);
         itemUsuarias = new ItemMenu("Usuárias", IconesAdm::pessoas, this::abrirUsuarias);
+        itemComunidades = new ItemMenu("Comunidades", IconesAdm::pessoas, this::abrirComunidades);
+        itemComunicados = new ItemMenu("Comunicados", IconesAdm::feed, this::abrirComunicados);
         itemFeed = new ItemMenu("Feed publicado", IconesAdm::feed, this::abrirFeed);
         itens.add(itemModeracao);
         itens.add(Box.createVerticalStrut(4));
         itens.add(itemUsuarias);
         itens.add(Box.createVerticalStrut(4));
+        itens.add(itemComunidades);
+        itens.add(Box.createVerticalStrut(4));
+        itens.add(itemComunicados);
+        itens.add(Box.createVerticalStrut(4));
         itens.add(itemFeed);
+        itens.add(Box.createVerticalStrut(18));
+        itens.add(rotuloSecao("REDE"));
+        itemRedeComunidades = new ItemMenu("Explorar comunidades", IconesAdm::pessoas, this::abrirRedeComunidades);
+        itemVoluntarios = new ItemMenu("Voluntários", IconesAdm::pessoas, this::abrirVoluntarios);
+        itemEstatisticas = new ItemMenu("Estatísticas", IconesAdm::painel, this::abrirEstatisticas);
+        itens.add(itemRedeComunidades);
+        itens.add(Box.createVerticalStrut(4));
+        itens.add(itemVoluntarios);
+        itens.add(Box.createVerticalStrut(4));
+        itens.add(itemEstatisticas);
 
         JPanel topo = new JPanel(new BorderLayout());
         topo.setOpaque(false);

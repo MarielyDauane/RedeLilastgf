@@ -29,6 +29,11 @@ public class CadastroView extends JFrame {
     private JTextField txtNome;
     private JTextField txtEmail;
     private JTextField txtDataNascimento;
+    private JTextField txtCargo;
+    private JLabel lblTitulo;
+    private JLabel lblSub;
+    private JPanel camposDinamicos;
+    private JPanel pDataNasc, pSenha, pTipo, pCidade, pCampus, pCurso, pCargo;
     private JPasswordField txtSenha;
     private JComboBox<TipoUsuario> cbTipo;
     private JComboBox<Cidade> cbCidade;
@@ -50,12 +55,14 @@ public class CadastroView extends JFrame {
         montarTela();
         carregarCombos();
         configurarEventos();
+        atualizarCamposPorPerfil();
     }
 
     private void inicializarComponentes() {
         txtNome = criarCampo("Seu nome completo");
         txtEmail = criarCampo("seu.email@unifesspa.edu.br");
         txtDataNascimento = criarCampo("dd/mm/aaaa");
+        txtCargo = criarCampo("Ex.: Diretor(a), Coordenador(a)");
 
         txtSenha = new JPasswordField();
         txtSenha.setPreferredSize(new Dimension(0, 38));
@@ -104,13 +111,7 @@ public class CadastroView extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Tema.FUNDO_APP);
 
-        JPanel lateral = new JPanel(new GridBagLayout());
-        lateral.setBackground(new Color(235, 216, 250));
-        lateral.setPreferredSize(new Dimension(350, 0));
-        lateral.setBorder(new EmptyBorder(24, 22, 24, 22));
-
-        LogoRedeLilas bannerLogo = new LogoRedeLilas(305, 450, false);
-        lateral.add(bannerLogo);
+        PainelMarca lateral = new PainelMarca(350);
         root.add(lateral, BorderLayout.WEST);
 
         JPanel areaCentral = new JPanel(new GridBagLayout());
@@ -127,14 +128,14 @@ public class CadastroView extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1;
 
-        JLabel lblTitulo = new JLabel("Crie sua conta");
+        lblTitulo = new JLabel("Crie sua conta");
         lblTitulo.setFont(Tema.fonte(Font.BOLD, 24));
         lblTitulo.setForeground(Tema.PRIMARIA_ESCURA);
         card.add(lblTitulo, gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(2, 0, 14, 0);
-        JLabel lblSub = new JLabel("Preencha seus dados institucionais para participar.");
+        lblSub = new JLabel("Preencha seus dados institucionais para participar.");
         lblSub.setFont(Tema.fonte(Font.PLAIN, 13));
         lblSub.setForeground(Tema.TEXTO_SUAVE);
         card.add(lblSub, gbc);
@@ -142,27 +143,20 @@ public class CadastroView extends JFrame {
         adicionarCampo(card, gbc, "Nome completo", txtNome);
         adicionarCampo(card, gbc, "E-mail institucional", txtEmail);
 
+        pDataNasc = empacotar("Data de nascimento", txtDataNascimento);
+        pSenha = empacotar("Senha", txtSenha);
+        pTipo = empacotar("Perfil de acesso", cbTipo);
+        pCidade = empacotar("Cidade", cbCidade);
+        pCampus = empacotar("Campus", cbCampus);
+        pCurso = empacotar("Curso", cbCurso);
+        pCargo = empacotar("Cargo", txtCargo);
+
+        // Os campos abaixo mudam conforme o perfil escolhido (ver atualizarCamposPorPerfil)
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 12, 0);
-        JPanel linha1 = new JPanel(new GridLayout(1, 2, 14, 0));
-        linha1.setOpaque(false);
-        linha1.add(empacotar("Data de nascimento", txtDataNascimento));
-        linha1.add(empacotar("Senha", txtSenha));
-        card.add(linha1, gbc);
-
-        gbc.gridy++;
-        JPanel linha2 = new JPanel(new GridLayout(1, 2, 14, 0));
-        linha2.setOpaque(false);
-        linha2.add(empacotar("Perfil de acesso", cbTipo));
-        linha2.add(empacotar("Cidade", cbCidade));
-        card.add(linha2, gbc);
-
-        gbc.gridy++;
-        JPanel linha3 = new JPanel(new GridLayout(1, 2, 14, 0));
-        linha3.setOpaque(false);
-        linha3.add(empacotar("Campus", cbCampus));
-        linha3.add(empacotar("Curso", cbCurso));
-        card.add(linha3, gbc);
+        camposDinamicos = new JPanel(new GridLayout(0, 2, 14, 12));
+        camposDinamicos.setOpaque(false);
+        card.add(camposDinamicos, gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(8, 0, 10, 0);
@@ -175,6 +169,41 @@ public class CadastroView extends JFrame {
         areaCentral.add(card);
         root.add(areaCentral, BorderLayout.CENTER);
         setContentPane(root);
+    }
+
+    /** Mostra só os campos que fazem sentido para o perfil selecionado. */
+    private void atualizarCamposPorPerfil() {
+        TipoUsuario selecionado = (TipoUsuario) cbTipo.getSelectedItem();
+        boolean ehAluna = (selecionado == TipoUsuario.ALUNA);
+        boolean ehGestor = (selecionado == TipoUsuario.GESTOR);
+
+        camposDinamicos.removeAll();
+
+        if (ehGestor) {
+            lblTitulo.setText("Cadastro de gestão institucional");
+            lblSub.setText("Informe seu cargo e a cidade onde você atua.");
+            camposDinamicos.add(pTipo);
+            camposDinamicos.add(pCidade);
+            camposDinamicos.add(pCargo);
+            camposDinamicos.add(pSenha);
+        } else {
+            lblTitulo.setText("Crie sua conta");
+            lblSub.setText("Preencha seus dados institucionais para participar.");
+            camposDinamicos.add(pDataNasc);
+            camposDinamicos.add(pSenha);
+            camposDinamicos.add(pTipo);
+            camposDinamicos.add(pCidade);
+            camposDinamicos.add(pCampus);
+            camposDinamicos.add(pCurso);
+            cbCampus.setEnabled(ehAluna);
+            cbCurso.setEnabled(ehAluna);
+            txtCargo.setText("");
+        }
+
+        camposDinamicos.revalidate();
+        camposDinamicos.repaint();
+        getContentPane().revalidate();
+        getContentPane().repaint();
     }
 
     private JPanel empacotar(String rotulo, JComponent comp) {
@@ -240,12 +269,7 @@ public class CadastroView extends JFrame {
     private void configurarEventos() {
         cbCampus.addActionListener(e -> filtrarCursosPorCampus());
 
-        cbTipo.addActionListener(e -> {
-            TipoUsuario selecionado = (TipoUsuario) cbTipo.getSelectedItem();
-            boolean ehAluna = (selecionado == TipoUsuario.ALUNA);
-            cbCampus.setEnabled(ehAluna);
-            cbCurso.setEnabled(ehAluna);
-        });
+        cbTipo.addActionListener(e -> atualizarCamposPorPerfil());
 
         btnCadastrar.addActionListener(e -> {
             String nome = txtNome.getText().trim();
@@ -255,16 +279,25 @@ public class CadastroView extends JFrame {
             TipoUsuario tipoSelecionado = (TipoUsuario) cbTipo.getSelectedItem();
 
             boolean ehAluna = (tipoSelecionado == TipoUsuario.ALUNA);
+            boolean ehGestor = (tipoSelecionado == TipoUsuario.GESTOR);
             Cidade cidade = (Cidade) cbCidade.getSelectedItem();
             Curso curso = ehAluna ? (Curso) cbCurso.getSelectedItem() : null;
+            String cargo = txtCargo.getText().trim();
 
-            if (nome.isEmpty() || email.isEmpty() || dataNasc.isEmpty() || senha.isEmpty() || cidade == null || tipoSelecionado == null) {
+            // Gestor institucional não informa data de nascimento, campus nem curso
+            if (nome.isEmpty() || email.isEmpty() || senha.isEmpty() || cidade == null || tipoSelecionado == null
+                    || (!ehGestor && dataNasc.isEmpty())) {
                 JOptionPane.showMessageDialog(this, "Preencha todos os campos obrigatórios.");
                 return;
             }
 
             if (ehAluna && curso == null) {
                 JOptionPane.showMessageDialog(this, "Selecione o seu curso.");
+                return;
+            }
+
+            if (ehGestor && cargo.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Informe o seu cargo.");
                 return;
             }
 
@@ -276,7 +309,8 @@ public class CadastroView extends JFrame {
                         tipoSelecionado.name(),
                         dataNasc,
                         cidade,
-                        curso
+                        curso,
+                        cargo
                 );
 
                 if (ok) {

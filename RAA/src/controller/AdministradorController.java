@@ -16,6 +16,8 @@ public class AdministradorController {
 
     private final AdministradorDao dao;
     private final Administrador logada;
+    private final ComunidadeController comunidades = new ComunidadeController();
+    private final ComunicadoController comunicados = new ComunicadoController();
 
     public AdministradorController(Administrador logada) {
         this(logada, new AdministradorDao());
@@ -103,8 +105,8 @@ public class AdministradorController {
     }
 
     private void analisar(UsuarioGestao usuario, StatusCadastro decisao) {
-        if (usuario.isAdministrador()) {
-            throw new IllegalArgumentException("Contas de administração não passam por análise.");
+        if (usuario.getIdPessoa() == logada.getIdPessoa()) {
+            throw new IllegalArgumentException("Você não pode analisar a sua própria conta.");
         }
         if (usuario.getStatus() == decisao) {
             throw new IllegalArgumentException("Este cadastro já está " + decisao.getRotulo().toLowerCase() + ".");
@@ -123,5 +125,35 @@ public class AdministradorController {
             throw new IllegalArgumentException("Contas de administração não podem ser excluídas por este painel.");
         }
         dao.excluirConta(usuario.getIdPessoa());
+    }
+
+    // ---------------- Comunidades ----------------
+
+    /** Solicitações de comunidade aguardando análise. */
+    public List<Comunidade> listarComunidadesPendentes() {
+        return comunidades.listarPendentes(logada);
+    }
+
+    public void aprovarComunidade(Comunidade comunidade) {
+        comunidades.aprovar(logada, comunidade.getIdComunidade());
+    }
+
+    public void reprovarComunidade(Comunidade comunidade) {
+        comunidades.reprovar(logada, comunidade.getIdComunidade());
+    }
+
+    // ---------------- Comunicados ----------------
+
+    /** Comunicados (de gestores e voluntárias) aguardando aprovação. */
+    public List<Comunicado> listarComunicadosPendentes() {
+        return comunicados.listarPendentes(logada);
+    }
+
+    public void aprovarComunicado(Comunicado comunicado) {
+        comunicados.aprovar(logada, comunicado.getId());
+    }
+
+    public void reprovarComunicado(Comunicado comunicado) {
+        comunicados.reprovar(logada, comunicado.getId());
     }
 }

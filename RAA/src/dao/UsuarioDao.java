@@ -56,12 +56,20 @@ public class UsuarioDao {
                        String dataNascimento,
                        Cidade cidade,
                        Curso curso) {
+        return inserir(usuario, dataNascimento, cidade, curso, null);
+    }
+
+    public int inserir(Usuario usuario,
+                       String dataNascimento,
+                       Cidade cidade,
+                       Curso curso,
+                       String cargo) {
 
         String sqlPessoa = "INSERT INTO pessoa(nome) VALUES(?)";
         String sqlUsuario = "INSERT INTO usuario(id_pessoa, email, senha, tipo, status) VALUES(?, ?, ?, ?, ?)";
         String sqlAluno = "INSERT INTO aluno(id_pessoa, data_nascimento, cidade_id, curso_id) VALUES(?, ?, ?, ?)";
-        String sqlAdministrador = "INSERT INTO administrador(usuario_id) VALUES(?)";
-        String sqlGestor = "INSERT INTO gestor_institucional(id_pessoa) VALUES(?)";
+        String sqlAdministrador = "INSERT INTO administrador(id_pessoa) VALUES(?)";
+        String sqlGestor = "INSERT INTO gestor_institucional(usuario_id, cargo, cidade_id) VALUES(?, ?, ?)";
         String sqlVoluntario = "INSERT INTO voluntario(usuario_id, contato) VALUES(?, NULL)";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -106,6 +114,8 @@ public class UsuarioDao {
             } else if ("GESTOR_INSTITUCIONAL".equalsIgnoreCase(usuario.getTipo())) {
                 try (PreparedStatement ps = conn.prepareStatement(sqlGestor)) {
                     ps.setInt(1, pessoaId);
+                    ps.setString(2, cargo);
+                    ps.setInt(3, cidade.getIdCidade());
                     ps.executeUpdate();
                 }
             } else {
