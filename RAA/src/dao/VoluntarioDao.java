@@ -1,4 +1,3 @@
-
 package dao;
 
 import model.Voluntario;
@@ -19,7 +18,7 @@ public class VoluntarioDao {
         voluntario.setTipo(TipoUsuario.VOLUNTARIO.name());
 
         String sqlPessoa = "INSERT INTO pessoa (nome) VALUES (?)";
-        String sqlUsuario = "INSERT INTO usuario (id_pessoa, email, tipo, senha, status) VALUES (?, ?, ?, ?, 'PENDENTE')";
+        String sqlUsuario = "INSERT INTO usuario (pessoa_id, email, tipo, senha, status) VALUES (?, ?, ?, ?, 'PENDENTE')";
         String sqlVoluntario = "INSERT INTO voluntario (usuario_id, contato) VALUES (?, ?)";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -32,79 +31,75 @@ public class VoluntarioDao {
                 stmtPessoa.setString(1, voluntario.getNome());
                 stmtPessoa.executeUpdate();
 
-                int idPessoa;
-
+                int idPessoaGerado = 0;
                 try (ResultSet generatedKeys = stmtPessoa.getGeneratedKeys()) {
-                    if (!generatedKeys.next()) {
-                        conn.rollback();
-                        return false;
+                    if (generatedKeys.next()) {
+                        idPessoaGerado = generatedKeys.getInt(1);
+                        voluntario.setIdPessoa(idPessoaGerado);
                     }
-                    idPessoa = generatedKeys.getInt(1);
                 }
 
-                voluntario.setIdPessoa(idPessoa);
+                if (idPessoaGerado > 0) {
+                    stmtUsuario.setInt(1, idPessoaGerado);
+                    stmtUsuario.setString(2, voluntario.getEmail());
+                    stmtUsuario.setString(3, voluntario.getTipo());
+                    stmtUsuario.setString(4, voluntario.getSenha());
+                    stmtUsuario.executeUpdate();
 
-                stmtUsuario.setInt(1, idPessoa);
-                stmtUsuario.setString(2, voluntario.getEmail());
-                stmtUsuario.setString(3, voluntario.getTipo());
-                stmtUsuario.setString(4, voluntario.getSenha());
-                stmtUsuario.executeUpdate();
+                    stmtVoluntario.setInt(1, idPessoaGerado);
+                    stmtVoluntario.setString(2, voluntario.getContato());
+                    stmtVoluntario.executeUpdate();
 
-                stmtVoluntario.setInt(1, idPessoa);
-                stmtVoluntario.setString(2, voluntario.getContato());
-                stmtVoluntario.executeUpdate();
-
-                conn.commit();
-                return true;
+                    conn.commit();
+                    return true;
+                } else {
+                    conn.rollback();
+                    System.out.println("Não foi possível obter o ID da pessoa.");
+                }
 
             } catch (SQLException e) {
                 conn.rollback();
-                System.out.println("Erro ao cadastrar voluntário: " + e.getMessage());
-                return false;
+                System.out.println("Erro no processo de inserção: " + e.getMessage());
             }
-
         } catch (SQLException e) {
             System.out.println("Erro na conexão: " + e.getMessage());
-            return false;
         }
+        return false;
     }
 
     public Voluntario mostrarInfos(int idPessoa) {
         String sql = "SELECT p.id_pessoa, p.nome, u.email, v.contato, v.biografia " +
                 "FROM pessoa p " +
-                "INNER JOIN usuario u ON p.id_pessoa = u.id_pessoa " +
-                "INNER JOIN voluntario v ON u.id_pessoa = v.usuario_id " +
+                "INNER JOIN usuario u ON p.id_pessoa = u.pessoa_id " +
+                "INNER JOIN voluntario v ON u.pessoa_id = v.usuario_id " +
                 "WHERE p.id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
             statement.setInt(1, idPessoa);
-
-            try (ResultSet rs = statement.executeQuery()) {
-                if (rs.next()) {
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
                     Voluntario voluntario = new Voluntario();
-                    voluntario.setIdPessoa(rs.getInt("id_pessoa"));
-                    voluntario.setNome(rs.getString("nome"));
-                    voluntario.setEmail(rs.getString("email"));
-                    voluntario.setContato(rs.getString("contato"));
-                    voluntario.setBiografia(rs.getString("biografia"));
+                    voluntario.setIdPessoa(resultSet.getInt("id_pessoa"));
+                    voluntario.setNome(resultSet.getString("nome"));
+                    voluntario.setEmail(resultSet.getString("email"));
+                    voluntario.setContato(resultSet.getString("contato"));
+                    voluntario.setBiografia(resultSet.getString("biografia"));
                     return voluntario;
                 }
             }
-
         } catch (SQLException e) {
-            System.out.println("Erro ao buscar voluntário: " + e.getMessage());
+            System.out.println("Erro: " + e.getMessage());
         }
-
         return null;
     }
 
     public List<Voluntario> listarVoluntarios() {
         String sql = "SELECT p.id_pessoa, p.nome, u.email, v.contato, v.biografia " +
                 "FROM pessoa p " +
-                "INNER JOIN usuario u ON p.id_pessoa = u.id_pessoa " +
-                "INNER JOIN voluntario v ON u.id_pessoa = v.usuario_id " +
+                "INNER JOIN usuario u ON p.id_pessoa = u.pessoa_id " +
+                "INNER JOIN voluntario v ON u.pessoa_id = v.usuario_id " +
                 "WHERE u.status = 'APROVADO' " +
                 "ORDER BY p.nome";
 
@@ -112,28 +107,26 @@ public class VoluntarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
+             ResultSet resultSet = statement.executeQuery()) {
 
-            while (rs.next()) {
+            while (resultSet.next()) {
                 Voluntario voluntario = new Voluntario();
-                voluntario.setIdPessoa(rs.getInt("id_pessoa"));
-                voluntario.setNome(rs.getString("nome"));
-                voluntario.setEmail(rs.getString("email"));
-                voluntario.setContato(rs.getString("contato"));
-                voluntario.setBiografia(rs.getString("biografia"));
+                voluntario.setIdPessoa(resultSet.getInt("id_pessoa"));
+                voluntario.setNome(resultSet.getString("nome"));
+                voluntario.setEmail(resultSet.getString("email"));
+                voluntario.setContato(resultSet.getString("contato"));
+                voluntario.setBiografia(resultSet.getString("biografia"));
                 lista.add(voluntario);
             }
-
         } catch (SQLException e) {
             System.out.println("Erro ao listar voluntários: " + e.getMessage());
         }
-
         return lista;
     }
 
     public boolean atualizarVoluntario(Voluntario voluntario) {
         String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
-        String sqlUsuario = "UPDATE usuario SET email = ? WHERE id_pessoa = ?";
+        String sqlUsuario = "UPDATE usuario SET email = ? WHERE pessoa_id = ?";
         String sqlVoluntario = "UPDATE voluntario SET contato = ?, biografia = ? WHERE usuario_id = ?";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -149,32 +142,34 @@ public class VoluntarioDao {
 
                 stmtUsuario.setString(1, voluntario.getEmail());
                 stmtUsuario.setInt(2, voluntario.getIdPessoa());
-                stmtUsuario.executeUpdate();
+                int linhasUsuario = stmtUsuario.executeUpdate();
 
                 stmtVoluntario.setString(1, voluntario.getContato());
                 stmtVoluntario.setString(2, voluntario.getBiografia());
                 stmtVoluntario.setInt(3, voluntario.getIdPessoa());
-                stmtVoluntario.executeUpdate();
+                int linhasVoluntario = stmtVoluntario.executeUpdate();
 
-                conn.commit();
-                return true;
-
+                if (linhasUsuario > 0 && linhasVoluntario > 0) {
+                    conn.commit();
+                    return true;
+                } else {
+                    conn.rollback();
+                    System.out.println("Voluntário não encontrado.");
+                }
             } catch (SQLException e) {
                 conn.rollback();
-                System.out.println("Erro ao atualizar voluntário: " + e.getMessage());
-                return false;
+                System.out.println("Erro: " + e.getMessage());   // ex: e-mail já usado
             }
-
         } catch (SQLException e) {
-            System.out.println("Erro na conexão: " + e.getMessage());
-            return false;
+            System.out.println("Erro: " + e.getMessage());
         }
+        return false;
     }
 
     public boolean deletarVoluntario(int idPessoa) {
         String sqlComunicados = "DELETE FROM comunicado WHERE pessoa_id = ?";
         String sqlVoluntario = "DELETE FROM voluntario WHERE usuario_id = ?";
-        String sqlUsuario = "DELETE FROM usuario WHERE id_pessoa = ?";
+        String sqlUsuario = "DELETE FROM usuario WHERE pessoa_id = ?";
         String sqlPessoa = "DELETE FROM pessoa WHERE id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -200,20 +195,17 @@ public class VoluntarioDao {
                 if (linhasAfetadas > 0) {
                     conn.commit();
                     return true;
+                } else {
+                    conn.rollback();
+                    System.out.println("Voluntário não encontrado.");
                 }
-
-                conn.rollback();
-                return false;
-
             } catch (SQLException e) {
                 conn.rollback();
-                System.out.println("Erro ao excluir voluntário: " + e.getMessage());
-                return false;
+                System.out.println("Erro: " + e.getMessage());
             }
-
         } catch (SQLException e) {
-            System.out.println("Erro na conexão: " + e.getMessage());
-            return false;
+            System.out.println("Erro: " + e.getMessage());
         }
+        return false;
     }
 }
