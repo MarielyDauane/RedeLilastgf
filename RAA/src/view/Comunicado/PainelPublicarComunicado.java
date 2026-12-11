@@ -82,7 +82,7 @@ public class PainelPublicarComunicado extends JPanel {
         form.add(scrollDescricao, gbc);
 
         JLabel aviso = EstiloLilas.textoSecundario(
-                "Seu comunicado será analisado pela administração antes de ficar visível para a comunidade.", 12);
+                "Seu comunicado será analisado pela administração.", 12);
 
         JButton btnVoltar = EstiloLilas.botaoSecundario("Cancelar");
         btnVoltar.addActionListener(e -> aoConcluir.run());

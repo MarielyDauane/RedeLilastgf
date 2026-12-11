@@ -3,6 +3,7 @@ package dao;
 import model.Comentario;
 import model.Aluno;
 import util.Conexao;
+import util.ErroBancoException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,31 +15,31 @@ import java.util.List;
 public class ComentarioDao {
 
     public void adicionarComentario(Comentario comentario) {
-        String sql = "INSERT INTO comentario (texto, anonimo, data, autor_id, relato_id) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO comentario (texto, anonimo, autor_id, relato_id) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
             statement.setString(1, comentario.getTexto());
             statement.setBoolean(2, comentario.isAnonimo());
-            statement.setDate(3, java.sql.Date.valueOf(comentario.getData()));
-            statement.setInt(4, comentario.getAutor().getIdPessoa());
-            statement.setInt(5, comentario.getRelato().getIdRelato());
-            statement.executeUpdate();
+            statement.setInt(3, comentario.getAutor().getIdPessoa());
+            statement.setInt(4, comentario.getRelato().getIdRelato());
+            statement.executeUpdate();   // data_criacao é preenchida pelo próprio banco
 
             System.out.println("Comentário adicionado com sucesso!");
         } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
+            // Antes o erro só ia para o console e o comentário "sumia" sem avisar
+            throw new ErroBancoException("Não foi possível salvar o comentário: " + e.getMessage(), e);
         }
     }
 
     public List<Comentario> mostrarComentario(int idRelato) {
         List<Comentario> comentarios = new ArrayList<>();
 
-        String sql = "SELECT c.id_comentario, c.texto, c.anonimo, c.data, c.autor_id, p.nome AS nome_autor " +
+        String sql = "SELECT c.id_comentario, c.texto, c.anonimo, c.data_criacao, c.autor_id, p.nome AS nome_autor " +
                 "FROM comentario c " +
                 "INNER JOIN pessoa p ON c.autor_id = p.id_pessoa " +
-                "WHERE c.relato_id = ? ORDER BY c.data DESC";
+                "WHERE c.relato_id = ? ORDER BY c.data_criacao DESC";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
@@ -51,7 +52,7 @@ public class ComentarioDao {
                     coment.setIdComentario(resultSet.getInt("id_comentario"));
                     coment.setTexto(resultSet.getString("texto"));
                     coment.setAnonimo(resultSet.getBoolean("anonimo"));
-                    coment.setData(resultSet.getDate("data").toLocalDate());
+                    coment.setData(resultSet.getTimestamp("data_criacao").toLocalDateTime().toLocalDate());
 
                     Aluno autor = new Aluno();
                     autor.setIdPessoa(resultSet.getInt("autor_id"));
@@ -62,7 +63,7 @@ public class ComentarioDao {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
+            throw new ErroBancoException("Não foi possível carregar os comentários: " + e.getMessage(), e);
         }
         return comentarios;
     }
