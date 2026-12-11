@@ -227,9 +227,6 @@ CREATE TABLE voluntario(
     FOREIGN KEY(usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
 );
 
-ALTER TABLE voluntario
-ADD COLUMN biografia TEXT;
-
 
 -- ---------------------------------------------------------------------
 -- 7. DADOS INICIAIS
