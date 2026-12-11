@@ -167,11 +167,12 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
     // ------------------------------------------------------------------
 
     private JComponent criarBarraFiltros() {
-        JPanel barra = new JPanel(new BorderLayout());
+        JPanel barra = new JPanel(new BorderLayout(0, 10));
         barra.setOpaque(false);
 
         JPanel abas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         abas.setOpaque(false);
+        abas.setBorder(new javax.swing.border.EmptyBorder(0, -8, 0, 0));
         ButtonGroup grupo = new ButtonGroup();
         for (Aba a : Aba.values()) {
             JToggleButton b = Botoes.chip(a.rotulo);
@@ -207,13 +208,14 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
             @Override public void changedUpdate(DocumentEvent e) { aplicarFiltros(); }
         });
 
-        JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        direita.setOpaque(false);
-        direita.add(busca);
-        direita.add(filtroCategoria);
+        // Duas linhas: abas em cima; busca e categoria embaixo (cabem na largura padrão da janela)
+        JPanel filtros = new JPanel(new BorderLayout(10, 0));
+        filtros.setOpaque(false);
+        filtros.add(busca, BorderLayout.CENTER);
+        filtros.add(filtroCategoria, BorderLayout.EAST);
 
-        barra.add(abas, BorderLayout.WEST);
-        barra.add(direita, BorderLayout.EAST);
+        barra.add(abas, BorderLayout.NORTH);
+        barra.add(filtros, BorderLayout.CENTER);
         return barra;
     }
 
@@ -239,7 +241,7 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
 
         CartaoArredondado cartaoDetalhe = ComponentesAdm.cartao();
         cartaoDetalhe.setPreenchimento(20, 22);
-        cartaoDetalhe.setPreferredSize(new Dimension(400, 0));
+        cartaoDetalhe.setPreferredSize(new Dimension(350, 0));
         detalhe.setOpaque(false);
         cartaoDetalhe.add(detalhe, BorderLayout.CENTER);
 

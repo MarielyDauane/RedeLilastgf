@@ -75,7 +75,7 @@ class PainelVisaoGeral extends JPanel implements JanelaAdministrador.Pagina {
                 r.relatos(StatusRelato.EM_ANALISE) + " em análise", janela::abrirModeracao));
         indicadores.add(ComponentesAdm.indicador(IconesAdm.pessoas(20, Tema.ACENTO), Tema.ACENTO,
                 String.valueOf(r.getCadastrosPendentes()), "Cadastros pendentes",
-                r.getCadastrosAtrasados() > 0 ? r.getCadastrosAtrasados() + " há mais de 24h" : "Todos dentro do prazo de 24h",
+                r.getCadastrosAtrasados() > 0 ? r.getCadastrosAtrasados() + " há mais de 24h" : "Todos no prazo de 24h",
                 janela::abrirUsuarias));
         indicadores.add(ComponentesAdm.indicador(IconesAdm.check(20, ComponentesAdm.VERDE), ComponentesAdm.VERDE,
                 String.valueOf(r.relatos(StatusRelato.APROVADO)), "Relatos publicados",
@@ -83,7 +83,7 @@ class PainelVisaoGeral extends JPanel implements JanelaAdministrador.Pagina {
         String media = r.getHorasMediaModeracao() == null ? "–"
                 : String.format(Locale.forLanguageTag("pt-BR"), "%.1f h", r.getHorasMediaModeracao());
         indicadores.add(ComponentesAdm.indicador(IconesAdm.relogio(20, ComponentesAdm.AZUL), ComponentesAdm.AZUL,
-                media, "Tempo médio de moderação", r.getUsuariasAtivas() + " usuárias ativas na rede", null));
+                media, "Tempo de moderação", r.getUsuariasAtivas() + " usuárias ativas na rede", null));
 
         JPanel corpo = new JPanel(new GridBagLayout());
         corpo.setOpaque(false);

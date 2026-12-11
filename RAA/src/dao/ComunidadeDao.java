@@ -22,8 +22,10 @@ public class ComunidadeDao {
             + "        AND y.usuario_id = ?) AS participa "
             + "FROM comunidade c JOIN pessoa p ON p.id_pessoa = c.criador_id ";
 
-    public void inserir(int idPessoa, String nome, String descricao, byte[] foto) throws SQLException {
-        String sql = "INSERT INTO comunidade (criador_id, nome, descricao, foto) VALUES (?, ?, ?, ?)";
+    /** Gestor institucional não cria comunidades: nesse caso nada é gravado e devolve false. */
+    public boolean inserir(int idPessoa, String nome, String descricao, byte[] foto) throws SQLException {
+        String sql = "INSERT INTO comunidade (criador_id, nome, descricao, foto) "
+                + "SELECT ?, ?, ?, ? FROM usuario WHERE id_pessoa = ? AND tipo <> 'GESTOR_INSTITUCIONAL'";
         try (Connection c = Conexao.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, idPessoa);
@@ -34,7 +36,8 @@ public class ComunidadeDao {
             } else {
                 ps.setBytes(4, foto);
             }
-            ps.executeUpdate();
+            ps.setInt(5, idPessoa);
+            return ps.executeUpdate() > 0;
         }
     }
 
@@ -97,11 +100,13 @@ public class ComunidadeDao {
 
     public void entrar(int idComunidade, int idPessoa) throws SQLException {
         String sql = "INSERT IGNORE INTO participacao (comunidade_id, usuario_id) "
-                + "SELECT id, ? FROM comunidade WHERE id = ? AND status = 'APROVADO'";
+                + "SELECT id, ? FROM comunidade WHERE id = ? AND status = 'APROVADO' "
+                + "AND NOT EXISTS (SELECT 1 FROM usuario WHERE id_pessoa = ? AND tipo = 'GESTOR_INSTITUCIONAL')";
         try (Connection c = Conexao.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, idPessoa);
             ps.setInt(2, idComunidade);
+            ps.setInt(3, idPessoa);
             ps.executeUpdate();
         }
     }

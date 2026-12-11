@@ -9,15 +9,13 @@ import view.Aluno.LogoRedeLilas;
 import view.Aluno.PainelEstatisticas;
 import view.Comunidade.PainelComunidades;
 import view.Voluntario.PainelPerfisVoluntarios;
-import view.Componentes.Botoes;
 import view.Componentes.Tema;
+import view.Voluntario.EstiloLilas;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
@@ -34,9 +32,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 /**
  * Janela principal da administração (RFA01–RFA06).
@@ -50,22 +45,19 @@ public class JanelaAdministrador extends JFrame {
     }
 
     // Mesmo padrão de cores e medidas das janelas do gestor e da voluntária.
-    private static final Color COR_SIDEBAR = new Color(88, 38, 110);
-    private static final Color COR_MENU = new Color(110, 56, 133);
-    private static final Color COR_MENU_SOBRE = new Color(122, 62, 148);
-    private static final Color COR_ATIVO = new Color(124, 51, 207);
-    private static final Color COR_SAIR = new Color(122, 35, 85);
-    private static final Color COR_SAIR_SOBRE = new Color(140, 45, 100);
+    private static final Color COR_SIDEBAR = new Color(91, 44, 111);
+    private static final Color COR_MENU = new Color(108, 54, 130);
+    private static final Color COR_MENU_SOBRE = new Color(122, 66, 146);
+    private static final Color COR_ATIVO = Tema.PRIMARIA;
+    private static final Color COR_TEXTO_MENU = new Color(240, 230, 250);
+    private static final Color COR_SAIR = new Color(120, 46, 98);
+    private static final Color COR_SAIR_SOBRE = new Color(136, 58, 112);
     private static final Color FUNDO = new Color(242, 234, 251);
-    private static final Color ROXO_ESCURO = new Color(59, 13, 96);
-    private static final Color TEXTO_SEC = new Color(115, 95, 135);
-    private static final int LARGURA_MENU = 200;
+    private static final int LARGURA_MENU = 255;
 
     private final AdministradorController controller;
 
     private final JPanel conteudo = new JPanel(new BorderLayout());
-    private final JLabel lblTitulo = ComponentesAdm.texto("", Font.BOLD, 22, ROXO_ESCURO);
-    private final JLabel lblSubtitulo = ComponentesAdm.texto("", Font.PLAIN, 13, TEXTO_SEC);
 
     private ItemMenu itemVisaoGeral;
     private ItemMenu itemModeracao;
@@ -78,7 +70,7 @@ public class JanelaAdministrador extends JFrame {
     private ItemMenu itemEstatisticas;
     private ItemMenu itemPerfil;
     private PainelComunidades painelRedeComunidades;
-    private Pagina paginaAtual;
+    private JComponent paginaAtual;
 
     public JanelaAdministrador(Administrador logada) {
         this(new AdministradorController(logada));
@@ -88,8 +80,8 @@ public class JanelaAdministrador extends JFrame {
         this.controller = controller;
 
         setTitle("Rede Lilás · Administração");
-        setSize(1320, 820);
-        setMinimumSize(new Dimension(1100, 680));
+        setSize(1160, 810);
+        setMinimumSize(new Dimension(1100, 640));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -107,32 +99,32 @@ public class JanelaAdministrador extends JFrame {
 
     public void abrirVisaoGeral() {
         mostrar(new PainelVisaoGeral(controller, this), itemVisaoGeral,
-                "Visão geral", "Resumo da moderação e dos cadastros da Rede Lilás");
+                "Visão geral", "Resumo da moderação e dos cadastros da Rede Lilás", EstiloLilas.ICONE_PESSOA);
     }
 
     public void abrirModeracao() {
         mostrar(new PainelModeracaoRelatos(controller, this), itemModeracao,
-                "Moderação de relatos", "Analise os relatos enviados antes de publicá-los no feed");
+                "Moderação de relatos", "Analise os relatos enviados antes de publicá-los no feed", EstiloLilas.ICONE_BALAO);
     }
 
     public void abrirUsuarias() {
         mostrar(new PainelGestaoUsuarias(controller, this), itemUsuarias,
-                "Gestão de usuárias", "Aprove pedidos de cadastro e gerencie as contas da rede");
+                "Gestão de usuárias", "Aprove pedidos de cadastro e gerencie as contas da rede", EstiloLilas.ICONE_GRUPO);
     }
 
     public void abrirComunidades() {
         mostrar(new PainelModeracaoComunidades(controller, this), itemComunidades,
-                "Comunidades", "Aprove ou reprove as solicitações de novas comunidades");
+                "Comunidades", "Aprove ou reprove as solicitações de novas comunidades", EstiloLilas.ICONE_GRUPO);
     }
 
     public void abrirComunicados() {
         mostrar(new PainelModeracaoComunicados(controller, this), itemComunicados,
-                "Comunicados", "Aprove ou reprove os comunicados enviados por gestores e voluntárias");
+                "Comunicados", "Aprove ou reprove os comunicados enviados por gestores e voluntárias", EstiloLilas.ICONE_BALAO);
     }
 
     public void abrirFeed() {
         mostrar(new PainelFeedAdmin(controller, this), itemFeed,
-                "Feed publicado", "Relatos aprovados, como a comunidade vê");
+                "Feed publicado", "Relatos aprovados, como a comunidade vê", EstiloLilas.ICONE_BALAO);
     }
 
     /** Todas as comunidades (explorar, entrar, conversar), como as usuárias veem. */
@@ -140,29 +132,34 @@ public class JanelaAdministrador extends JFrame {
         if (painelRedeComunidades == null) {
             painelRedeComunidades = new PainelComunidades(controller.getLogada());
         }
-        mostrar(painelRedeComunidades, itemRedeComunidades,
-                "Explorar comunidades", "Todas as comunidades da rede, com acesso às conversas");
+        mostrarPropria(painelRedeComunidades, itemRedeComunidades);
         painelRedeComunidades.recarregar();
     }
 
     public void abrirVoluntarios() {
-        mostrar(new PainelPerfisVoluntarios(), itemVoluntarios,
-                "Voluntários", "Perfis das voluntárias da Rede Lilás");
+        mostrarPropria(new PainelPerfisVoluntarios(), itemVoluntarios);
     }
 
     public void abrirEstatisticas() {
-        mostrar(new PainelEstatisticas(controller.getLogada()), itemEstatisticas,
-                "Estatísticas", "Panorama dos relatos aprovados na rede");
+        mostrarPropria(new PainelEstatisticas(controller.getLogada()), itemEstatisticas);
     }
 
     public void abrirPerfil() {
-        mostrar(new PainelPerfilAdmin(controller, this), itemPerfil,
-                "Meu perfil", "Seus dados e sua atuação na moderação");
+        mostrarPropria(new PainelPerfilAdmin(controller, this), itemPerfil);
     }
 
     public void abrirEditarPerfil() {
-        mostrar(new PainelEditarPerfilAdmin(controller, this), itemPerfil,
-                "Editar perfil", "Atualize seus dados de contato e sua senha");
+        mostrarPropria(new PainelEditarPerfilAdmin(controller, this), itemPerfil);
+    }
+
+    /** Botão "Atualizar": recarrega a página aberta e os selos do menu. */
+    private void atualizar() {
+        if (paginaAtual instanceof Pagina p) {
+            p.recarregar();
+        } else if (paginaAtual != null && paginaAtual == painelRedeComunidades) {
+            painelRedeComunidades.recarregar();
+        }
+        atualizarContadores();
     }
 
     /** Atualiza os números dos selos do menu (chamado após cada decisão). */
@@ -176,17 +173,40 @@ public class JanelaAdministrador extends JFrame {
         itemComunidades.setContador(r.getComunidadesPendentes());
     }
 
-    private void mostrar(JComponent pagina, ItemMenu item, String titulo, String subtitulo) {
+    /** Página que não traz banner próprio: recebe o banner padrão das outras janelas no topo. */
+    private void mostrar(JComponent pagina, ItemMenu item, String titulo, String subtitulo, int icone) {
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+        topo.setBorder(new EmptyBorder(24, 28, 0, 28));
+        topo.add(EstiloLilas.banner(titulo, subtitulo, icone), BorderLayout.CENTER);
+
+        JPanel corpo = new JPanel(new BorderLayout());
+        corpo.setOpaque(false);
+        corpo.setBorder(new EmptyBorder(10, 28, 20, 28));
+        corpo.add(pagina, BorderLayout.CENTER);
+
+        JPanel tela = new JPanel(new BorderLayout());
+        tela.setOpaque(false);
+        tela.add(topo, BorderLayout.NORTH);
+        tela.add(corpo, BorderLayout.CENTER);
+
+        trocarConteudo(tela, pagina, item);
+    }
+
+    /** Página que já traz o próprio banner e margens (as mesmas das outras janelas). */
+    private void mostrarPropria(JComponent pagina, ItemMenu item) {
+        trocarConteudo(pagina, pagina, item);
+    }
+
+    private void trocarConteudo(JComponent tela, JComponent pagina, ItemMenu item) {
+        paginaAtual = pagina;
         conteudo.removeAll();
-        conteudo.add(pagina, BorderLayout.CENTER);
+        conteudo.add(tela, BorderLayout.CENTER);
         conteudo.revalidate();
         conteudo.repaint();
         if (painelRedeComunidades != null && pagina != painelRedeComunidades) {
             painelRedeComunidades.pausar();
         }
-        paginaAtual = (pagina instanceof Pagina p) ? p : null;
-        lblTitulo.setText(titulo);
-        lblSubtitulo.setText(subtitulo);
         for (ItemMenu i : new ItemMenu[]{itemVisaoGeral, itemModeracao, itemUsuarias, itemComunidades, itemComunicados, itemFeed,
                 itemRedeComunidades, itemVoluntarios, itemEstatisticas, itemPerfil}) {
             i.setSelecionado(i == item);
@@ -199,85 +219,73 @@ public class JanelaAdministrador extends JFrame {
     // ------------------------------------------------------------------
 
     private JComponent criarMenuLateral() {
-        JPanel menu = new JPanel();
-        menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
+        // Mesma barra lateral da tela do aluno: 255 de largura, botões de 44 com 10 de espaço
+        JPanel menu = new JPanel(new BorderLayout());
         menu.setBackground(COR_SIDEBAR);
         menu.setPreferredSize(new Dimension(LARGURA_MENU, 0));
-        menu.setBorder(new EmptyBorder(22, 12, 18, 12));
+        menu.setBorder(new EmptyBorder(24, 16, 22, 16));
 
-        // Marca (igual às outras janelas)
-        JPanel cabecalho = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel cabecalho = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         cabecalho.setOpaque(false);
-        cabecalho.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
         cabecalho.setAlignmentX(Component.LEFT_ALIGNMENT);
-        cabecalho.add(new LogoRedeLilas(40));
-        cabecalho.add(ComponentesAdm.texto("Rede Lilás", Font.BOLD, 20, Color.WHITE));
+        cabecalho.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+        cabecalho.add(new LogoRedeLilas(46));
+        cabecalho.add(ComponentesAdm.texto("Rede Lilás", Font.BOLD, 21, Color.WHITE));
 
-        itemVisaoGeral = new ItemMenu("Visão geral", COR_MENU, COR_MENU_SOBRE, this::abrirVisaoGeral);
-        itemModeracao = new ItemMenu("Relatos", COR_MENU, COR_MENU_SOBRE, this::abrirModeracao);
-        itemUsuarias = new ItemMenu("Usuárias", COR_MENU, COR_MENU_SOBRE, this::abrirUsuarias);
-        itemComunidades = new ItemMenu("Comunidades", COR_MENU, COR_MENU_SOBRE, this::abrirComunidades);
-        itemComunicados = new ItemMenu("Comunicados", COR_MENU, COR_MENU_SOBRE, this::abrirComunicados);
-        itemFeed = new ItemMenu("Feed publicado", COR_MENU, COR_MENU_SOBRE, this::abrirFeed);
-        itemRedeComunidades = new ItemMenu("Explorar comunidades", COR_MENU, COR_MENU_SOBRE, this::abrirRedeComunidades);
-        itemVoluntarios = new ItemMenu("Voluntários", COR_MENU, COR_MENU_SOBRE, this::abrirVoluntarios);
-        itemEstatisticas = new ItemMenu("Estatísticas", COR_MENU, COR_MENU_SOBRE, this::abrirEstatisticas);
-        itemPerfil = new ItemMenu("Meu perfil", COR_MENU, COR_MENU_SOBRE, this::abrirPerfil);
+        itemVisaoGeral = new ItemMenu("Visão geral", COR_MENU, COR_MENU_SOBRE, this::abrirVisaoGeral).comTextoSuave();
+        itemModeracao = new ItemMenu("Relatos", COR_MENU, COR_MENU_SOBRE, this::abrirModeracao).comTextoSuave();
+        itemUsuarias = new ItemMenu("Usuárias", COR_MENU, COR_MENU_SOBRE, this::abrirUsuarias).comTextoSuave();
+        itemComunidades = new ItemMenu("Comunidades", COR_MENU, COR_MENU_SOBRE, this::abrirComunidades).comTextoSuave();
+        itemComunicados = new ItemMenu("Comunicados", COR_MENU, COR_MENU_SOBRE, this::abrirComunicados).comTextoSuave();
+        itemFeed = new ItemMenu("Feed publicado", COR_MENU, COR_MENU_SOBRE, this::abrirFeed).comTextoSuave();
+        itemRedeComunidades = new ItemMenu("Explorar comunidades", COR_MENU, COR_MENU_SOBRE, this::abrirRedeComunidades).comTextoSuave();
+        itemVoluntarios = new ItemMenu("Voluntários", COR_MENU, COR_MENU_SOBRE, this::abrirVoluntarios).comTextoSuave();
+        itemEstatisticas = new ItemMenu("Estatísticas", COR_MENU, COR_MENU_SOBRE, this::abrirEstatisticas).comTextoSuave();
+        itemPerfil = new ItemMenu("Meu perfil", COR_MENU, COR_MENU_SOBRE, this::abrirPerfil).comTextoSuave();
+        ItemMenu itemAtualizar = new ItemMenu("Atualizar", COR_MENU, COR_MENU_SOBRE, this::atualizar);
         ItemMenu itemSair = new ItemMenu("Sair", COR_SAIR, COR_SAIR_SOBRE, this::sair);
 
-        menu.add(cabecalho);
-        menu.add(Box.createVerticalStrut(26));
+        JPanel topo = new JPanel();
+        topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
+        topo.setOpaque(false);
+        topo.add(cabecalho);
+        topo.add(Box.createVerticalStrut(26));
+
+        JPanel navegacao = new JPanel();
+        navegacao.setLayout(new BoxLayout(navegacao, BoxLayout.Y_AXIS));
+        navegacao.setOpaque(false);
         for (ItemMenu i : new ItemMenu[]{itemVisaoGeral, itemModeracao, itemUsuarias, itemComunidades,
                 itemComunicados, itemFeed, itemRedeComunidades, itemVoluntarios, itemEstatisticas, itemPerfil}) {
-            menu.add(i);
-            menu.add(Box.createVerticalStrut(8));
+            navegacao.add(i);
+            navegacao.add(Box.createVerticalStrut(10));
         }
-        menu.add(Box.createVerticalGlue());
-        menu.add(itemSair);
+
+        // Em janelas baixas a lista rola, e "Atualizar" e "Sair" ficam sempre visíveis
+        javax.swing.JScrollPane rolagem = new javax.swing.JScrollPane(navegacao,
+                javax.swing.JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        rolagem.setBorder(null);
+        rolagem.setOpaque(false);
+        rolagem.getViewport().setOpaque(false);
+        rolagem.getVerticalScrollBar().setUnitIncrement(16);
+
+        JPanel base = new JPanel();
+        base.setLayout(new BoxLayout(base, BoxLayout.Y_AXIS));
+        base.setOpaque(false);
+        base.add(itemAtualizar);
+        base.add(Box.createVerticalStrut(10));
+        base.add(itemSair);
+
+        menu.add(topo, BorderLayout.NORTH);
+        menu.add(rolagem, BorderLayout.CENTER);
+        menu.add(base, BorderLayout.SOUTH);
         return menu;
     }
 
     private JComponent criarAreaPrincipal() {
-        JPanel area = new JPanel(new BorderLayout());
-        area.setBackground(FUNDO);
-
-        JPanel cabecalho = new JPanel(new BorderLayout());
-        cabecalho.setOpaque(false);
-
-        JPanel textos = new JPanel();
-        textos.setOpaque(false);
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
-        textos.setBorder(new EmptyBorder(22, 28, 4, 0));
-        textos.add(lblTitulo);
-        textos.add(Box.createVerticalStrut(2));
-        textos.add(lblSubtitulo);
-
-        String hoje = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale.forLanguageTag("pt-BR")));
-        JLabel data = ComponentesAdm.texto(hoje.substring(0, 1).toUpperCase() + hoje.substring(1),
-                Font.PLAIN, 13, TEXTO_SEC);
-
-        JButton atualizar = Botoes.contorno("Atualizar", Tema.PRIMARIA, IconesAdm.atualizar(15, Tema.PRIMARIA));
-        atualizar.setFont(Tema.fonte(Font.BOLD, 13));
-        atualizar.addActionListener(e -> {
-            if (paginaAtual != null) paginaAtual.recarregar();
-            atualizarContadores();
-        });
-
-        JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 0));
-        direita.setOpaque(false);
-        direita.setBorder(new EmptyBorder(22, 0, 0, 28));
-        direita.add(data);
-        direita.add(atualizar);
-
-        cabecalho.add(textos, BorderLayout.CENTER);
-        cabecalho.add(direita, BorderLayout.EAST);
-
-        conteudo.setOpaque(false);
-        conteudo.setBorder(new EmptyBorder(14, 28, 24, 28));
-
-        area.add(cabecalho, BorderLayout.NORTH);
-        area.add(conteudo, BorderLayout.CENTER);
-        return area;
+        // Mesmo fundo lilás das outras janelas; cada página traz o seu banner
+        conteudo.setBackground(FUNDO);
+        return conteudo;
     }
 
     private void sair() {
@@ -301,14 +309,15 @@ public class JanelaAdministrador extends JFrame {
         private boolean selecionado;
         private boolean sobre;
         private int contador;
+        private Color corTexto = Color.WHITE;
 
         ItemMenu(String texto, Color fundo, Color fundoSobre, Runnable acao) {
             this.texto = texto;
             this.fundo = fundo;
             this.fundoSobre = fundoSobre;
             setAlignmentX(Component.LEFT_ALIGNMENT);
-            setPreferredSize(new Dimension(LARGURA_MENU - 24, 40));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+            setPreferredSize(new Dimension(LARGURA_MENU - 32, 44));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setToolTipText(texto);
             addMouseListener(new MouseAdapter() {
@@ -316,6 +325,11 @@ public class JanelaAdministrador extends JFrame {
                 @Override public void mouseEntered(MouseEvent e) { sobre = true; repaint(); }
                 @Override public void mouseExited(MouseEvent e) { sobre = false; repaint(); }
             });
+        }
+
+        ItemMenu comTextoSuave() {
+            corTexto = COR_TEXTO_MENU;
+            return this;
         }
 
         void setSelecionado(boolean s) {
@@ -337,7 +351,7 @@ public class JanelaAdministrador extends JFrame {
             int h = getHeight();
 
             g2.setColor(selecionado ? COR_ATIVO : (sobre ? fundoSobre : fundo));
-            g2.fillRoundRect(0, 0, w, h, 12, 12);
+            g2.fillRoundRect(0, 0, w, h, 14, 14);
 
             // Selo de pendências (ex.: relatos aguardando)
             int larguraSelo = 0;
@@ -356,16 +370,16 @@ public class JanelaAdministrador extends JFrame {
                 larguraSelo = bw + 14;
             }
 
-            g2.setFont(Tema.fonte(selecionado ? Font.BOLD : Font.PLAIN, 13));
-            g2.setColor(Color.WHITE);
+            g2.setFont(Tema.fonte(selecionado ? Font.BOLD : Font.PLAIN, 14));
+            g2.setColor(selecionado ? Color.WHITE : corTexto);
             FontMetrics fm = g2.getFontMetrics();
             String t = texto;
-            int disponivel = w - 14 - 10 - larguraSelo;
+            int disponivel = w - 18 - 10 - larguraSelo;
             while (fm.stringWidth(t) > disponivel && t.length() > 3) {
                 t = t.substring(0, t.length() - 2) + "…";
                 t = t.replace("……", "…");
             }
-            g2.drawString(t, 14, (h + fm.getAscent() - fm.getDescent()) / 2);
+            g2.drawString(t, 18, (h + fm.getAscent() - fm.getDescent()) / 2);
             g2.dispose();
         }
     }

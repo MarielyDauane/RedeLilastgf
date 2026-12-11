@@ -145,11 +145,12 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
     // ------------------------------------------------------------------
 
     private JComponent criarBarraFiltros() {
-        JPanel barra = new JPanel(new BorderLayout());
+        JPanel barra = new JPanel(new BorderLayout(0, 10));
         barra.setOpaque(false);
 
         JPanel abas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         abas.setOpaque(false);
+        abas.setBorder(new javax.swing.border.EmptyBorder(0, -8, 0, 0));
         ButtonGroup grupo = new ButtonGroup();
         for (Aba a : Aba.values()) {
             JToggleButton b = Botoes.chip(a.rotulo);
@@ -171,12 +172,9 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
             @Override public void changedUpdate(DocumentEvent e) { aplicarFiltros(); }
         });
 
-        JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        direita.setOpaque(false);
-        direita.add(busca);
-
-        barra.add(abas, BorderLayout.WEST);
-        barra.add(direita, BorderLayout.EAST);
+        // Duas linhas: abas em cima e a busca embaixo (cabem na largura padrão da janela)
+        barra.add(abas, BorderLayout.NORTH);
+        barra.add(busca, BorderLayout.CENTER);
         return barra;
     }
 
@@ -203,7 +201,7 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
 
         CartaoArredondado cartaoDetalhe = ComponentesAdm.cartao();
         cartaoDetalhe.setPreenchimento(22, 22);
-        cartaoDetalhe.setPreferredSize(new Dimension(360, 0));
+        cartaoDetalhe.setPreferredSize(new Dimension(330, 0));
         detalhe.setOpaque(false);
         cartaoDetalhe.add(detalhe, BorderLayout.CENTER);
 

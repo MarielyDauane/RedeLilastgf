@@ -51,7 +51,9 @@ public class ComunidadeController {
             throw new IllegalArgumentException("Descreva a comunidade.");
         }
         try {
-            dao.inserir(idPessoa, nome, descricao, foto);
+            if (!dao.inserir(idPessoa, nome, descricao, foto)) {
+                throw new IllegalArgumentException("Gestores institucionais não podem criar comunidades.");
+            }
         } catch (SQLIntegrityConstraintViolationException e) {
             throw new IllegalArgumentException("Já existe uma comunidade com esse nome.");
         } catch (SQLException e) {

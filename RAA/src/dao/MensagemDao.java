@@ -34,7 +34,8 @@ public class MensagemDao {
 
     public boolean inserir(int idComunidade, int idPessoa, String texto, byte[] imagem) throws SQLException {
         String sql = "INSERT INTO mensagem (comunidade_id, autor_id, texto, imagem) "
-                + "SELECT ?, ?, ?, ? FROM participacao WHERE comunidade_id = ? AND usuario_id = ?";
+                + "SELECT ?, ?, ?, ? FROM participacao WHERE comunidade_id = ? AND usuario_id = ? "
+                + "AND NOT EXISTS (SELECT 1 FROM usuario WHERE id_pessoa = ? AND tipo = 'GESTOR_INSTITUCIONAL')";
         try (Connection c = Conexao.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, idComunidade);
@@ -47,6 +48,7 @@ public class MensagemDao {
             }
             ps.setInt(5, idComunidade);
             ps.setInt(6, idPessoa);
+            ps.setInt(7, idPessoa);
             return ps.executeUpdate() > 0;
         }
     }

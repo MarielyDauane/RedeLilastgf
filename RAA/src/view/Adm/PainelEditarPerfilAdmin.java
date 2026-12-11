@@ -49,7 +49,7 @@ class PainelEditarPerfilAdmin extends JPanel implements JanelaAdministrador.Pagi
                 "Atualize seus dados de contato e, se quiser, troque sua senha.", EstiloLilas.ICONE_PESSOA));
         conteudo.add(Box.createVerticalStrut(10));
         conteudo.add(montarCard());
-        add(EstiloLilas.rolagem(conteudo), BorderLayout.CENTER);
+        add(EstiloLilas.tela(conteudo), BorderLayout.CENTER);
 
         recarregar();
     }

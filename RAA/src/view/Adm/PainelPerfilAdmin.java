@@ -40,7 +40,7 @@ class PainelPerfilAdmin extends JPanel implements JanelaAdministrador.Pagina {
         this.controller = controller;
         this.janela = janela;
         setOpaque(false);
-        add(EstiloLilas.rolagem(conteudo), BorderLayout.CENTER);
+        add(EstiloLilas.tela(conteudo), BorderLayout.CENTER);
         conteudo.add(EstiloLilas.vazio("Carregando…"));
         recarregar();
     }
