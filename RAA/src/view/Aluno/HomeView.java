@@ -4,7 +4,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 import model.Relato;
 import model.Usuario;
 import view.Componentes.Tema;
-import view.Comunicado.PainelComunicadosGestor;
+import view.Comunicado.PainelFeedComunicados;
 import view.Comunidade.PainelComunidades;
 import view.Voluntario.PainelPerfisVoluntarios;
 
@@ -23,9 +23,9 @@ public class HomeView extends JFrame {
 
     private JButton btnInicio;
     private JButton btnPublicarRelato;
+    private JButton btnComunicados;
     private JButton btnComunidade;
     private JButton btnVoluntarios;
-    private JButton btnComunicados;
     private JButton btnEstatisticas;
     private JButton btnMeuPerfil;
     private JButton btnSair;
@@ -43,7 +43,6 @@ public class HomeView extends JFrame {
         criarCentro();
         configurarEventos();
 
-        // Gestor institucional não acessa os relatos publicados: começa em Comunicados
         abrirFeed();
     }
 
@@ -76,16 +75,21 @@ public class HomeView extends JFrame {
 
         btnInicio = criarBotaoMenu("Início");
         btnPublicarRelato = criarBotaoMenu("Publicar relato");
+        btnComunicados = criarBotaoMenu("Comunicados");
         btnComunidade = criarBotaoMenu("Comunidade");
-        btnVoluntarios = criarBotaoMenu("Voluntários");
+        btnVoluntarios = criarBotaoMenu("Nossos voluntários");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
         btnMeuPerfil = criarBotaoMenu("Meu perfil");
-        btnComunicados = criarBotaoMenu("Comunicados");
 
-        // Gestor institucional não vê os relatos; acompanha e publica comunicados
-        JButton[] botoesNavegacao = ehGestor()
-                ? new JButton[]{btnComunicados, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil}
-                : new JButton[]{btnInicio, btnPublicarRelato, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil};
+        JButton[] botoesNavegacao = {
+                btnInicio,
+                btnPublicarRelato,
+                btnComunicados,
+                btnComunidade,
+                btnVoluntarios,
+                btnEstatisticas,
+                btnMeuPerfil
+        };
 
         for (JButton btn : botoesNavegacao) {
             topo.add(btn);
@@ -99,10 +103,6 @@ public class HomeView extends JFrame {
         sidebar.add(btnSair, BorderLayout.SOUTH);
 
         add(sidebar, BorderLayout.WEST);
-    }
-
-    public boolean ehGestor() {
-        return usuario != null && "GESTOR_INSTITUCIONAL".equalsIgnoreCase(usuario.getTipo());
     }
 
     private JButton criarBotaoMenu(String texto) {
@@ -128,23 +128,15 @@ public class HomeView extends JFrame {
     }
 
     public void abrirFeed() {
-        if (ehGestor()) {
-            abrirComunicados();
-            return;
-        }
         trocarTela(new PainelFeedRelatos(usuario, this), btnInicio);
-    }
-
-    public void abrirComunicados() {
-        trocarTela(new PainelComunicadosGestor(usuario), btnComunicados);
-    }
-
-    public void abrirEstatisticas() {
-        trocarTela(new PainelEstatisticas(usuario), btnEstatisticas);
     }
 
     public void abrirPublicarRelato() {
         trocarTela(new PainelPublicarRelato(usuario, this), btnPublicarRelato);
+    }
+
+    public void abrirComunicados() {
+        trocarTela(new PainelFeedComunicados(), btnComunicados);
     }
 
     public void abrirComunidade() {
@@ -160,9 +152,6 @@ public class HomeView extends JFrame {
     }
 
     public void abrirComentarios(Relato relato) {
-        if (ehGestor()) {
-            return;
-        }
         trocarTela(new PainelComentarios(usuario, relato, this), btnInicio);
     }
 
@@ -184,8 +173,15 @@ public class HomeView extends JFrame {
         centroPanel.revalidate();
         centroPanel.repaint();
 
-        JButton[] todos = {btnInicio, btnPublicarRelato, btnComunidade, btnVoluntarios, btnEstatisticas, btnMeuPerfil,
-                btnComunicados};
+        JButton[] todos = {
+                btnInicio,
+                btnPublicarRelato,
+                btnComunicados,
+                btnComunidade,
+                btnVoluntarios,
+                btnEstatisticas,
+                btnMeuPerfil
+        };
         for (JButton b : todos) {
             b.setBackground(COR_SIDEBAR_ITEM);
             b.setForeground(new Color(240, 230, 250));
@@ -202,10 +198,11 @@ public class HomeView extends JFrame {
     private void configurarEventos() {
         btnInicio.addActionListener(e -> abrirFeed());
         btnPublicarRelato.addActionListener(e -> abrirPublicarRelato());
+        btnComunicados.addActionListener(e -> abrirComunicados());
         btnComunidade.addActionListener(e -> abrirComunidade());
         btnVoluntarios.addActionListener(e -> abrirVoluntarios());
-        btnComunicados.addActionListener(e -> abrirComunicados());
-        btnEstatisticas.addActionListener(e -> abrirEstatisticas());
+        btnEstatisticas.addActionListener(e ->
+                trocarTela(new PainelEstatisticas(usuario), btnEstatisticas));
         btnMeuPerfil.addActionListener(e -> abrirPerfil());
 
         btnSair.addActionListener(e -> {
@@ -215,5 +212,8 @@ public class HomeView extends JFrame {
             dispose();
             new LoginView().setVisible(true);
         });
+    }
+    public boolean ehGestor() {
+        return usuario != null && "GESTOR".equalsIgnoreCase(usuario.getTipo());
     }
 }

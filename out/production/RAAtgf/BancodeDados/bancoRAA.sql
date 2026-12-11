@@ -220,6 +220,13 @@ CREATE TABLE mensagem (
     INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
 
+CREATE TABLE voluntario(
+    usuario_id INT NOT NULL PRIMARY KEY,
+    contato VARCHAR(150),
+    biografia TEXT,
+    FOREIGN KEY(usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
+);
+
 
 -- ---------------------------------------------------------------------
 -- 7. DADOS INICIAIS
@@ -280,14 +287,6 @@ VALUES (@id_admin, 'admin@redelilas.com', 'admin123', 'ADMINISTRADOR', 'APROVADO
 INSERT INTO administrador (id_pessoa) VALUES (@id_admin);
 
 
--- ---------------------------------------------------------------------
--- 8. PENDÊNCIAS
--- ---------------------------------------------------------------------
--- Tabela "voluntario" ainda não existe (o código dos voluntários, em
--- VoluntarioDao/UsuarioDao, já a usa). Quando for criada, é aqui.
--- Isto vinha no script antigo e dava erro por a tabela não existir:
---
---   ALTER TABLE voluntario ADD COLUMN biografia TEXT;
 
 
 -- ---------------------------------------------------------------------
