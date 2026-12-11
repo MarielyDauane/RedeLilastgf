@@ -143,12 +143,23 @@ public class LoginView extends JFrame {
             }
 
             JOptionPane.showMessageDialog(this, "Bem-vinda(o), " + usuario.getNome() + "!");
-            if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
-                new view.Adm.JanelaAdministrador(model.Administrador.de(usuario)).setVisible(true);
-            } else {
-                new HomeView(usuario).setVisible(true);
-            }
-            dispose();
+           
+if ("ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo())) {
+
+    new view.Adm.JanelaAdministrador(
+        model.Administrador.de(usuario)
+    ).setVisible(true);
+
+} else if ("VOLUNTARIO".equalsIgnoreCase(usuario.getTipo())) {
+
+    new view.Voluntario.HomeVoluntarioView(usuario).setVisible(true);
+
+} else {
+
+    new HomeView(usuario).setVisible(true);
+
+}
+
         });
 
         btnCriarConta.addActionListener(e -> {
