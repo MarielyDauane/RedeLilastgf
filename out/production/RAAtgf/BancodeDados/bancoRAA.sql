@@ -94,6 +94,13 @@ CREATE TABLE gestor_institucional (
     FOREIGN KEY (cidade_id)  REFERENCES cidade(id_cidade)
 );
 
+CREATE TABLE voluntario (
+    usuario_id INT NOT NULL PRIMARY KEY,
+    nome       VARCHAR(100),
+    contato    VARCHAR(150),
+    biografia  TEXT,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
+);
 
 -- ---------------------------------------------------------------------
 -- 4. RELATOS
@@ -210,12 +217,6 @@ CREATE TABLE mensagem (
     INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
 
-CREATE TABLE voluntario (
-    usuario_id INT NOT NULL PRIMARY KEY,
-    contato    VARCHAR(150),
-    biografia  TEXT,
-    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
-);
 
 
 -- ---------------------------------------------------------------------
