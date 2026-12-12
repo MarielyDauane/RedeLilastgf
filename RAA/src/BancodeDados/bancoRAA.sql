@@ -75,7 +75,13 @@ CREATE TABLE gestor_institucional (
     FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE,
     FOREIGN KEY (cidade_id)  REFERENCES cidade(id_cidade)
 );
-
+CREATE TABLE voluntario (     
+    usuario_id INT NOT NULL PRIMARY KEY,     
+    nome       VARCHAR(100),     
+    contato    VARCHAR(150),     
+    biografia  TEXT,     
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE 
+    ); 
 CREATE TABLE relato (
     id_relato          INT AUTO_INCREMENT PRIMARY KEY,
     titulo             VARCHAR(200) NOT NULL,
