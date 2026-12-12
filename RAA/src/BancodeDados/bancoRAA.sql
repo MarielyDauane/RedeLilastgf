@@ -2,10 +2,6 @@ DROP DATABASE IF EXISTS RL;
 CREATE DATABASE RL;
 USE RL;
 
-
--- ---------------------------------------------------------------------
--- 2. TABELAS DE APOIO
--- ---------------------------------------------------------------------
 CREATE TABLE campus (
     id_campus INT AUTO_INCREMENT PRIMARY KEY,
     nome      VARCHAR(100) NOT NULL UNIQUE
@@ -23,21 +19,11 @@ CREATE TABLE curso (
     FOREIGN KEY (campus_id) REFERENCES campus(id_campus)
 );
 
-
--- ---------------------------------------------------------------------
--- 3. CONTAS
--- ---------------------------------------------------------------------
-
--- Toda conta começa numa pessoa.
 CREATE TABLE pessoa (
     id_pessoa INT AUTO_INCREMENT PRIMARY KEY,
     nome      VARCHAR(100) NOT NULL
 );
 
--- Dados de login + análise do cadastro (RFA04: administração aprova/rejeita;
--- RNFA02: analisar em até 24h, por isso data_cadastro).
--- A FK de id_admin_analise -> administrador é criada logo depois da tabela
--- administrador (uma referencia a outra, então uma das duas vem por ALTER).
 CREATE TABLE usuario (
     id_pessoa        INT PRIMARY KEY,
     email            VARCHAR(150) NOT NULL UNIQUE,
@@ -50,7 +36,6 @@ CREATE TABLE usuario (
     FOREIGN KEY (id_pessoa) REFERENCES pessoa(id_pessoa) ON DELETE CASCADE
 );
 
--- Especialização: quem é administradora.
 CREATE TABLE administrador (
     id_pessoa INT PRIMARY KEY,
     CONSTRAINT fk_administrador_usuario
@@ -82,9 +67,6 @@ CREATE TABLE aluno (
     FOREIGN KEY (curso_id)  REFERENCES curso(id_curso)
 );
 
--- Segue o mesmo padrão de aluno, administrador e voluntário: a chave primária
--- é a própria chave da pessoa (aqui chamada usuario_id, como em voluntario),
--- sem um "id" separado.
 CREATE TABLE gestor_institucional (
     usuario_id INT PRIMARY KEY,
     telefone   VARCHAR(20),
@@ -94,17 +76,6 @@ CREATE TABLE gestor_institucional (
     FOREIGN KEY (cidade_id)  REFERENCES cidade(id_cidade)
 );
 
-
--- ---------------------------------------------------------------------
--- 4. RELATOS
--- ---------------------------------------------------------------------
-
--- "data"       = data em que o fato aconteceu (informada pela aluna).
--- "data_envio" = quando o relato foi publicado (usada na moderação e no limite de 24h).
--- Moderação (RFA01/RFA02): guarda QUAL administradora decidiu e QUANDO.
--- (Sem CHECK exigindo o admin quando status = APROVADO/REJEITADO: o MySQL não
---  permite CHECK em coluna com FK ON DELETE SET NULL. A regra é garantida no
---  AdministradorDao, que grava status + admin + data sempre juntos.)
 CREATE TABLE relato (
     id_relato          INT AUTO_INCREMENT PRIMARY KEY,
     titulo             VARCHAR(200) NOT NULL,
@@ -137,7 +108,6 @@ CREATE TABLE comentario (
     FOREIGN KEY (relato_id) REFERENCES relato(id_relato) ON DELETE CASCADE
 );
 
--- RNA01: uma usuária publica no máximo 5 relatos a cada 24 horas.
 DELIMITER $$
 CREATE TRIGGER trg_relato_limite_24h
 BEFORE INSERT ON relato
@@ -153,10 +123,6 @@ BEGIN
 END$$
 DELIMITER ;
 
-
--- ---------------------------------------------------------------------
--- 5. COMUNICADOS  (publicados direto, sem aprovação da administração)
--- ---------------------------------------------------------------------
 CREATE TABLE comunicado (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     pessoa_id       INT NOT NULL,
@@ -167,14 +133,6 @@ CREATE TABLE comunicado (
     FOREIGN KEY (pessoa_id) REFERENCES usuario(id_pessoa)
 );
 
-
--- ---------------------------------------------------------------------
--- 6. COMUNIDADES
--- ---------------------------------------------------------------------
-
--- nome_ativo: coluna gerada que vira NULL quando a comunidade é REPROVADA.
--- Com o índice UNIQUE, o nome só fica "ocupado" enquanto a comunidade não
--- foi reprovada (um nome reprovado pode ser usado de novo).
 CREATE TABLE comunidade (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     criador_id   INT NOT NULL,
@@ -217,11 +175,6 @@ CREATE TABLE voluntario (
     FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
 );
 
-
--- ---------------------------------------------------------------------
--- 7. DADOS INICIAIS
--- ---------------------------------------------------------------------
-
 INSERT INTO cidade (nome) VALUES ('Marabá');
 
 INSERT INTO campus (nome) VALUES
@@ -230,7 +183,6 @@ INSERT INTO campus (nome) VALUES
     ('Campus 3');
 
 INSERT INTO curso (nome, campus_id) VALUES
-    -- Campus 1
     ('Artes Visuais', 1),
     ('Ciências Biológicas', 1),
     ('Ciências Sociais', 1),
@@ -242,7 +194,6 @@ INSERT INTO curso (nome, campus_id) VALUES
     ('Matemática', 1),
     ('Pedagogia', 1),
     ('Química', 1),
-    -- Campus 2
     ('Engenharia Civil', 2),
     ('Engenharia da Computação', 2),
     ('Engenharia de Materiais', 2),
@@ -252,7 +203,6 @@ INSERT INTO curso (nome, campus_id) VALUES
     ('Engenharia Química', 2),
     ('Geologia', 2),
     ('Sistemas de Informação', 2),
-    -- Campus 3
     ('Administração', 3),
     ('Agronomia', 3),
     ('Ciências Contábeis', 3),
@@ -265,8 +215,6 @@ INSERT INTO curso (nome, campus_id) VALUES
     ('Serviço Social', 3),
     ('Zootecnia', 3);
 
--- Administrador inicial, para conseguir entrar no painel.
---   E-mail: admin@redelilas.com | Senha: admin123  -> TROQUE depois.
 INSERT INTO pessoa (nome) VALUES ('Administração Rede Lilás');
 SET @id_admin = LAST_INSERT_ID();
 
@@ -275,10 +223,6 @@ VALUES (@id_admin, 'admin@redelilas.com', 'admin123', 'ADMINISTRADOR', 'APROVADO
 
 INSERT INTO administrador (id_pessoa) VALUES (@id_admin);
 
-
--- ---------------------------------------------------------------------
--- 8. CONFERÊNCIA (deve mostrar: 1 cidade, 3 campus, 31 cursos, 1 administrador)
--- ---------------------------------------------------------------------
 SELECT (SELECT COUNT(*) FROM cidade)        AS cidades,
        (SELECT COUNT(*) FROM campus)        AS campus,
        (SELECT COUNT(*) FROM curso)         AS cursos,
