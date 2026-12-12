@@ -92,18 +92,6 @@ CREATE TABLE gestor_institucional (
     FOREIGN KEY (cidade_id)  REFERENCES cidade(id_cidade)
 );
 
--- OBS: nenhum DAO usa esta tabela hoje. Mantida para não mudar a estrutura.
-CREATE TABLE perfil_gestor (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    gestor_id   INT NOT NULL UNIQUE,
-    nome_perfil VARCHAR(50) NOT NULL UNIQUE,
-    tipo        ENUM('Administrador', 'Voluntário', 'Aluno', 'Gestor Institucional') NOT NULL,
-    cargo       VARCHAR(100),
-    bio         TEXT,
-    foto        LONGBLOB,
-    FOREIGN KEY (gestor_id) REFERENCES gestor_institucional(id) ON DELETE CASCADE
-);
-
 
 -- ---------------------------------------------------------------------
 -- 4. RELATOS
