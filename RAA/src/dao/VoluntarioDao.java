@@ -18,7 +18,7 @@ public class VoluntarioDao {
         voluntario.setTipo(TipoUsuario.VOLUNTARIO.name());
 
         String sqlPessoa = "INSERT INTO pessoa (nome) VALUES (?)";
-        String sqlUsuario = "INSERT INTO usuario (pessoa_id, email, tipo, senha, status) VALUES (?, ?, ?, ?, 'PENDENTE')";
+        String sqlUsuario = "INSERT INTO usuario (id_pessoa, email, tipo, senha, status) VALUES (?, ?, ?, ?, 'PENDENTE')";
         String sqlVoluntario = "INSERT INTO voluntario (usuario_id, contato) VALUES (?, ?)";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -70,8 +70,8 @@ public class VoluntarioDao {
     public Voluntario mostrarInfos(int idPessoa) {
         String sql = "SELECT p.id_pessoa, p.nome, u.email, v.contato, v.biografia " +
                 "FROM pessoa p " +
-                "INNER JOIN usuario u ON p.id_pessoa = u.pessoa_id " +
-                "INNER JOIN voluntario v ON u.pessoa_id = v.usuario_id " +
+                "INNER JOIN usuario u ON p.id_pessoa = u.id_pessoa " +
+                "INNER JOIN voluntario v ON u.id_pessoa = v.usuario_id " +
                 "WHERE p.id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection();
@@ -98,8 +98,8 @@ public class VoluntarioDao {
     public List<Voluntario> listarVoluntarios() {
         String sql = "SELECT p.id_pessoa, p.nome, u.email, v.contato, v.biografia " +
                 "FROM pessoa p " +
-                "INNER JOIN usuario u ON p.id_pessoa = u.pessoa_id " +
-                "INNER JOIN voluntario v ON u.pessoa_id = v.usuario_id " +
+                "INNER JOIN usuario u ON p.id_pessoa = u.id_pessoa " +
+                "INNER JOIN voluntario v ON u.id_pessoa = v.usuario_id " +
                 "WHERE u.status = 'APROVADO' " +
                 "ORDER BY p.nome";
 
@@ -126,7 +126,7 @@ public class VoluntarioDao {
 
     public boolean atualizarVoluntario(Voluntario voluntario) {
         String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";
-        String sqlUsuario = "UPDATE usuario SET email = ? WHERE pessoa_id = ?";
+        String sqlUsuario = "UPDATE usuario SET email = ? WHERE id_pessoa = ?";
         String sqlVoluntario = "UPDATE voluntario SET contato = ?, biografia = ? WHERE usuario_id = ?";
 
         try (Connection conn = Conexao.getConnection()) {
@@ -169,7 +169,7 @@ public class VoluntarioDao {
     public boolean deletarVoluntario(int idPessoa) {
         String sqlComunicados = "DELETE FROM comunicado WHERE pessoa_id = ?";
         String sqlVoluntario = "DELETE FROM voluntario WHERE usuario_id = ?";
-        String sqlUsuario = "DELETE FROM usuario WHERE pessoa_id = ?";
+        String sqlUsuario = "DELETE FROM usuario WHERE id_pessoa = ?";
         String sqlPessoa = "DELETE FROM pessoa WHERE id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection()) {
