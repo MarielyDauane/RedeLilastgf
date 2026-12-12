@@ -155,7 +155,7 @@ DELIMITER ;
 
 
 -- ---------------------------------------------------------------------
--- 5. COMUNICADOS  (nascem PENDENTE; a administração aprova ou reprova)
+-- 5. COMUNICADOS  (publicados direto, sem aprovação da administração)
 -- ---------------------------------------------------------------------
 CREATE TABLE comunicado (
     id              INT AUTO_INCREMENT PRIMARY KEY,
@@ -163,7 +163,7 @@ CREATE TABLE comunicado (
     titulo          VARCHAR(200) NOT NULL,
     conteudo        TEXT NOT NULL,
     data_publicacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status          ENUM('PENDENTE', 'APROVADO', 'REPROVADO') NOT NULL DEFAULT 'PENDENTE',
+    status          ENUM('PENDENTE', 'APROVADO', 'REPROVADO') NOT NULL DEFAULT 'APROVADO',
     FOREIGN KEY (pessoa_id) REFERENCES usuario(id_pessoa)
 );
 
