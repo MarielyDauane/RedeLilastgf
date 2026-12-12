@@ -12,7 +12,6 @@ import java.awt.Font;
 import java.awt.Insets;
 
 public final class Botoes {
-
     private Botoes() { }
 
     public static JButton primario(String texto, Icon icone) {

@@ -7,7 +7,6 @@ import javax.swing.JOptionPane;
 import java.util.List;
 
 public class CampusController {
-
     private final CampusDao campusDao;
 
     public CampusController() {

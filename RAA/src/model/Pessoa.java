@@ -1,7 +1,6 @@
 package model;
 
 public abstract class Pessoa {
-
     private int idPessoa;
     private String nome;
 

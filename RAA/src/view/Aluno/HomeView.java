@@ -13,7 +13,6 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class HomeView extends JFrame {
-
     private static final Color COR_SIDEBAR = new Color(91, 44, 111);
     private static final Color COR_SIDEBAR_ITEM = new Color(108, 54, 130);
 
@@ -56,7 +55,6 @@ public class HomeView extends JFrame {
         topo.setLayout(new BoxLayout(topo, BoxLayout.Y_AXIS));
         topo.setOpaque(false);
 
-        // Logo circular ao lado esquerdo do nome "Rede Lilás"
         JPanel cabecalhoLogo = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         cabecalhoLogo.setOpaque(false);
         cabecalhoLogo.setAlignmentX(Component.LEFT_ALIGNMENT);

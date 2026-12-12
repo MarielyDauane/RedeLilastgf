@@ -13,7 +13,6 @@ import java.io.File;
 import java.net.URL;
 
 public class LogoRedeLilas extends JComponent {
-
     public enum Tipo {
         CIRCULAR,
         VERTICAL,
@@ -80,7 +79,6 @@ public class LogoRedeLilas extends JComponent {
         banner.setPreferredSize(new Dimension(0, 118));
         banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 118));
 
-        // Esquerda: Título e subtítulo
         JPanel textos = new JPanel();
         textos.setOpaque(false);
         textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
@@ -103,7 +101,6 @@ public class LogoRedeLilas extends JComponent {
 
         banner.add(textos, BorderLayout.CENTER);
 
-        // Direita: Ícone circular translúcido exclusivo de cada tela
         if (icone != null) {
             JPanel badgeIcone = new JPanel(new GridBagLayout()) {
                 @Override

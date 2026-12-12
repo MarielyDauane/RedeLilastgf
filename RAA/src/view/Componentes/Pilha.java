@@ -7,7 +7,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 public class Pilha extends JPanel {
-
     private final int espaco;
     private int linha;
 

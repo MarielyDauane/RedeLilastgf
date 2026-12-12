@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PainelPerfisVoluntarios extends JPanel {
-
     private final VoluntarioController controller = new VoluntarioController();
 
     private final JTextField txtBusca = new JTextField();

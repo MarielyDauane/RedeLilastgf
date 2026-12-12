@@ -40,12 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * RFA01 (aprovar/rejeitar) e RFA02 (excluir relato moderado).
- * Abas por situação, busca, filtro por categoria, tabela e painel de detalhe.
- */
 class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagina {
-
     private enum Aba {
         AGUARDANDO("Aguardando"), APROVADOS("Aprovados"), REJEITADOS("Rejeitados");
 
@@ -89,10 +84,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
         mostrarDetalhe(null);
         recarregar();
     }
-
-    // ------------------------------------------------------------------
-    // Dados
-    // ------------------------------------------------------------------
 
     @Override
     public void recarregar() {
@@ -143,7 +134,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
         areaTabela.revalidate();
         areaTabela.repaint();
 
-        // Mantém a seleção se o relato continua visível; senão seleciona o primeiro.
         int linha = -1;
         for (int i = 0; i < visiveis.size(); i++) {
             if (manter != null && visiveis.get(i).getIdRelato() == manter) linha = i;
@@ -161,10 +151,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
         return Normalizer.normalize(s, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
     }
-
-    // ------------------------------------------------------------------
-    // Montagem
-    // ------------------------------------------------------------------
 
     private JComponent criarBarraFiltros() {
         JPanel barra = new JPanel(new BorderLayout(0, 10));
@@ -208,7 +194,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
             @Override public void changedUpdate(DocumentEvent e) { aplicarFiltros(); }
         });
 
-        // Duas linhas: abas em cima; busca e categoria embaixo (cabem na largura padrão da janela)
         JPanel filtros = new JPanel(new BorderLayout(10, 0));
         filtros.setOpaque(false);
         filtros.add(busca, BorderLayout.CENTER);
@@ -252,10 +237,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
         return corpo;
     }
 
-    // ------------------------------------------------------------------
-    // Detalhe
-    // ------------------------------------------------------------------
-
     private void mostrarDetalhe(RelatoModeracao r) {
         detalhe.removeAll();
         if (r == null) {
@@ -266,7 +247,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
             return;
         }
 
-        // Cabeçalho
         JPanel topo = new JPanel(new BorderLayout());
         topo.setOpaque(false);
         topo.add(ComponentesAdm.pilula(r.getStatus().getRotulo(), ComponentesAdm.cor(r.getStatus())), BorderLayout.WEST);
@@ -312,7 +292,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
         cabecalho.add(lblRelato);
         cabecalho.add(Box.createVerticalStrut(6));
 
-        // Texto do relato (rolável)
         TextoQuebrado texto = new TextoQuebrado(r.getDescricao());
         texto.setFont(Tema.fonte(Font.PLAIN, 14));
         texto.setForeground(Tema.TEXTO);
@@ -375,10 +354,6 @@ class PainelModeracaoRelatos extends JPanel implements JanelaAdministrador.Pagin
             recarregar();
         });
     }
-
-    // ------------------------------------------------------------------
-    // Modelo da tabela
-    // ------------------------------------------------------------------
 
     private class ModeloTabela extends AbstractTableModel {
         private final String[] colunas = {"Relato", "Categoria", "Enviado", "Situação"};

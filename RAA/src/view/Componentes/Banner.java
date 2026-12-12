@@ -18,7 +18,6 @@ import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 
 public class Banner extends JPanel {
-
     public Banner(String titulo, String subtitulo, FabricaIcone icone) {
         setOpaque(false);
         setLayout(new BorderLayout(16, 0));

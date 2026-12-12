@@ -23,12 +23,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
 
-/**
- * "Meu perfil" da administradora: dados de cadastro, números da atuação
- * e as últimas moderações. Mesmo visual do perfil do gestor e da voluntária.
- */
 class PainelPerfilAdmin extends JPanel implements JanelaAdministrador.Pagina {
-
     private record Dados(PerfilAdministrador perfil, List<RelatoModeracao> moderacoes) { }
 
     private final AdministradorController controller;
@@ -139,7 +134,7 @@ class PainelPerfilAdmin extends JPanel implements JanelaAdministrador.Pagina {
         JPanel grade = EstiloLilas.grade(3, 16);
         grade.add(cardNumero(p == null ? "0" : String.valueOf(p.getRelatosModerados()), "Relatos moderados"));
         grade.add(cardNumero(p == null ? "0" : String.valueOf(p.getCadastrosAnalisados()), "Cadastros analisados"));
-        grade.add(cardNumero(p == null || p.getUltimaDecisao() == null ? "—"
+        grade.add(cardNumero(p == null || p.getUltimaDecisao() == null ? "*"
                 : ComponentesAdm.dataCurta(p.getUltimaDecisao()), "Última decisão"));
         return grade;
     }

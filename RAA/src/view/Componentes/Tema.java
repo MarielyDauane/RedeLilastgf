@@ -10,7 +10,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class Tema {
-
     public static final Color PRIMARIA = new Color(0x7C3FC8);
     public static final Color PRIMARIA_ESCURA = new Color(0x4B2285);
     public static final Color LILAS_CLARO = new Color(0xE9DFF5);

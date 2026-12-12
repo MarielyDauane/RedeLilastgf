@@ -33,18 +33,11 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-/**
- * Janela principal da administração (RFA01–RFA06).
- * Menu lateral + cabeçalho da página + área de conteúdo.
- */
 public class JanelaAdministrador extends JFrame {
-
-    /** Toda página do painel sabe recarregar seus dados. */
     interface Pagina {
         void recarregar();
     }
 
-    // Mesmo padrão de cores e medidas das janelas do gestor e da voluntária.
     private static final Color COR_SIDEBAR = new Color(91, 44, 111);
     private static final Color COR_MENU = new Color(108, 54, 130);
     private static final Color COR_MENU_SOBRE = new Color(122, 66, 146);
@@ -93,10 +86,6 @@ public class JanelaAdministrador extends JFrame {
         abrirVisaoGeral();
     }
 
-    // ------------------------------------------------------------------
-    // Navegação (pública para as páginas chamarem umas às outras)
-    // ------------------------------------------------------------------
-
     public void abrirVisaoGeral() {
         mostrar(new PainelVisaoGeral(controller, this), itemVisaoGeral,
                 "Visão geral", "Resumo da moderação e dos cadastros da Rede Lilás", EstiloLilas.ICONE_PESSOA);
@@ -119,7 +108,7 @@ public class JanelaAdministrador extends JFrame {
 
     public void abrirComunicados() {
         mostrar(new PainelModeracaoComunicados(controller, this), itemComunicados,
-                "Comunicados", "Aprove ou reprove os comunicados enviados por gestores e voluntárias", EstiloLilas.ICONE_BALAO);
+                "Comunicados", "Comunicados publicados por gestores e voluntárias", EstiloLilas.ICONE_BALAO);
     }
 
     public void abrirFeed() {
@@ -127,7 +116,6 @@ public class JanelaAdministrador extends JFrame {
                 "Feed publicado", "Relatos aprovados, como a comunidade vê", EstiloLilas.ICONE_BALAO);
     }
 
-    /** Todas as comunidades (explorar, entrar, conversar), como as usuárias veem. */
     public void abrirRedeComunidades() {
         if (painelRedeComunidades == null) {
             painelRedeComunidades = new PainelComunidades(controller.getLogada());
@@ -152,7 +140,6 @@ public class JanelaAdministrador extends JFrame {
         mostrarPropria(new PainelEditarPerfilAdmin(controller, this), itemPerfil);
     }
 
-    /** Botão "Atualizar": recarrega a página aberta e os selos do menu. */
     private void atualizar() {
         if (paginaAtual instanceof Pagina p) {
             p.recarregar();
@@ -162,7 +149,6 @@ public class JanelaAdministrador extends JFrame {
         atualizarContadores();
     }
 
-    /** Atualiza os números dos selos do menu (chamado após cada decisão). */
     public void atualizarContadores() {
         Tarefa.executar(controller::carregarResumo, this::aplicarContadores, e -> { });
     }
@@ -173,7 +159,6 @@ public class JanelaAdministrador extends JFrame {
         itemComunidades.setContador(r.getComunidadesPendentes());
     }
 
-    /** Página que não traz banner próprio: recebe o banner padrão das outras janelas no topo. */
     private void mostrar(JComponent pagina, ItemMenu item, String titulo, String subtitulo, int icone) {
         JPanel topo = new JPanel(new BorderLayout());
         topo.setOpaque(false);
@@ -193,7 +178,6 @@ public class JanelaAdministrador extends JFrame {
         trocarConteudo(tela, pagina, item);
     }
 
-    /** Página que já traz o próprio banner e margens (as mesmas das outras janelas). */
     private void mostrarPropria(JComponent pagina, ItemMenu item) {
         trocarConteudo(pagina, pagina, item);
     }
@@ -214,12 +198,7 @@ public class JanelaAdministrador extends JFrame {
         atualizarContadores();
     }
 
-    // ------------------------------------------------------------------
-    // Montagem
-    // ------------------------------------------------------------------
-
     private JComponent criarMenuLateral() {
-        // Mesma barra lateral da tela do aluno: 255 de largura, botões de 44 com 10 de espaço
         JPanel menu = new JPanel(new BorderLayout());
         menu.setBackground(COR_SIDEBAR);
         menu.setPreferredSize(new Dimension(LARGURA_MENU, 0));
@@ -260,7 +239,6 @@ public class JanelaAdministrador extends JFrame {
             navegacao.add(Box.createVerticalStrut(10));
         }
 
-        // Em janelas baixas a lista rola, e "Atualizar" e "Sair" ficam sempre visíveis
         javax.swing.JScrollPane rolagem = new javax.swing.JScrollPane(navegacao,
                 javax.swing.JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -283,7 +261,6 @@ public class JanelaAdministrador extends JFrame {
     }
 
     private JComponent criarAreaPrincipal() {
-        // Mesmo fundo lilás das outras janelas; cada página traz o seu banner
         conteudo.setBackground(FUNDO);
         return conteudo;
     }
@@ -297,11 +274,6 @@ public class JanelaAdministrador extends JFrame {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Item do menu lateral
-    // ------------------------------------------------------------------
-
-    /** Botão do menu lateral: mesmo visual dos botões das outras janelas, com selo de pendências. */
     private static final class ItemMenu extends JComponent {
         private final String texto;
         private final Color fundo;
@@ -353,7 +325,6 @@ public class JanelaAdministrador extends JFrame {
             g2.setColor(selecionado ? COR_ATIVO : (sobre ? fundoSobre : fundo));
             g2.fillRoundRect(0, 0, w, h, 14, 14);
 
-            // Selo de pendências (ex.: relatos aguardando)
             int larguraSelo = 0;
             if (contador > 0) {
                 String s = contador > 99 ? "99+" : String.valueOf(contador);

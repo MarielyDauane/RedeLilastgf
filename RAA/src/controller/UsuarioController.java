@@ -9,7 +9,6 @@ import javax.swing.JOptionPane;
 import java.util.List;
 
 public class UsuarioController {
-
     private final UsuarioDao usuarioDao;
 
     public UsuarioController() {
@@ -55,21 +54,17 @@ public class UsuarioController {
                                   Cidade cidade,
                                   Curso curso,
                                   String cargo) {
-
         if (nome == null || nome.isEmpty() ||
                 email == null || email.isEmpty() ||
                 senha == null || senha.isEmpty()) {
-
             JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos.");
             return false;
         }
 
-        // O enum do formulário usa "ALUNA"; no banco o tipo é ALUNO
         if ("ALUNA".equalsIgnoreCase(tipo)) {
             tipo = "ALUNO";
         }
 
-        // O enum do formulário usa "GESTOR"; no banco o tipo é GESTOR_INSTITUCIONAL
         if ("GESTOR".equalsIgnoreCase(tipo)) {
             tipo = "GESTOR_INSTITUCIONAL";
             if (cargo == null || cargo.trim().isEmpty()) {

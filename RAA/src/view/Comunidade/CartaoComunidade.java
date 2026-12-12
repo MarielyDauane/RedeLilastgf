@@ -17,7 +17,6 @@ import java.awt.Color;
 import java.awt.Font;
 
 public class CartaoComunidade extends CartaoArredondado {
-
     public CartaoComunidade(Comunidade c, String meta, JComponent acao) {
         super(Tema.BRANCO, null, 22, true);
         setPreenchimento(18, 22);

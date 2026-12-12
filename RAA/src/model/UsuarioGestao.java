@@ -2,9 +2,7 @@ package model;
 
 import java.time.LocalDateTime;
 
-/** Visão de uma conta para a tela de gestão de usuárias (RFA03, RFA04). */
 public class UsuarioGestao {
-
     private int idPessoa;
     private String nome;
     private String email;
@@ -58,9 +56,8 @@ public class UsuarioGestao {
         return TipoUsuario.ADMINISTRADOR.name().equalsIgnoreCase(tipo);
     }
 
-    /** "ALUNO" -> "Aluna", "GESTOR_INSTITUCIONAL" -> "Gestão institucional"... */
     public String getTipoRotulo() {
-        if (tipo == null) return "-";
+        if (tipo == null) return "*";
         return switch (tipo.toUpperCase()) {
             case "ALUNO", "ALUNA" -> "Aluna";
             case "ADMINISTRADOR" -> "Administração";

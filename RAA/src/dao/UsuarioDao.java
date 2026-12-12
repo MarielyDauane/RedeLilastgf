@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UsuarioDao {
-
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public Usuario autenticar(String email, String senha) {
@@ -64,7 +63,6 @@ public class UsuarioDao {
                        Cidade cidade,
                        Curso curso,
                        String cargo) {
-
         String sqlPessoa = "INSERT INTO pessoa(nome) VALUES(?)";
         String sqlUsuario = "INSERT INTO usuario(id_pessoa, email, senha, tipo, status) VALUES(?, ?, ?, ?, ?)";
         String sqlAluno = "INSERT INTO aluno(id_pessoa, data_nascimento, cidade_id, curso_id) VALUES(?, ?, ?, ?)";
@@ -127,7 +125,6 @@ public class UsuarioDao {
 
             conn.commit();
             return pessoaId;
-
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Erro ao cadastrar usuário:\n" + e.getMessage());
         }
@@ -140,7 +137,6 @@ public class UsuarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idPessoa);
             int linhasAfetadas = statement.executeUpdate();
 
@@ -149,7 +145,6 @@ public class UsuarioDao {
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum usuário encontrado com esse ID.");
             }
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Não é possível excluir este usuário pois ele possui vínculos.");
         } catch (SQLException e) {
@@ -166,7 +161,6 @@ public class UsuarioDao {
 
             try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario)) {
-
                 stmtPessoa.setString(1, usuario.getNome());
                 stmtPessoa.setInt(2, usuario.getIdPessoa());
                 stmtPessoa.executeUpdate();
@@ -213,7 +207,6 @@ public class UsuarioDao {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 Usuario usuario = new Usuario();
                 usuario.setIdPessoa(rs.getInt("id_pessoa"));
@@ -237,10 +230,8 @@ public class UsuarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-
             ps.setInt(1, idPessoa);
             ps.executeUpdate();
-
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, e.getMessage());
         }

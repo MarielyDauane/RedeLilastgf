@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PainelFeedComunicados extends JPanel {
-
     private final ComunicadoController controller = new ComunicadoController();
 
     private final JTextField txtBusca = new JTextField();

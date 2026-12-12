@@ -10,19 +10,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CursoDao {
-
     public void inserir(Curso curso) {
         String sql = "INSERT INTO curso (nome, campus_id) VALUES (?, ?)";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, curso.getNome());
             statement.setInt(2, curso.getCampus().getIdCampus());
 
             statement.executeUpdate();
             JOptionPane.showMessageDialog(null, "Curso cadastrado com sucesso!");
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Já existe um curso com este nome ou o Campus selecionado é inválido.");
         } catch (SQLException e) {
@@ -35,7 +32,6 @@ public class CursoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idCurso);
             int linhasAfetadas = statement.executeUpdate();
 
@@ -44,7 +40,6 @@ public class CursoDao {
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum curso encontrado com esse ID.");
             }
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Não é possível excluir este curso pois existem alunas vinculadas a ele.");
         } catch (SQLException e) {
@@ -57,7 +52,6 @@ public class CursoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, curso.getNome());
             statement.setInt(2, curso.getCampus().getIdCampus());
             statement.setInt(3, curso.getIdCurso());
@@ -69,7 +63,6 @@ public class CursoDao {
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum curso encontrado para atualizar.");
             }
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Erro de integridade ao atualizar os dados do curso.");
         } catch (SQLException e) {
@@ -91,7 +84,6 @@ public class CursoDao {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 Campus campus = new Campus();
                 campus.setIdCampus(rs.getInt("id_campus"));
@@ -104,7 +96,6 @@ public class CursoDao {
 
                 cursos.add(curso);
             }
-
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Erro ao listar cursos: " + e.getMessage());
         }

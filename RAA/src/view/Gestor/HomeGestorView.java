@@ -16,13 +16,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Janela principal do gestor institucional.
- * Menu: Comunicados, Voluntários, Estatísticas e Meu perfil.
- * O gestor não cria nem participa de comunidades, por isso não há acesso a elas aqui.
- */
 public class HomeGestorView extends JFrame {
-
     private static final Color COR_SIDEBAR = new Color(91, 44, 111);
     private static final Color COR_MENU = new Color(108, 54, 130);
     private static final Color COR_ATIVO = Tema.PRIMARIA;
@@ -58,7 +52,6 @@ public class HomeGestorView extends JFrame {
     }
 
     private JPanel montarSidebar() {
-        // Mesma barra lateral da tela do aluno: 255 de largura, botões de 44 com 10 de espaço
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(COR_SIDEBAR);
         sidebar.setPreferredSize(new Dimension(255, 0));

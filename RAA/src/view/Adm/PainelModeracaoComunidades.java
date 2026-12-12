@@ -24,13 +24,7 @@ import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Análise das solicitações de comunidade: a administradora aprova (a comunidade
- * passa a aparecer para todas e a criadora entra como primeira participante)
- * ou reprova (a comunidade não é criada).
- */
 class PainelModeracaoComunidades extends JPanel implements JanelaAdministrador.Pagina {
-
     private final AdministradorController controller;
     private final JanelaAdministrador janela;
     private final ListaVertical lista = new ListaVertical(14);

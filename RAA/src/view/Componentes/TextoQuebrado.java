@@ -6,9 +6,7 @@ import javax.swing.text.DefaultCaret;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 
-
 public class TextoQuebrado extends JTextArea {
-
     private int ultimaLargura = -1;
 
     public TextoQuebrado(String texto) {
@@ -21,7 +19,6 @@ public class TextoQuebrado extends JTextArea {
         setOpaque(false);
         setBorder(null);
     }
-
 
     @Override
     public void scrollRectToVisible(Rectangle area) {

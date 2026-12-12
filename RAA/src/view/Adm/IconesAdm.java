@@ -13,9 +13,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 
-/** Ícones vetoriais do painel administrativo (mesmo traço dos Icones do grupo). */
 final class IconesAdm {
-
     private IconesAdm() { }
 
     private abstract static class Desenho implements Icon {

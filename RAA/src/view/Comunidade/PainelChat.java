@@ -40,9 +40,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class PainelChat extends JPanel {
-
     private static final int INTERVALO_MS = 3000;
 
     private final MensagemController controller = new MensagemController();
@@ -130,7 +128,6 @@ public class PainelChat extends JPanel {
         return conjunto;
     }
 
-
     private void escolherImagem() {
         if (comunidade == null) {
             return;
@@ -167,7 +164,6 @@ public class PainelChat extends JPanel {
         faixaAnexo.setVisible(false);
         faixaAnexo.revalidate();
     }
-
 
     private void trocarFoto() {
         Comunidade alvo = comunidade;
@@ -228,7 +224,6 @@ public class PainelChat extends JPanel {
         cabecalho.repaint();
     }
 
-
     public void abrir(Comunidade c) {
         mostrarConversa(c, new ArrayList<>());
         campo.setText("");
@@ -271,7 +266,6 @@ public class PainelChat extends JPanel {
         comunidade = null;
         aoVoltar.run();
     }
-
 
     private void buscarNovas() {
         if (comunidade == null || buscando) {

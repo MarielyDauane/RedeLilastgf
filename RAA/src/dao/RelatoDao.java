@@ -11,13 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RelatoDao {
-
     public void criarRelato(Relato relato) {
         String sql = "INSERT INTO relato (titulo, descricao, local, data, usuario_anonimo, categoria, status, autor_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, relato.getTitulo());
             statement.setString(2, relato.getDescricao());
             statement.setString(3, relato.getLocal());
@@ -29,7 +27,6 @@ public class RelatoDao {
             statement.executeUpdate();
 
             System.out.println("Relato criado com sucesso!");
-
         } catch (SQLException e) {
             System.out.println("Erro: " + e.getMessage());
         }
@@ -42,7 +39,6 @@ public class RelatoDao {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
-
             while (resultSet.next()) {
                 Relato relato = new Relato();
                 relato.setIdRelato(resultSet.getInt("id_relato"));
@@ -72,7 +68,6 @@ public class RelatoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, relato.getTitulo());
             statement.setString(2, relato.getDescricao());
             statement.setString(3, relato.getLocal());
@@ -88,7 +83,6 @@ public class RelatoDao {
             } else {
                 System.out.println("Relato não encontrado.");
             }
-
         } catch (SQLException e) {
             System.out.println("Erro: " + e.getMessage());
         }
@@ -99,7 +93,6 @@ public class RelatoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idRelato);
             int linhasAfetadas = statement.executeUpdate();
 
@@ -108,7 +101,6 @@ public class RelatoDao {
             } else {
                 System.out.println("Relato não encontrado.");
             }
-
         } catch (SQLException e) {
             System.out.println("Erro: " + e.getMessage());
         }
@@ -119,7 +111,6 @@ public class RelatoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, novoStatus);
             statement.setInt(2, idRelato);
 
@@ -129,7 +120,6 @@ public class RelatoDao {
             } else {
                 System.out.println("Relato #" + idRelato + " não encontrado para atualização.");
             }
-
         } catch (SQLException e) {
             System.out.println("Erro ao atualizar status do relato: " + e.getMessage());
         }
@@ -141,7 +131,6 @@ public class RelatoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-
             ps.setInt(1, idAutor);
             ResultSet rs = ps.executeQuery();
 

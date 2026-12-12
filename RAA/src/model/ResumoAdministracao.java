@@ -3,9 +3,7 @@ package model;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Números do painel inicial da administração. */
 public class ResumoAdministracao {
-
     private final Map<StatusRelato, Integer> relatosPorStatus = new EnumMap<>(StatusRelato.class);
     private final Map<CategoriaRelato, Integer> aprovadosPorCategoria = new EnumMap<>(CategoriaRelato.class);
     private int cadastrosPendentes;

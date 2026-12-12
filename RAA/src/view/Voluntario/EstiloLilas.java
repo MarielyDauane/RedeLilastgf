@@ -8,10 +8,7 @@ import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 
-// Peças visuais compartilhadas pelas telas do voluntário (banner, card, botões, campos).
-// Assim o visual muda em um lugar só.
 public final class EstiloLilas {
-
     public static final Color FUNDO = new Color(242, 234, 251);
     public static final Color ROXO_ESCURO = new Color(59, 13, 96);
     public static final Color ROXO = new Color(109, 40, 217);
@@ -34,9 +31,6 @@ public final class EstiloLilas {
         return new Font("Segoe UI", estilo, tamanho);
     }
 
-    // ------------------------------------------------------------------
-    // Lista vertical: a coluna onde as telas empilham banner, cards etc.
-    // ------------------------------------------------------------------
     public static ListaVertical listaVertical() {
         return new ListaVertical();
     }
@@ -58,8 +52,6 @@ public final class EstiloLilas {
             super.addImpl(comp, constraints, index);
         }
 
-        // Textos que quebram linha só sabem a altura certa depois que a largura é definida.
-        // Por isso, quando a largura muda (ou entra conteúdo novo), calcula o layout mais uma vez.
         @Override
         public void doLayout() {
             super.doLayout();
@@ -95,7 +87,6 @@ public final class EstiloLilas {
         }
     }
 
-    // Rolagem sem borda, no fundo lilás
     public static JScrollPane rolagem(JComponent conteudo) {
         JScrollPane scroll = new JScrollPane(conteudo);
         scroll.setBorder(null);
@@ -106,7 +97,6 @@ public final class EstiloLilas {
         return scroll;
     }
 
-    // Painel de uma tela: fundo lilás, com a coluna rolável dentro
     public static JPanel tela(ListaVertical conteudo) {
         conteudo.setBorder(new EmptyBorder(24, 28, 20, 28));
 
@@ -116,7 +106,6 @@ public final class EstiloLilas {
         return tela;
     }
 
-    // Linha de componentes lado a lado (ex.: cards de números)
     public static JPanel grade(int colunas, int espaco) {
         JPanel grade = new JPanel(new GridLayout(1, colunas, espaco, 0)) {
             @Override
@@ -128,9 +117,6 @@ public final class EstiloLilas {
         return grade;
     }
 
-    // ------------------------------------------------------------------
-    // Banner roxo com degradê rosa
-    // ------------------------------------------------------------------
     public static JPanel banner(String titulo, String subtitulo, int icone) {
         return new Banner(titulo, subtitulo, icone);
     }
@@ -173,7 +159,6 @@ public final class EstiloLilas {
             int w = getWidth();
             int h = getHeight() - 8;
 
-            // faixa clara logo abaixo do banner
             g2.setColor(new Color(226, 211, 246));
             g2.fill(new RoundRectangle2D.Float(10, 8, w - 20, h, 28, 28));
 
@@ -181,7 +166,6 @@ public final class EstiloLilas {
             g2.setPaint(new GradientPaint(0, 0, new Color(109, 40, 217), w, 0, new Color(224, 94, 187)));
             g2.fill(forma);
 
-            // círculos decorativos
             g2.setClip(forma);
             g2.setColor(new Color(255, 255, 255, 26));
             g2.fillOval((int) (w * 0.52), -h, h * 2, h * 2);
@@ -192,7 +176,6 @@ public final class EstiloLilas {
         }
     }
 
-    // Bolinha translúcida com um desenho simples dentro
     private static class IconeBanner extends JComponent {
         private final int tipo;
 
@@ -239,9 +222,6 @@ public final class EstiloLilas {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Card branco com sombra
-    // ------------------------------------------------------------------
     public static JPanel card(int margem) {
         return new Card(margem);
     }
@@ -280,9 +260,6 @@ public final class EstiloLilas {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Botões
-    // ------------------------------------------------------------------
     private static JButton botaoBase(String texto) {
         JButton botao = new JButton(texto);
         botao.setFont(fonte(Font.BOLD, 13));
@@ -291,7 +268,6 @@ public final class EstiloLilas {
         return botao;
     }
 
-    // Rosa cheio (ação principal)
     public static JButton botaoPrimario(String texto) {
         JButton botao = botaoBase(texto);
         botao.setBackground(ROSA);
@@ -302,7 +278,6 @@ public final class EstiloLilas {
         return botao;
     }
 
-    // Branco com contorno roxo (ação secundária)
     public static JButton botaoSecundario(String texto) {
         JButton botao = botaoBase(texto);
         botao.setBackground(Color.WHITE);
@@ -313,7 +288,6 @@ public final class EstiloLilas {
         return botao;
     }
 
-    // Contorno vermelho (excluir)
     public static JButton botaoPerigo(String texto) {
         JButton botao = botaoBase(texto);
         botao.setBackground(Color.WHITE);
@@ -324,7 +298,6 @@ public final class EstiloLilas {
         return botao;
     }
 
-    // Filtro em forma de pílula (ativo = roxo escuro)
     public static JButton chip(String texto, boolean ativo) {
         JButton botao = botaoBase(texto);
         botao.putClientProperty(FlatClientProperties.STYLE,
@@ -343,9 +316,6 @@ public final class EstiloLilas {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Campos e textos
-    // ------------------------------------------------------------------
     public static JTextField campo(String placeholder) {
         JTextField campo = new JTextField();
         campo.setFont(fonte(Font.PLAIN, 13));
@@ -356,7 +326,6 @@ public final class EstiloLilas {
         return campo;
     }
 
-    // Campo de várias linhas (já dentro de uma rolagem com borda lilás)
     public static JScrollPane areaTexto(JTextArea area) {
         area.setFont(fonte(Font.PLAIN, 13));
         area.setLineWrap(true);
@@ -368,7 +337,6 @@ public final class EstiloLilas {
         return scroll;
     }
 
-    // Texto corrido só para leitura (sem fundo)
     public static JTextArea textoLeitura(String conteudo, int tamanho) {
         JTextArea area = new JTextArea(conteudo);
         area.setEditable(false);
@@ -416,7 +384,6 @@ public final class EstiloLilas {
         return label;
     }
 
-    // Círculo lilás com a inicial do nome (no lugar da foto)
     public static JComponent avatarInicial(String nome, int tamanho) {
         final String inicial = (nome != null && !nome.trim().isEmpty())
                 ? nome.trim().substring(0, 1).toUpperCase() : "V";
@@ -442,7 +409,6 @@ public final class EstiloLilas {
         return avatar;
     }
 
-    // Etiqueta arredondada (ex.: categoria, tipo do autor)
     public static JLabel pilula(String texto, Color fundo, Color cor) {
         return new Pilula(texto, fundo, cor);
     }

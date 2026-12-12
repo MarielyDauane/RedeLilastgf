@@ -9,18 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CampusDao {
-
     public void inserir(Campus campus) {
         String sql = "INSERT INTO campus (nome) VALUES (?)";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, campus.getNome());
             statement.executeUpdate();
 
             JOptionPane.showMessageDialog(null, "Campus cadastrado com sucesso!");
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Já existe um campus cadastrado com este nome.");
         } catch (SQLException e) {
@@ -33,7 +30,6 @@ public class CampusDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idCampus);
             int linhasAfetadas = statement.executeUpdate();
 
@@ -42,7 +38,6 @@ public class CampusDao {
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum campus encontrado com esse ID.");
             }
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Não é possível excluir este campus pois existem cursos vinculados a ele.");
         } catch (SQLException e) {
@@ -55,7 +50,6 @@ public class CampusDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, campus.getNome());
             statement.setInt(2, campus.getIdCampus());
 
@@ -66,7 +60,6 @@ public class CampusDao {
             } else {
                 JOptionPane.showMessageDialog(null, "Nenhum campus encontrado para atualizar.");
             }
-
         } catch (SQLIntegrityConstraintViolationException e) {
             JOptionPane.showMessageDialog(null, "Já existe outro campus com este nome.");
         } catch (SQLException e) {
@@ -81,14 +74,12 @@ public class CampusDao {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 Campus campus = new Campus();
                 campus.setIdCampus(rs.getInt("id_campus"));
                 campus.setNome(rs.getString("nome"));
                 campi.add(campus);
             }
-
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Erro ao listar campi: " + e.getMessage());
         }

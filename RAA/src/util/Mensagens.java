@@ -4,7 +4,6 @@ import javax.swing.JOptionPane;
 import java.awt.Component;
 
 public final class Mensagens {
-
     private Mensagens() { }
 
     public static void info(Component pai, String texto) {

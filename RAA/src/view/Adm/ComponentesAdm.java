@@ -41,9 +41,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
-/** Peças visuais reaproveitadas pelas telas da administração. */
 final class ComponentesAdm {
-
     static final Color VERDE = new Color(0x2F8A64);
     static final Color VERMELHO = new Color(0xC2414F);
     static final Color AMBAR = new Color(0xC98410);
@@ -55,10 +53,6 @@ final class ComponentesAdm {
 
     private ComponentesAdm() { }
 
-    // ------------------------------------------------------------------
-    // Textos e formatos
-    // ------------------------------------------------------------------
-
     static JLabel texto(String s, int estilo, float tamanho, Color cor) {
         JLabel l = new JLabel(s);
         l.setFont(Tema.fonte(estilo, tamanho));
@@ -67,16 +61,15 @@ final class ComponentesAdm {
     }
 
     static String dataHora(LocalDateTime d) {
-        return d == null ? "-" : d.format(DATA_HORA);
+        return d == null ? "*" : d.format(DATA_HORA);
     }
 
     static String dataCurta(LocalDateTime d) {
-        return d == null ? "-" : d.format(DATA_CURTA);
+        return d == null ? "*" : d.format(DATA_CURTA);
     }
 
-    /** "agora", "há 5 min", "há 3 h", "há 2 dias", ou a data. */
     static String tempoRelativo(LocalDateTime d) {
-        if (d == null) return "-";
+        if (d == null) return "*";
         Duration dur = Duration.between(d, LocalDateTime.now());
         long min = dur.toMinutes();
         if (min < 1) return "agora";
@@ -131,10 +124,6 @@ final class ComponentesAdm {
         String b = partes.length > 1 ? partes[partes.length - 1].substring(0, 1) : "";
         return (a + b).toUpperCase();
     }
-
-    // ------------------------------------------------------------------
-    // Campos e tabelas
-    // ------------------------------------------------------------------
 
     static JTextField campoBusca(String placeholder) {
         JTextField campo = new JTextField();
@@ -203,7 +192,6 @@ final class ComponentesAdm {
         return sp;
     }
 
-    /** Renderizador de célula que desenha uma "pílula" colorida (status). */
     static DefaultTableCellRenderer renderizadorPilula(java.util.function.Function<Object, Color> corDe,
                                                        java.util.function.Function<Object, String> textoDe) {
         return new DefaultTableCellRenderer() {
@@ -242,10 +230,6 @@ final class ComponentesAdm {
         };
     }
 
-    // ------------------------------------------------------------------
-    // Blocos
-    // ------------------------------------------------------------------
-
     static CartaoArredondado cartao() {
         CartaoArredondado c = new CartaoArredondado(Tema.BRANCO, Tema.BORDA, 18);
         c.setLayout(new BorderLayout());
@@ -273,7 +257,6 @@ final class ComponentesAdm {
         return p;
     }
 
-    /** Linha "Rótulo ........ valor" usada nos painéis de detalhe. */
     static JPanel linhaDetalhe(String rotulo, String valor) {
         return linhaDetalhe(rotulo, valor, 118);
     }
@@ -309,11 +292,6 @@ final class ComponentesAdm {
         return p;
     }
 
-    // ------------------------------------------------------------------
-    // Componentes desenhados
-    // ------------------------------------------------------------------
-
-    /** Avatar circular com as iniciais do nome. */
     static final class Avatar extends JComponent {
         private final int tamanho;
         private String nome;
@@ -349,7 +327,6 @@ final class ComponentesAdm {
         }
     }
 
-    /** Ícone dentro de um círculo suave da mesma cor. */
     static final class IconeCircular extends JComponent {
         private final Icon icone;
         private final Color cor;
@@ -376,7 +353,6 @@ final class ComponentesAdm {
         }
     }
 
-    /** Cartão de indicador do painel inicial. */
     static JComponent indicador(Icon icone, Color cor, String valor, String rotulo, String detalhe, Runnable aoClicar) {
         CartaoArredondado c = new CartaoArredondado(Tema.BRANCO, Tema.BORDA, 18);
         c.setPreenchimento(18, 20);
@@ -414,7 +390,6 @@ final class ComponentesAdm {
         return c;
     }
 
-    /** Barras horizontais: relatos aprovados por categoria. */
     static final class GraficoCategorias extends JComponent {
         private final Map<CategoriaRelato, Integer> dados;
 
@@ -459,7 +434,6 @@ final class ComponentesAdm {
         }
     }
 
-    /** Pílula de status fora de tabela (ex.: painel de detalhe). */
     static JLabel pilula(String texto, Color cor) {
         JLabel l = new JLabel(texto) {
             @Override

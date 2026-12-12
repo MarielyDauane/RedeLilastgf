@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HomeVoluntarioView extends JFrame {
-
     private static final Color COR_SIDEBAR = new Color(91, 44, 111);
     private static final Color COR_MENU = new Color(108, 54, 130);
     private static final Color COR_ATIVO = Tema.PRIMARIA;
@@ -52,7 +51,6 @@ public class HomeVoluntarioView extends JFrame {
     }
 
     private JPanel montarSidebar() {
-        // Mesma barra lateral da tela do aluno: 255 de largura, botões de 44 com 10 de espaço
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(COR_SIDEBAR);
         sidebar.setPreferredSize(new Dimension(255, 0));
@@ -81,7 +79,7 @@ public class HomeVoluntarioView extends JFrame {
         btnComunicados = criarBotaoMenu("Comunicados");
         btnVoluntarios = criarBotaoMenu("Voluntários");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
-        btnPerfil = criarBotaoMenu("Meu perfil");   // por último, como no menu do gestor
+        btnPerfil = criarBotaoMenu("Meu perfil");
 
         btnPerfil.addActionListener(e -> abrirPerfil());
         btnRelatos.addActionListener(e -> abrirRelatos());
@@ -154,7 +152,6 @@ public class HomeVoluntarioView extends JFrame {
     }
 
     public void abrirComunicados() {
-        // Mesma área de comunicados do gestor: publicar (com status), todos e meus
         trocarTela(new PainelComunicadosGestor(usuario), btnComunicados);
     }
 
@@ -167,7 +164,6 @@ public class HomeVoluntarioView extends JFrame {
     }
 
     public void abrirPublicarComunicado() {
-        // O botão do perfil continua funcionando: abre a área de comunicados na aba Publicar
         abrirComunicados();
     }
 

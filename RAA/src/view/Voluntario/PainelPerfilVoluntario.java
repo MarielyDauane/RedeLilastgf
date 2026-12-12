@@ -13,7 +13,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class PainelPerfilVoluntario extends JPanel {
-
     private final Usuario usuario;
     private final HomeVoluntarioView home;
     private final VoluntarioController voluntarioController = new VoluntarioController();
@@ -117,7 +116,7 @@ public class PainelPerfilVoluntario extends JPanel {
         JPanel grade = EstiloLilas.grade(2, 16);
 
         lblTotal = new JLabel("0", SwingConstants.CENTER);
-        lblUltimo = new JLabel("—", SwingConstants.CENTER);
+        lblUltimo = new JLabel("*", SwingConstants.CENTER);
 
         grade.add(criarCardNumero(lblTotal, "Comunicados publicados"));
         grade.add(criarCardNumero(lblUltimo, "Último comunicado"));
@@ -148,7 +147,7 @@ public class PainelPerfilVoluntario extends JPanel {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         lblTotal.setText(String.valueOf(lista.size()));
-        lblUltimo.setText(lista.isEmpty() ? "—" : lista.get(0).getDataPublicacao().format(formato));
+        lblUltimo.setText(lista.isEmpty() ? "*" : lista.get(0).getDataPublicacao().format(formato));
 
         if (lista.isEmpty()) {
             listaComunicados.add(EstiloLilas.vazio("Você ainda não publicou nenhum comunicado."));

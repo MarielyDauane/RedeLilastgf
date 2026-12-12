@@ -13,7 +13,6 @@ import java.awt.Insets;
 import java.util.List;
 
 public class ListaVertical extends PainelRolavel {
-
     private final int espaco;
 
     public ListaVertical() {

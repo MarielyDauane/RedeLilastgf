@@ -7,7 +7,6 @@ import java.awt.LayoutManager;
 import java.awt.Rectangle;
 
 public class PainelRolavel extends JPanel implements Scrollable {
-
     public PainelRolavel(LayoutManager layout) {
         super(layout);
     }

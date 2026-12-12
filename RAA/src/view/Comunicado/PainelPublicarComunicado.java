@@ -9,7 +9,6 @@ import javax.swing.*;
 import java.awt.*;
 
 public class PainelPublicarComunicado extends JPanel {
-
     private final Usuario usuario;
     private final Runnable aoConcluir;
     private final JComponent rodape;
@@ -26,10 +25,6 @@ public class PainelPublicarComunicado extends JPanel {
         this(usuario, aoConcluir, null);
     }
 
-    /**
-     * aoConcluir roda ao cancelar ou depois de publicar (permite usar o painel em outras telas).
-     * rodape (opcional) aparece embaixo do formulário, dentro da mesma rolagem.
-     */
     public PainelPublicarComunicado(Usuario usuario, Runnable aoConcluir, JComponent rodape) {
         this.usuario = usuario;
         this.aoConcluir = aoConcluir;
@@ -82,7 +77,7 @@ public class PainelPublicarComunicado extends JPanel {
         form.add(scrollDescricao, gbc);
 
         JLabel aviso = EstiloLilas.textoSecundario(
-                "Seu comunicado será analisado pela administração.", 12);
+                "Seu comunicado será publicado para toda a rede.", 12);
 
         JButton btnVoltar = EstiloLilas.botaoSecundario("Cancelar");
         btnVoltar.addActionListener(e -> aoConcluir.run());
@@ -118,7 +113,7 @@ public class PainelPublicarComunicado extends JPanel {
 
         if (ok) {
             JOptionPane.showMessageDialog(this, controller.getMensagemSucesso());
-            aoConcluir.run();   // voluntário: perfil recarrega e mostra o novo comunicado
+            aoConcluir.run();
         } else {
             JOptionPane.showMessageDialog(this, "Não foi possível publicar o comunicado.");
         }

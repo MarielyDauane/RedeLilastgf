@@ -11,7 +11,6 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class MensagemController {
-
     private static final int HISTORICO = 100;
     private static final int TAMANHO_MAXIMO = 1000;
     private static final int TAMANHO_MAXIMO_IMAGEM = 3 * 1024 * 1024;

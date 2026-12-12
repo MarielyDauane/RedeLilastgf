@@ -12,7 +12,6 @@ import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 
 public final class VisualizadorImagem {
-
     private VisualizadorImagem() { }
 
     public static void mostrar(Component pai, BufferedImage imagem) {

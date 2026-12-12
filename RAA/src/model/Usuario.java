@@ -1,7 +1,6 @@
 package model;
 
 public class Usuario extends Pessoa {
-
     private String email;
     private String senha;
     private String tipo;

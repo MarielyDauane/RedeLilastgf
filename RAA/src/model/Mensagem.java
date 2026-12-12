@@ -8,7 +8,7 @@ public class Mensagem {
     private final String nomeAutor;
     private final String texto;
     private final LocalDateTime dataEnvio;
-    private final byte[] imagem; // JPEG; null quando a mensagem é só texto
+    private final byte[] imagem;
 
     public Mensagem(int idMensagem, int idPessoa, String nomeAutor, String texto, LocalDateTime dataEnvio, byte[] imagem) {
         this.idMensagem = idMensagem;

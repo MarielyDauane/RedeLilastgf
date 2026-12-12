@@ -24,9 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class LinhaMensagem extends JComponent {
-
     private static final int PAD_H = 15;
     private static final int PAD_V = 10;
     private static final int RAIO = 20;

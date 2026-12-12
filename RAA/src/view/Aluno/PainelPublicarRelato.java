@@ -10,7 +10,6 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class PainelPublicarRelato extends JPanel {
-
     private final Usuario usuario;
     private final HomeView homeView;
     private final RelatoController relatoController = new RelatoController();

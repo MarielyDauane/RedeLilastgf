@@ -6,7 +6,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 
 public final class Tarefa {
-
     private Tarefa() { }
 
     public static <T> void executar(Callable<T> trabalho, Consumer<T> sucesso, Consumer<Exception> erro) {

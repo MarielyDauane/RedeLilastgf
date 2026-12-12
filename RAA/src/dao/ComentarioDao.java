@@ -13,22 +13,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ComentarioDao {
-
     public void adicionarComentario(Comentario comentario) {
         String sql = "INSERT INTO comentario (texto, anonimo, autor_id, relato_id) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, comentario.getTexto());
             statement.setBoolean(2, comentario.isAnonimo());
             statement.setInt(3, comentario.getAutor().getIdPessoa());
             statement.setInt(4, comentario.getRelato().getIdRelato());
-            statement.executeUpdate();   // data_criacao é preenchida pelo próprio banco
+            statement.executeUpdate();
 
             System.out.println("Comentário adicionado com sucesso!");
         } catch (SQLException e) {
-            // Antes o erro só ia para o console e o comentário "sumia" sem avisar
             throw new ErroBancoException("Não foi possível salvar o comentário: " + e.getMessage(), e);
         }
     }
@@ -43,7 +40,6 @@ public class ComentarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idRelato);
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -73,7 +69,6 @@ public class ComentarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setString(1, comentario.getTexto());
             statement.setBoolean(2, comentario.isAnonimo());
             statement.setInt(3, comentario.getIdComentario());
@@ -84,7 +79,6 @@ public class ComentarioDao {
             } else {
                 System.out.println("Comentário não encontrado.");
             }
-
         } catch (SQLException e) {
             System.out.println("Erro: " + e.getMessage());
         }
@@ -95,7 +89,6 @@ public class ComentarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idComentario);
             int linhasAfetadas = statement.executeUpdate();
 
@@ -104,7 +97,6 @@ public class ComentarioDao {
             } else {
                 System.out.println("Comentário não encontrado.");
             }
-
         } catch (SQLException e) {
             System.out.println("Erro: " + e.getMessage());
         }

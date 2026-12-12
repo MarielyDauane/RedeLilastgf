@@ -2,12 +2,7 @@ package model;
 
 import java.time.LocalDateTime;
 
-/**
- * Visão de um relato para a administração: além dos dados do relato,
- * traz quem enviou (mesmo quando é anônimo no feed) e quem moderou.
- */
 public class RelatoModeracao {
-
     private int idRelato;
     private String titulo;
     private String descricao;
@@ -61,7 +56,6 @@ public class RelatoModeracao {
     public LocalDateTime getDataModeracao() { return dataModeracao; }
     public void setDataModeracao(LocalDateTime dataModeracao) { this.dataModeracao = dataModeracao; }
 
-    /** Nome exibido publicamente (respeita o anonimato). */
     public String getAutoraPublica() {
         return anonimo ? "Anônima" : nomeAutora;
     }

@@ -10,13 +10,11 @@ import java.sql.SQLException;
 import java.sql.Types;
 
 public class PerfilDao {
-
     public Perfil buscarPorAluno(int idPessoa) {
         String sql = "SELECT id_pessoa, nome_perfil, bio, foto_url, telefone FROM perfil WHERE id_pessoa = ?";
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setInt(1, idPessoa);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -39,7 +37,6 @@ public class PerfilDao {
         String sqlUpdate = "UPDATE perfil SET nome_perfil = ?, bio = ?, foto_url = ?, telefone = ? WHERE id_pessoa = ?";
         String sqlInsert = "INSERT INTO perfil (id_pessoa, nome_perfil, bio, foto_url, telefone) VALUES (?, ?, ?, ?, ?)";
 
-        // Garante nome_perfil preenchido (NOT NULL UNIQUE) e telefone nulo se estiver vazio (para não violar UNIQUE)
         String arrobaFinal = (nomePerfil == null || nomePerfil.isBlank()) ? "@usuaria_" + idPessoa : nomePerfil.trim();
         String telFinal = (telefone == null || telefone.isBlank()) ? null : telefone.trim();
         String fotoFinal = (fotoCaminho == null || fotoCaminho.isBlank()) ? null : fotoCaminho.trim();

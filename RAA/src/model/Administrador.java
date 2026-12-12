@@ -1,11 +1,6 @@
 package model;
 
-/**
- * Administradora do sistema. É uma especialização de Usuario
- * (tabela administrador com o mesmo id_pessoa de usuario).
- */
 public class Administrador extends Usuario {
-
     public Administrador() {
         setTipo(TipoUsuario.ADMINISTRADOR.name());
     }
@@ -26,6 +21,5 @@ public class Administrador extends Usuario {
 
     @Override
     public void criarConta() {
-        // Contas de administração são criadas direto no banco (modulo_administrador.sql).
     }
 }

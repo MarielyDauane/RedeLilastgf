@@ -1,8 +1,6 @@
 package model;
 
-
 public class GestorInstitucional extends Usuario {
-
     public static final String TIPO = "GESTOR_INSTITUCIONAL";
 
     private String telefone;

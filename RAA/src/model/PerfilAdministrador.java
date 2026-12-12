@@ -2,9 +2,7 @@ package model;
 
 import java.time.LocalDateTime;
 
-/** Dados da tela "Meu perfil" da administradora: cadastro + atuação na moderação. */
 public class PerfilAdministrador {
-
     private int idPessoa;
     private String nome;
     private String email;

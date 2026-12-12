@@ -13,7 +13,6 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class LoginView extends JFrame {
-
     private final UsuarioController controller = new UsuarioController();
 
     private JTextField txtEmail;
@@ -59,11 +58,9 @@ public class LoginView extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Tema.FUNDO_APP);
 
-        // Lateral esquerda: marca (símbolo + nome) sobre fundo desenhado, sem imagem retangular
         PainelMarca lateral = new PainelMarca(380);
         root.add(lateral, BorderLayout.WEST);
 
-        // Área direita com cartão no padrão das telas de Comunidade
         JPanel areaCentral = new JPanel(new GridBagLayout());
         areaCentral.setBackground(Tema.FUNDO_APP);
         areaCentral.setBorder(new EmptyBorder(24, 36, 24, 36));

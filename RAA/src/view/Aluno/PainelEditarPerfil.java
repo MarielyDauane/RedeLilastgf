@@ -15,7 +15,6 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 public class PainelEditarPerfil extends JPanel {
-
     private final Usuario usuario;
     private final HomeView homeView;
     private final PerfilController perfilController = new PerfilController();

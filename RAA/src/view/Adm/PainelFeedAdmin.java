@@ -29,9 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** RFA06 - feed de relatos publicados, como a comunidade vê, com exclusão (RFA02). */
 class PainelFeedAdmin extends JPanel implements JanelaAdministrador.Pagina {
-
     private static final int LIMITE_PREVIA = 320;
 
     private final AdministradorController controller;
@@ -64,7 +62,6 @@ class PainelFeedAdmin extends JPanel implements JanelaAdministrador.Pagina {
         rolagem.getViewport().setOpaque(false);
         rolagem.getVerticalScrollBar().setUnitIncrement(18);
 
-        // Coluna central com largura de leitura confortável
         JPanel centro = new JPanel(new BorderLayout());
         centro.setOpaque(false);
         centro.setBorder(new EmptyBorder(0, 0, 0, 0));
@@ -100,7 +97,6 @@ class PainelFeedAdmin extends JPanel implements JanelaAdministrador.Pagina {
         c.setPreenchimento(18, 22);
         c.setLayout(new BorderLayout(0, 12));
 
-        // Cabeçalho: autora (respeitando anonimato) + categoria
         JPanel topo = new JPanel(new BorderLayout(12, 0));
         topo.setOpaque(false);
         JComponent avatar = r.isAnonimo()
@@ -120,7 +116,6 @@ class PainelFeedAdmin extends JPanel implements JanelaAdministrador.Pagina {
                 BorderLayout.NORTH);
         topo.add(direita, BorderLayout.EAST);
 
-        // Conteúdo
         JPanel corpo = new JPanel();
         corpo.setOpaque(false);
         corpo.setLayout(new BoxLayout(corpo, BoxLayout.Y_AXIS));
@@ -139,7 +134,6 @@ class PainelFeedAdmin extends JPanel implements JanelaAdministrador.Pagina {
         corpo.add(Box.createVerticalStrut(6));
         corpo.add(texto);
 
-        // Rodapé: quem moderou + excluir
         JPanel rodape = new JPanel(new BorderLayout());
         rodape.setOpaque(false);
         rodape.setBorder(new EmptyBorder(4, 0, 0, 0));

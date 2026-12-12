@@ -7,13 +7,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/**
- * Área de Comunicados do gestor institucional, com três abas:
- * publicar (com o status dos enviados logo abaixo), todos os comunicados
- * publicados e apenas os comunicados dele.
- */
 public class PainelComunicadosGestor extends JPanel {
-
     private final Usuario usuario;
     private final JPanel area = new JPanel(new BorderLayout());
 
@@ -47,7 +41,6 @@ public class PainelComunicadosGestor extends JPanel {
     }
 
     private void abrirPublicar() {
-        // Depois de enviar (ou cancelar) volta para esta aba com o formulário limpo e o status atualizado
         trocar(new PainelPublicarComunicado(usuario, this::abrirPublicar,
                 PainelMeusComunicados.secaoStatus(usuario, 5)), chipPublicar);
     }

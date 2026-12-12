@@ -8,7 +8,6 @@ import javax.swing.JOptionPane;
 import java.util.List;
 
 public class CursoController {
-
     private final CursoDao cursoDao;
 
     public CursoController() {

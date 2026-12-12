@@ -36,11 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * RFA04 (aprovar/rejeitar pedidos de conta) e RFA03 (excluir conta/perfil).
- */
 class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina {
-
     private enum Aba {
         PENDENTES("Pendentes", StatusCadastro.PENDENTE),
         APROVADAS("Aprovadas", StatusCadastro.APROVADO),
@@ -142,8 +138,6 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
                 .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
     }
 
-    // ------------------------------------------------------------------
-
     private JComponent criarBarraFiltros() {
         JPanel barra = new JPanel(new BorderLayout(0, 10));
         barra.setOpaque(false);
@@ -172,15 +166,12 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
             @Override public void changedUpdate(DocumentEvent e) { aplicarFiltros(); }
         });
 
-        // Duas linhas: abas em cima e a busca embaixo (cabem na largura padrão da janela)
         barra.add(abas, BorderLayout.NORTH);
         barra.add(busca, BorderLayout.CENTER);
         return barra;
     }
 
     private JComponent criarCorpo() {
-        // Nome e e-mail dividem a mesma coluna (em duas linhas); as demais têm largura mínima
-        // suficiente para o texto não ser cortado. Só a coluna do nome cede espaço quando a janela encolhe.
         tabela.getColumnModel().getColumn(0).setPreferredWidth(260);
         tabela.getColumnModel().getColumn(0).setCellRenderer(new RenderizadorNomeEmail());
         tabela.getColumnModel().getColumn(1).setPreferredWidth(160);
@@ -261,7 +252,6 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
             conteudo.add(ComponentesAdm.linhaDetalhe("Análise em", ComponentesAdm.dataHora(u.getDataAnalise())));
         }
 
-        // RNFA02: pedido pendente há mais de 24h
         if (u.getStatus() == StatusCadastro.PENDENTE && u.getDataCadastro() != null) {
             long horas = Duration.between(u.getDataCadastro(), LocalDateTime.now()).toHours();
             if (horas >= 24) {
@@ -284,8 +274,6 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
         acoes.setOpaque(false);
         acoes.setBorder(new EmptyBorder(16, 0, 0, 0));
 
-        // Conta de administração: outro administrador pode aprovar/rejeitar o pedido;
-        // a própria conta e contas já analisadas não têm ações.
         boolean propriaConta = u.getIdPessoa() == controller.getLogada().getIdPessoa();
         if (u.isAdministrador() && (propriaConta || u.getStatus() != StatusCadastro.PENDENTE)) {
             String aviso = propriaConta
@@ -365,7 +353,6 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
         }
     }
 
-    /** Nome (em negrito) com o e-mail logo abaixo, na mesma célula. */
     private static class RenderizadorNomeEmail extends JPanel implements javax.swing.table.TableCellRenderer {
         private final JLabel nome = ComponentesAdm.texto("", Font.BOLD, 13, Tema.TEXTO);
         private final JLabel email = ComponentesAdm.texto("", Font.PLAIN, 12, Tema.TEXTO_SUAVE);

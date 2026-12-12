@@ -12,7 +12,6 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class AlunoController {
-
     private final AlunoDao alunoDao;
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -31,7 +30,6 @@ public class AlunoController {
             Aluno aluno = new Aluno(nome, email, senha, dataNascimento, cidade, curso);
 
             alunoDao.inserir(aluno);
-
         } catch (DateTimeParseException e) {
             JOptionPane.showMessageDialog(null, "Data de nascimento inválida! Use o formato DD/MM/AAAA.");
         }
@@ -52,7 +50,6 @@ public class AlunoController {
             aluno.setIdPessoa(idPessoa);
 
             alunoDao.atualizar(aluno);
-
         } catch (DateTimeParseException e) {
             JOptionPane.showMessageDialog(null, "Data de nascimento inválida! Use o formato DD/MM/AAAA.");
         }

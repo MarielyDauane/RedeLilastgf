@@ -22,6 +22,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -45,7 +46,6 @@ import java.util.List;
 import java.util.function.Function;
 
 public class PainelComunidades extends JPanel {
-
     private static final String EXPLORAR = "explorar";
     private static final String MINHAS = "minhas";
     private static final String SOLICITACOES = "solicitacoes";
@@ -96,7 +96,6 @@ public class PainelComunidades extends JPanel {
     private boolean ehAdministrador() {
         return "ADMINISTRADOR".equalsIgnoreCase(usuario.getTipo());
     }
-
 
     private JPanel criarTelaLista() {
         painelExplorar = criarAbaExplorar();
@@ -233,7 +232,6 @@ public class PainelComunidades extends JPanel {
         return l;
     }
 
-
     private void abrirAba(String nome) {
         abaAtual = nome;
         JPanel painel = switch (nome) {
@@ -341,7 +339,6 @@ public class PainelComunidades extends JPanel {
         Tarefa.executar(() -> { acao.run(); return null; }, v -> recarregar(), e -> Mensagens.erro(this, e));
     }
 
-
     private void aplicarFiltro() {
         String busca = normalizar(campoBusca.getText());
         List<Comunidade> filtradas = new ArrayList<>();
@@ -383,6 +380,23 @@ public class PainelComunidades extends JPanel {
     }
 
     private JComponent acaoParticipacao(Comunidade c) {
+        JComponent base = acaoParticipacaoBase(c);
+        if (!ehAdministrador()) {
+            return base;
+        }
+        JButton excluir = Botoes.contorno("Excluir", Tema.REPROVADO);
+        excluir.addActionListener(e -> {
+            int resp = JOptionPane.showConfirmDialog(this,
+                    "Excluir a comunidade \"" + c.getNome() + "\"?\nAs mensagens e participações também serão apagadas.",
+                    "Excluir comunidade", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (resp == JOptionPane.YES_OPTION) {
+                agir(() -> controller.excluir(usuario, c.getIdComunidade()));
+            }
+        });
+        return new Pilha(8).adicionar(base, 8).adicionar(excluir, 0);
+    }
+
+    private JComponent acaoParticipacaoBase(Comunidade c) {
         int idPessoa = usuario.getIdPessoa();
         boolean criadora = c.getIdCriador() == idPessoa;
         if (!criadora && !c.isParticipando()) {

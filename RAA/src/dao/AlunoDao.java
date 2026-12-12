@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AlunoDao {
-
     public void inserir(Aluno aluno) {
         String sqlPessoa = "INSERT INTO pessoa (nome) VALUES (?)";
         String sqlUsuario = "INSERT INTO usuario (pessoa_id, email, senha, tipo, status) VALUES (?, ?, ?, 'ALUNA', 'PENDENTE')";
@@ -47,7 +46,6 @@ public class AlunoDao {
 
                 conn.commit();
                 JOptionPane.showMessageDialog(null, "Aluna cadastrada com sucesso!");
-
             } catch (SQLIntegrityConstraintViolationException e) {
                 conn.rollback();
                 JOptionPane.showMessageDialog(null, "Já existe um usuário cadastrado com este e-mail (ou dados de Cidade/Curso inválidos).");
@@ -71,7 +69,6 @@ public class AlunoDao {
             try (PreparedStatement stmtAluno = conn.prepareStatement(sqlAluno);
                  PreparedStatement stmtUser = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa)) {
-
                 stmtAluno.setInt(1, idPessoa);
                 stmtAluno.executeUpdate();
 
@@ -87,7 +84,6 @@ public class AlunoDao {
                     JOptionPane.showMessageDialog(null, "Nenhuma aluna encontrada com esse ID.");
                 }
                 conn.commit();
-
             } catch (SQLException e) {
                 conn.rollback();
                 JOptionPane.showMessageDialog(null, "Erro ao excluir aluna: " + e.getMessage());
@@ -108,7 +104,6 @@ public class AlunoDao {
             try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa);
                  PreparedStatement stmtUser = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtAluno = conn.prepareStatement(sqlAluno)) {
-
                 stmtPessoa.setString(1, aluno.getNome());
                 stmtPessoa.setInt(2, aluno.getIdPessoa());
                 stmtPessoa.executeUpdate();
@@ -130,7 +125,6 @@ public class AlunoDao {
                     JOptionPane.showMessageDialog(null, "Nenhuma aluna encontrada para atualizar.");
                 }
                 conn.commit();
-
             } catch (SQLIntegrityConstraintViolationException e) {
                 conn.rollback();
                 JOptionPane.showMessageDialog(null, "Conflito de dados ao atualizar (e-mail duplicado, etc).");
@@ -156,7 +150,6 @@ public class AlunoDao {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 Aluno aluno = new Aluno();
                 aluno.setIdPessoa(rs.getInt("id_pessoa"));
@@ -184,7 +177,6 @@ public class AlunoDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-
             ps.setInt(1, usuarioId);
             ResultSet rs = ps.executeQuery();
 

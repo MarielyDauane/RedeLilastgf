@@ -7,7 +7,6 @@ import javax.swing.JOptionPane;
 import java.util.List;
 
 public class CidadeController {
-
     private final CidadeDao cidadeDao;
 
     public CidadeController() {

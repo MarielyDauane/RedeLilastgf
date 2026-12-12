@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VoluntarioDao {
-
     public boolean cadastrarVoluntario(Voluntario voluntario) {
         voluntario.setTipo(TipoUsuario.VOLUNTARIO.name());
 
@@ -27,7 +26,6 @@ public class VoluntarioDao {
             try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa, Statement.RETURN_GENERATED_KEYS);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtVoluntario = conn.prepareStatement(sqlVoluntario)) {
-
                 stmtPessoa.setString(1, voluntario.getNome());
                 stmtPessoa.executeUpdate();
 
@@ -56,7 +54,6 @@ public class VoluntarioDao {
                     conn.rollback();
                     System.out.println("Não foi possível obter o ID da pessoa.");
                 }
-
             } catch (SQLException e) {
                 conn.rollback();
                 System.out.println("Erro no processo de inserção: " + e.getMessage());
@@ -76,7 +73,6 @@ public class VoluntarioDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idPessoa);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -108,7 +104,6 @@ public class VoluntarioDao {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
-
             while (resultSet.next()) {
                 Voluntario voluntario = new Voluntario();
                 voluntario.setIdPessoa(resultSet.getInt("id_pessoa"));
@@ -135,7 +130,6 @@ public class VoluntarioDao {
             try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtVoluntario = conn.prepareStatement(sqlVoluntario)) {
-
                 stmtPessoa.setString(1, voluntario.getNome());
                 stmtPessoa.setInt(2, voluntario.getIdPessoa());
                 stmtPessoa.executeUpdate();
@@ -158,7 +152,7 @@ public class VoluntarioDao {
                 }
             } catch (SQLException e) {
                 conn.rollback();
-                System.out.println("Erro: " + e.getMessage());   // ex: e-mail já usado
+                System.out.println("Erro: " + e.getMessage());
             }
         } catch (SQLException e) {
             System.out.println("Erro: " + e.getMessage());
@@ -179,7 +173,6 @@ public class VoluntarioDao {
                  PreparedStatement stmtVoluntario = conn.prepareStatement(sqlVoluntario);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa)) {
-
                 stmtComunicados.setInt(1, idPessoa);
                 stmtComunicados.executeUpdate();
 

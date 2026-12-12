@@ -8,7 +8,6 @@ import javax.swing.*;
 import java.awt.*;
 
 public class PainelEditarPerfilVoluntario extends JPanel {
-
     private final Usuario usuario;
     private final HomeVoluntarioView home;
     private final VoluntarioController controller = new VoluntarioController();
@@ -40,7 +39,6 @@ public class PainelEditarPerfilVoluntario extends JPanel {
         JPanel card = EstiloLilas.card(22);
         card.setLayout(new BorderLayout(0, 18));
 
-        // campos à direita
         txtNome = EstiloLilas.campo("Seu nome completo");
         txtEmail = EstiloLilas.campo("seu.email@unifesspa.edu.br");
         txtTelefone = EstiloLilas.campo("(99) 99999-9999");
@@ -66,7 +64,6 @@ public class PainelEditarPerfilVoluntario extends JPanel {
         corpo.setOpaque(false);
         corpo.add(form, BorderLayout.CENTER);
 
-        // botões do rodapé
         JButton btnExcluir = EstiloLilas.botaoPerigo("Excluir minha conta");
         btnExcluir.addActionListener(e -> excluirConta());
 
@@ -91,7 +88,6 @@ public class PainelEditarPerfilVoluntario extends JPanel {
         return card;
     }
 
-    // rótulo + campo, um embaixo do outro
     private int adicionar(JPanel form, GridBagConstraints gbc, int linha, String rotulo, JComponent campo) {
         gbc.gridy = linha;
         gbc.insets = new Insets(0, 0, 4, 0);

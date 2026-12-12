@@ -16,9 +16,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 
-
 public final class ImagemUtil {
-
     private static final long ARQUIVO_MAXIMO = 15L * 1024 * 1024;
     private static final int LADO_FOTO = 256;
     private static final int LADO_CHAT = 1024;
@@ -45,7 +43,6 @@ public final class ImagemUtil {
         return jpeg(img, 0.82f);
     }
 
-    /** Lê os bytes guardados no banco. Devolve null se estiverem vazios ou corrompidos. */
     public static BufferedImage decodificar(byte[] dados) {
         if (dados == null || dados.length == 0) {
             return null;
@@ -89,7 +86,7 @@ public final class ImagemUtil {
     private static BufferedImage desenhar(BufferedImage img, int w, int h) {
         BufferedImage saida = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = saida.createGraphics();
-        g.setColor(Color.WHITE); // PNG com transparência vira fundo branco no JPEG
+        g.setColor(Color.WHITE);
         g.fillRect(0, 0, w, h);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);

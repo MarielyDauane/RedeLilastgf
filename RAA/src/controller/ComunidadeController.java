@@ -14,7 +14,6 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
 public class ComunidadeController {
-
     private final ComunidadeDao dao = new ComunidadeDao();
 
     public byte[] prepararFoto(File arquivo) {
@@ -100,6 +99,19 @@ public class ComunidadeController {
 
     public void reprovar(Usuario quem, int idComunidade) {
         decidir(quem, idComunidade, StatusComunidade.REPROVADO);
+    }
+
+    public void excluir(Usuario quem, int idComunidade) {
+        if (quem == null || !"ADMINISTRADOR".equalsIgnoreCase(quem.getTipo())) {
+            throw new IllegalArgumentException("Apenas administradoras podem excluir comunidades.");
+        }
+        try {
+            if (!dao.excluir(idComunidade)) {
+                throw new IllegalArgumentException("Essa comunidade não existe mais.");
+            }
+        } catch (SQLException e) {
+            throw new ErroBancoException("Erro ao excluir a comunidade.", e);
+        }
     }
 
     public void entrar(int idComunidade, int idPessoa) {

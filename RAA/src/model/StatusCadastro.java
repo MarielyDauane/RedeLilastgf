@@ -1,6 +1,5 @@
 package model;
 
-/** Situação do pedido de criação de conta (coluna usuario.status). */
 public enum StatusCadastro {
     PENDENTE("Pendente"),
     APROVADO("Aprovado"),

@@ -15,12 +15,11 @@ import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 
 public class Medalha extends JComponent {
-
     private final int tamanho;
     private final Color cor1;
     private final Color cor2;
     private final FabricaIcone icone;
-    private final BufferedImage foto; // null = desenha o ícone
+    private final BufferedImage foto;
 
     public Medalha(int tamanho, Color cor1, Color cor2, FabricaIcone icone) {
         this(tamanho, cor1, cor2, icone, null);

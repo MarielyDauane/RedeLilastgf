@@ -7,7 +7,6 @@ import javax.swing.UIManager;
 import view.Aluno.LoginView;
 
 public class Main {
-
     public static void main(String[] args) {
         try {
             FlatLightLaf.setup();

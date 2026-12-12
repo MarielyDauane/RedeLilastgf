@@ -16,7 +16,6 @@ public enum StatusRelato {
         return rotulo;
     }
 
-    /** Pendente ou em análise: ainda precisa de uma decisão da administração. */
     public boolean aguardandoModeracao() {
         return this == PENDENTE || this == EM_ANALISE;
     }

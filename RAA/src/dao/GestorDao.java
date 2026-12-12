@@ -10,7 +10,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 public class GestorDao {
-
     public void cadastrarGestor(GestorInstitucional gestor) {
         gestor.setTipo(GestorInstitucional.TIPO);
 
@@ -24,7 +23,6 @@ public class GestorDao {
             try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa, Statement.RETURN_GENERATED_KEYS);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtGestor = conn.prepareStatement(sqlGestor)) {
-
                 stmtPessoa.setString(1, gestor.getNome());
                 stmtPessoa.executeUpdate();
 
@@ -55,7 +53,6 @@ public class GestorDao {
                     conn.rollback();
                     System.out.println("Não foi possível obter o ID da pessoa.");
                 }
-
             } catch (SQLException e) {
                 conn.rollback();
                 System.out.println("Erro no processo de inserção: " + e.getMessage());
@@ -76,7 +73,6 @@ public class GestorDao {
 
         try (Connection conn = Conexao.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
-
             statement.setInt(1, idPessoa);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -110,7 +106,6 @@ public class GestorDao {
             try (PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtGestor = conn.prepareStatement(sqlGestor)) {
-
                 stmtPessoa.setString(1, gestor.getNome());
                 stmtPessoa.setInt(2, gestor.getIdPessoa());
                 stmtPessoa.executeUpdate();
@@ -152,7 +147,6 @@ public class GestorDao {
             try (PreparedStatement stmtGestor = conn.prepareStatement(sqlGestor);
                  PreparedStatement stmtUsuario = conn.prepareStatement(sqlUsuario);
                  PreparedStatement stmtPessoa = conn.prepareStatement(sqlPessoa)) {
-
                 stmtGestor.setInt(1, idPessoa);
                 stmtGestor.executeUpdate();
 

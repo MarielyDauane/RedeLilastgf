@@ -35,9 +35,7 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 import java.util.Locale;
 
-/** Página inicial: indicadores, fila de moderação, cadastros e gráfico por categoria. */
 class PainelVisaoGeral extends JPanel implements JanelaAdministrador.Pagina {
-
     private record Dados(ResumoAdministracao resumo, List<RelatoModeracao> fila, List<UsuarioGestao> pendentes) { }
 
     private final AdministradorController controller;
@@ -80,7 +78,7 @@ class PainelVisaoGeral extends JPanel implements JanelaAdministrador.Pagina {
         indicadores.add(ComponentesAdm.indicador(IconesAdm.check(20, ComponentesAdm.VERDE), ComponentesAdm.VERDE,
                 String.valueOf(r.relatos(StatusRelato.APROVADO)), "Relatos publicados",
                 r.relatos(StatusRelato.REJEITADO) + " rejeitados", janela::abrirFeed));
-        String media = r.getHorasMediaModeracao() == null ? "–"
+        String media = r.getHorasMediaModeracao() == null ? "*"
                 : String.format(Locale.forLanguageTag("pt-BR"), "%.1f h", r.getHorasMediaModeracao());
         indicadores.add(ComponentesAdm.indicador(IconesAdm.relogio(20, ComponentesAdm.AZUL), ComponentesAdm.AZUL,
                 media, "Tempo de moderação", r.getUsuariasAtivas() + " usuárias ativas na rede", null));
@@ -111,8 +109,6 @@ class PainelVisaoGeral extends JPanel implements JanelaAdministrador.Pagina {
         revalidate();
         repaint();
     }
-
-    // ------------------------------------------------------------------
 
     private JComponent cartaoFila(List<RelatoModeracao> fila) {
         CartaoArredondado c = cartaoComTitulo("Fila de moderação",

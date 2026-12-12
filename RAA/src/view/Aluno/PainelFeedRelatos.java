@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PainelFeedRelatos extends JPanel {
-
     private final Usuario usuario;
     private final HomeView homeView;
     private final RelatoController relatoController = new RelatoController();

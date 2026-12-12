@@ -6,7 +6,6 @@ import java.awt.Component;
 import java.io.File;
 
 public final class EscolherImagem {
-
     private static File ultimaPasta;
 
     private EscolherImagem() { }

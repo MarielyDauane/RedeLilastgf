@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PainelRelatosVoluntario extends JPanel {
-
     private final RelatoController relatoController = new RelatoController();
 
     private JTextField txtBusca;
@@ -83,7 +82,6 @@ public class PainelRelatosVoluntario extends JPanel {
         barra.add(Box.createHorizontalGlue());
         return barra;
     }
-
 
     private void carregarRelatos() {
         listaRelatos = new ArrayList<>();

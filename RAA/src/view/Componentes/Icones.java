@@ -14,7 +14,6 @@ import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 
 public final class Icones {
-
     private Icones() { }
 
     private abstract static class Desenho implements Icon {

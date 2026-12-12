@@ -14,7 +14,6 @@ import java.util.*;
 import java.util.List;
 
 public class PainelEstatisticas extends JPanel {
-
     private final RelatoController relatoController = new RelatoController();
 
     private int totalRelatos = 0;
@@ -43,7 +42,6 @@ public class PainelEstatisticas extends JPanel {
             }
 
             for (Relato r : relatos) {
-                // Considera apenas relatos já APROVADOS nas estatísticas
                 if (r.getStatus() != StatusRelato.APROVADO) {
                     continue;
                 }

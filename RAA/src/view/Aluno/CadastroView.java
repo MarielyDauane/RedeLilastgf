@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CadastroView extends JFrame {
-
     private final UsuarioController usuarioController = new UsuarioController();
     private final CidadeController cidadeController = new CidadeController();
     private final CampusController campusController = new CampusController();
@@ -151,7 +150,6 @@ public class CadastroView extends JFrame {
         pCurso = empacotar("Curso", cbCurso);
         pCargo = empacotar("Cargo", txtCargo);
 
-        // Os campos abaixo mudam conforme o perfil escolhido (ver atualizarCamposPorPerfil)
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 12, 0);
         camposDinamicos = new JPanel(new GridLayout(0, 2, 14, 12));
@@ -171,7 +169,6 @@ public class CadastroView extends JFrame {
         setContentPane(root);
     }
 
-    /** Mostra só os campos que fazem sentido para o perfil selecionado. */
     private void atualizarCamposPorPerfil() {
         TipoUsuario selecionado = (TipoUsuario) cbTipo.getSelectedItem();
         boolean ehAluna = (selecionado == TipoUsuario.ALUNA);
@@ -284,7 +281,6 @@ public class CadastroView extends JFrame {
             Curso curso = ehAluna ? (Curso) cbCurso.getSelectedItem() : null;
             String cargo = txtCargo.getText().trim();
 
-            // Gestor institucional não informa data de nascimento, campus nem curso
             if (nome.isEmpty() || email.isEmpty() || senha.isEmpty() || cidade == null || tipoSelecionado == null
                     || (!ehGestor && dataNasc.isEmpty())) {
                 JOptionPane.showMessageDialog(this, "Preencha todos os campos obrigatórios.");

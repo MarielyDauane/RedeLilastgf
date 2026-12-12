@@ -10,7 +10,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 public class CartaoArredondado extends JPanel {
-
     private final Color fundo;
     private final Color borda;
     private final int raio;

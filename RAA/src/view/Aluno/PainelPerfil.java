@@ -21,13 +21,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PainelPerfil extends JPanel {
-
     private final Usuario usuario;
     private final HomeView homeView;
     private final PerfilController perfilController = new PerfilController();
     private final RelatoController relatoController = new RelatoController();
     private final ComunicadoController comunicadoController = new ComunicadoController();
-    // Gestor institucional não tem relatos: o perfil dele mostra os comunicados
+
     private final boolean ehGestor;
 
     private AvatarCircular lblFoto;
@@ -240,25 +239,7 @@ public class PainelPerfil extends JPanel {
         desc.setFont(Tema.fonte(Font.PLAIN, 14));
         desc.setForeground(Tema.TEXTO);
 
-        String texto;
-        Color cor;
-        if (Comunicado.APROVADO.equalsIgnoreCase(c.getStatus())) {
-            texto = "APROVADO";
-            cor = Tema.APROVADO;
-        } else if (Comunicado.REPROVADO.equalsIgnoreCase(c.getStatus())) {
-            texto = "REPROVADO";
-            cor = Tema.REPROVADO;
-        } else {
-            texto = "EM ANÁLISE";
-            cor = Tema.PENDENTE;
-        }
-
-        JPanel dir = new JPanel(new BorderLayout());
-        dir.setOpaque(false);
-        dir.add(new Selo(texto, cor), BorderLayout.NORTH);
-
         card.add(new Pilha(0).adicionar(titulo, 2).adicionar(meta, 6).adicionar(desc, 0), BorderLayout.CENTER);
-        card.add(dir, BorderLayout.EAST);
         return card;
     }
 

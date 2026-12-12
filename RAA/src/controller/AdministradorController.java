@@ -5,15 +5,7 @@ import model.*;
 
 import java.util.List;
 
-/**
- * Regras do módulo de administração. Sempre trabalha em nome da
- * administradora logada, que fica registrada em cada decisão.
- *
- * Mensagens de regra de negócio saem como IllegalArgumentException
- * (Mensagens.erro mostra como aviso, não como erro).
- */
 public class AdministradorController {
-
     private final AdministradorDao dao;
     private final Administrador logada;
     private final ComunidadeController comunidades = new ComunidadeController();
@@ -32,15 +24,10 @@ public class AdministradorController {
         return logada;
     }
 
-    // ---------------- Painel ----------------
-
     public ResumoAdministracao carregarResumo() {
         return dao.carregarResumo();
     }
 
-    // ---------------- Relatos ----------------
-
-    /** Relatos pendentes ou em análise (fila de moderação). */
     public List<RelatoModeracao> listarFilaModeracao() {
         return dao.listarRelatos(StatusRelato.PENDENTE, StatusRelato.EM_ANALISE);
     }
@@ -49,22 +36,18 @@ public class AdministradorController {
         return dao.listarRelatos(status);
     }
 
-    /** Todos os relatos, de qualquer status (a tela filtra por aba). */
     public List<RelatoModeracao> listarTodosRelatos() {
         return dao.listarRelatos();
     }
 
-    /** RFA06 - feed: relatos aprovados. */
     public List<RelatoModeracao> listarFeed() {
         return dao.listarRelatos(StatusRelato.APROVADO);
     }
 
-    /** RFA01 */
     public void aprovarRelato(RelatoModeracao relato) {
         moderar(relato, StatusRelato.APROVADO);
     }
 
-    /** RFA01 */
     public void rejeitarRelato(RelatoModeracao relato) {
         moderar(relato, StatusRelato.REJEITADO);
     }
@@ -78,7 +61,6 @@ public class AdministradorController {
         }
     }
 
-    /** RFA02 */
     public void excluirRelato(RelatoModeracao relato) {
         if (relato.getStatus().aguardandoModeracao()) {
             throw new IllegalArgumentException("Relatos pendentes devem ser aprovados ou rejeitados, não excluídos.");
@@ -88,18 +70,14 @@ public class AdministradorController {
         }
     }
 
-    // ---------------- Contas ----------------
-
     public List<UsuarioGestao> listarUsuarios() {
         return dao.listarUsuarios();
     }
 
-    /** RFA04 */
     public void aprovarCadastro(UsuarioGestao usuario) {
         analisar(usuario, StatusCadastro.APROVADO);
     }
 
-    /** RFA04 */
     public void rejeitarCadastro(UsuarioGestao usuario) {
         analisar(usuario, StatusCadastro.REJEITADO);
     }
@@ -116,7 +94,6 @@ public class AdministradorController {
         }
     }
 
-    /** RFA03 */
     public void excluirConta(UsuarioGestao usuario) {
         if (usuario.getIdPessoa() == logada.getIdPessoa()) {
             throw new IllegalArgumentException("Você não pode excluir a própria conta por aqui.");
@@ -127,9 +104,6 @@ public class AdministradorController {
         dao.excluirConta(usuario.getIdPessoa());
     }
 
-    // ---------------- Comunidades ----------------
-
-    /** Solicitações de comunidade aguardando análise. */
     public List<Comunidade> listarComunidadesPendentes() {
         return comunidades.listarPendentes(logada);
     }
@@ -142,22 +116,9 @@ public class AdministradorController {
         comunidades.reprovar(logada, comunidade.getIdComunidade());
     }
 
-    // ---------------- Comunicados ----------------
-
-    /** Comunicados (de gestores e voluntárias) aguardando aprovação. */
-    public List<Comunicado> listarComunicadosPendentes() {
-        return comunicados.listarPendentes(logada);
+    public List<Comunicado> listarComunicadosPublicados() {
+        return comunicados.listarParaAdministracao(logada);
     }
-
-    public void aprovarComunicado(Comunicado comunicado) {
-        comunicados.aprovar(logada, comunicado.getId());
-    }
-
-    public void reprovarComunicado(Comunicado comunicado) {
-        comunicados.reprovar(logada, comunicado.getId());
-    }
-
-    // ---------------- Meu perfil ----------------
 
     public PerfilAdministrador carregarMeuPerfil() {
         return dao.carregarPerfil(logada.getIdPessoa());
@@ -167,7 +128,6 @@ public class AdministradorController {
         return dao.listarModeradosPor(logada.getIdPessoa(), 5);
     }
 
-    /** Valida e salva; senha em branco mantém a atual. */
     public void salvarMeuPerfil(String nome, String email, String telefone, String bio,
                                 String novaSenha, String confirmacao) {
         nome = nome == null ? "" : nome.trim();

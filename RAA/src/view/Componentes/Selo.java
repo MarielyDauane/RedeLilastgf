@@ -11,7 +11,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 public class Selo extends JLabel {
-
     private final Color cor;
 
     public Selo(String texto, Color cor) {

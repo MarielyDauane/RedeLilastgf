@@ -22,22 +22,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Acesso a dados do módulo de administração (Almerindo Neto).
- *
- * Regras:
- *  - Toda decisão grava QUEM decidiu e QUANDO (id_admin_* e data_*).
- *  - Os UPDATEs só alteram registros que ainda estão aguardando decisão,
- *    para duas administradoras não moderarem o mesmo item ao mesmo tempo.
- *  - Erros de banco viram ErroBancoException; a tela mostra com Mensagens.erro.
- */
 public class AdministradorDao {
-
-    // ------------------------------------------------------------------
-    // Autenticação
-    // ------------------------------------------------------------------
-
-    /** Confere se o id pertence a uma administradora cadastrada na tabela administrador. */
     public boolean isAdministrador(int idPessoa) {
         String sql = "SELECT 1 FROM administrador WHERE id_pessoa = ?";
         try (Connection conn = Conexao.getConnection();
@@ -50,10 +35,6 @@ public class AdministradorDao {
             throw new ErroBancoException("Erro ao verificar a administradora.", e);
         }
     }
-
-    // ------------------------------------------------------------------
-    // Relatos (RFA01, RFA02, RFA06)
-    // ------------------------------------------------------------------
 
     private static final String SELECT_RELATO = """
             SELECT r.id_relato, r.titulo, r.descricao, r.local, r.data_envio,
@@ -68,7 +49,6 @@ public class AdministradorDao {
               LEFT JOIN pessoa pm ON pm.id_pessoa = r.id_admin_moderador
             """;
 
-    /** Lista relatos com os status informados, do mais recente para o mais antigo. */
     public List<RelatoModeracao> listarRelatos(StatusRelato... status) {
         StringBuilder sql = new StringBuilder(SELECT_RELATO);
         if (status.length > 0) {
@@ -93,10 +73,6 @@ public class AdministradorDao {
         return lista;
     }
 
-    /**
-     * RFA01 - aprova ou rejeita um relato que ainda aguarda moderação.
-     * @return false se o relato já tinha sido moderado (por outra pessoa).
-     */
     public boolean moderarRelato(int idRelato, StatusRelato decisao, int idAdministradora) {
         String sql = """
                 UPDATE relato
@@ -115,10 +91,6 @@ public class AdministradorDao {
         }
     }
 
-    /**
-     * RFA02 - exclui um relato já moderado (aprovado ou rejeitado).
-     * Os comentários do relato saem junto (ON DELETE CASCADE em comentario).
-     */
     public boolean excluirRelato(int idRelato) {
         String sql = "DELETE FROM relato WHERE id_relato = ? AND status IN ('APROVADO', 'REJEITADO')";
         try (Connection conn = Conexao.getConnection();
@@ -148,11 +120,6 @@ public class AdministradorDao {
         return r;
     }
 
-    // ------------------------------------------------------------------
-    // Contas (RFA03, RFA04)
-    // ------------------------------------------------------------------
-
-    /** Lista todas as contas com curso (se for aluna), quem analisou e total de relatos. */
     public List<UsuarioGestao> listarUsuarios() {
         String sql = """
                 SELECT u.id_pessoa, p.nome, u.email, u.tipo, u.status,
@@ -193,11 +160,6 @@ public class AdministradorDao {
         return lista;
     }
 
-    /**
-     * RFA04 - aprova ou rejeita um pedido de criação de conta.
-     * Contas de administração também são analisadas, mas por OUTRO administrador
-     * (a regra de não analisar a própria conta fica no controller).
-     */
     public boolean analisarCadastro(int idPessoa, StatusCadastro decisao, int idAdministradora) {
         String sql = """
                 UPDATE usuario
@@ -215,11 +177,6 @@ public class AdministradorDao {
         }
     }
 
-    /**
-     * RFA03 - exclui a conta e o perfil de uma usuária.
-     * Em uma transação: apaga os relatos dela (comentários vão junto) e depois
-     * a pessoa; usuario, perfil, aluno, participações e mensagens saem por CASCADE.
-     */
     public void excluirConta(int idPessoa) {
         String sqlVerifica = "SELECT tipo FROM usuario WHERE id_pessoa = ?";
         String sqlRelatos = "DELETE FROM relato WHERE autor_id = ?";
@@ -261,15 +218,10 @@ public class AdministradorDao {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Painel inicial
-    // ------------------------------------------------------------------
-
     public ResumoAdministracao carregarResumo() {
         ResumoAdministracao resumo = new ResumoAdministracao();
         try (Connection conn = Conexao.getConnection();
              Statement st = conn.createStatement()) {
-
             try (ResultSet rs = st.executeQuery("SELECT status, COUNT(*) FROM relato GROUP BY status")) {
                 while (rs.next()) {
                     resumo.getRelatosPorStatus().put(StatusRelato.valueOf(rs.getString(1)), rs.getInt(2));
@@ -313,11 +265,6 @@ public class AdministradorDao {
         return resumo;
     }
 
-    // ------------------------------------------------------------------
-    // Meu perfil (administradora logada)
-    // ------------------------------------------------------------------
-
-    /** Dados da administradora (pessoa, usuario, perfil) e números da atuação dela. */
     public PerfilAdministrador carregarPerfil(int idAdministradora) {
         String sql = """
                 SELECT p.nome, u.email, pf.telefone, pf.bio,
@@ -356,7 +303,6 @@ public class AdministradorDao {
         }
     }
 
-    /** Últimos relatos aprovados ou rejeitados pela administradora. */
     public List<RelatoModeracao> listarModeradosPor(int idAdministradora, int limite) {
         String sql = SELECT_RELATO + " WHERE r.id_admin_moderador = ? ORDER BY r.data_moderacao DESC LIMIT ?";
         List<RelatoModeracao> lista = new ArrayList<>();
@@ -375,10 +321,6 @@ public class AdministradorDao {
         return lista;
     }
 
-    /**
-     * Atualiza nome, e-mail, telefone, bio e (opcionalmente) a senha, numa transação.
-     * novaSenha vazia ou null = mantém a senha atual.
-     */
     public void atualizarPerfil(int idAdministradora, String nome, String email,
                                 String telefone, String bio, String novaSenha) {
         String sqlPessoa = "UPDATE pessoa SET nome = ? WHERE id_pessoa = ?";

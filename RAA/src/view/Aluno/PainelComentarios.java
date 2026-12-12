@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PainelComentarios extends JPanel {
-
     private final Usuario usuario;
     private final Relato relato;
     private final HomeView homeView;
@@ -109,7 +108,6 @@ public class PainelComentarios extends JPanel {
         barra.add(campo, BorderLayout.CENTER);
         barra.add(botaoEnviar, BorderLayout.EAST);
 
-        // Gestor institucional só acompanha os relatos, não comenta
         if (!homeView.ehGestor()) {
             add(barra, BorderLayout.SOUTH);
         }

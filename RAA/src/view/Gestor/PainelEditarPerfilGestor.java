@@ -11,9 +11,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-/** Edição dos dados do gestor institucional (nome, e-mail, telefone, cargo e cidade). */
 public class PainelEditarPerfilGestor extends JPanel {
-
     private final Usuario usuario;
     private final HomeGestorView home;
     private final GestorController controller = new GestorController();
@@ -88,7 +86,6 @@ public class PainelEditarPerfilGestor extends JPanel {
         return card;
     }
 
-    // rótulo + campo, um embaixo do outro
     private int adicionar(JPanel form, GridBagConstraints gbc, int linha, String rotulo, JComponent campo) {
         gbc.gridy = linha;
         gbc.insets = new Insets(0, 0, 4, 0);
@@ -153,7 +150,6 @@ public class PainelEditarPerfilGestor extends JPanel {
 
         controller.atualizarGestor(usuario.getIdPessoa(), nome, email, telefone, cargo, cidade);
 
-        // O DAO não devolve sucesso/erro: confere no banco se a alteração foi gravada
         GestorInstitucional salvo = controller.mostrarInfos(usuario.getIdPessoa());
         boolean ok = salvo != null
                 && nome.equals(salvo.getNome())

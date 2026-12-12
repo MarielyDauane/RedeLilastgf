@@ -24,9 +24,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
-/** Edição do perfil da administradora: nome, e-mail, telefone, bio e troca de senha. */
 class PainelEditarPerfilAdmin extends JPanel implements JanelaAdministrador.Pagina {
-
     private final AdministradorController controller;
     private final JanelaAdministrador janela;
 
@@ -85,14 +83,12 @@ class PainelEditarPerfilAdmin extends JPanel implements JanelaAdministrador.Pagi
         gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 1;
 
-        // Dados pessoais
         int linha = 0;
         linha = adicionar(form, gbc, linha, 0, 2, "Nome completo", txtNome);
         adicionar(form, gbc, linha, 0, 1, "E-mail", txtEmail);
         linha = adicionar(form, gbc, linha, 1, 1, "Telefone", txtTelefone);
         linha = adicionar(form, gbc, linha, 0, 2, "Sobre você", EstiloLilas.areaTexto(txtBio));
 
-        // Senha
         gbc.gridx = 0;
         gbc.gridy = linha++;
         gbc.gridwidth = 2;
@@ -117,7 +113,6 @@ class PainelEditarPerfilAdmin extends JPanel implements JanelaAdministrador.Pagi
         return card;
     }
 
-    /** Rótulo em cima, campo embaixo; coluna 0 ou 1, ocupando 1 ou 2 colunas. */
     private int adicionar(JPanel form, GridBagConstraints gbc, int linha, int coluna, int largura,
                           String rotulo, JComponent campo) {
         int margemEsq = coluna == 1 ? 14 : 0;

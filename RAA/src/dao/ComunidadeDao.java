@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ComunidadeDao {
-
     private static final String BASE =
             "SELECT c.id, c.nome, c.descricao, c.status, c.data_criacao, c.criador_id, c.foto, "
             + "p.nome AS criador, "
@@ -22,7 +21,6 @@ public class ComunidadeDao {
             + "        AND y.usuario_id = ?) AS participa "
             + "FROM comunidade c JOIN pessoa p ON p.id_pessoa = c.criador_id ";
 
-    /** Gestor institucional não cria comunidades: nesse caso nada é gravado e devolve false. */
     public boolean inserir(int idPessoa, String nome, String descricao, byte[] foto) throws SQLException {
         String sql = "INSERT INTO comunidade (criador_id, nome, descricao, foto) "
                 + "SELECT ?, ?, ?, ? FROM usuario WHERE id_pessoa = ? AND tipo <> 'GESTOR_INSTITUCIONAL'";
@@ -95,6 +93,14 @@ public class ComunidadeDao {
                 c.rollback();
                 throw e;
             }
+        }
+    }
+
+    public boolean excluir(int idComunidade) throws SQLException {
+        try (Connection c = Conexao.getConnection();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM comunidade WHERE id = ?")) {
+            ps.setInt(1, idComunidade);
+            return ps.executeUpdate() > 0;
         }
     }
 

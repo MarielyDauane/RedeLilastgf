@@ -12,9 +12,7 @@ import java.awt.*;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Perfil do gestor institucional: dados pessoais, números e os comunicados dele. */
 public class PainelPerfilGestor extends JPanel {
-
     private final Usuario usuario;
     private final HomeGestorView home;
     private final GestorController gestorController = new GestorController();
@@ -115,7 +113,7 @@ public class PainelPerfilGestor extends JPanel {
         JPanel grade = EstiloLilas.grade(2, 16);
 
         lblTotal = new JLabel("0", SwingConstants.CENTER);
-        lblUltimo = new JLabel("—", SwingConstants.CENTER);
+        lblUltimo = new JLabel("*", SwingConstants.CENTER);
 
         grade.add(criarCardNumero(lblTotal, "Comunicados enviados"));
         grade.add(criarCardNumero(lblUltimo, "Último comunicado"));
@@ -146,7 +144,7 @@ public class PainelPerfilGestor extends JPanel {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         lblTotal.setText(String.valueOf(lista.size()));
-        lblUltimo.setText(lista.isEmpty() ? "—" : lista.get(0).getDataPublicacao().format(formato));
+        lblUltimo.setText(lista.isEmpty() ? "*" : lista.get(0).getDataPublicacao().format(formato));
 
         if (lista.isEmpty()) {
             listaComunicados.add(EstiloLilas.vazio("Você ainda não enviou nenhum comunicado."));
@@ -181,13 +179,11 @@ public class PainelPerfilGestor extends JPanel {
         titulos.add(lblTitulo);
         titulos.add(lblData);
 
-        JLabel status = criarPilulaStatus(c.getStatus());
         JButton btnExcluir = EstiloLilas.botaoPerigo("Excluir");
         btnExcluir.addActionListener(e -> excluir(c));
 
         JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         direita.setOpaque(false);
-        direita.add(status);
         direita.add(btnExcluir);
 
         JPanel topo = new JPanel(new BorderLayout(12, 0));
@@ -199,16 +195,6 @@ public class PainelPerfilGestor extends JPanel {
         card.add(EstiloLilas.textoLeitura(c.getConteudo(), 14), BorderLayout.CENTER);
 
         return card;
-    }
-
-    private static JLabel criarPilulaStatus(String status) {
-        if (Comunicado.APROVADO.equalsIgnoreCase(status)) {
-            return EstiloLilas.pilula("APROVADO", new Color(220, 252, 231), new Color(22, 101, 52));
-        }
-        if (Comunicado.REPROVADO.equalsIgnoreCase(status)) {
-            return EstiloLilas.pilula("REPROVADO", new Color(254, 226, 226), new Color(153, 27, 27));
-        }
-        return EstiloLilas.pilula("AGUARDANDO APROVAÇÃO", new Color(255, 243, 205), new Color(133, 100, 4));
     }
 
     private void excluir(Comunicado c) {
