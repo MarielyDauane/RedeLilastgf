@@ -10,36 +10,21 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 
 public class LogoRedeLilas extends JComponent {
-    public enum Tipo {
-        CIRCULAR,
-        VERTICAL,
-        HORIZONTAL
-    }
+    private static final String ARQUIVO = "logo_original.png";
 
-    private BufferedImage imagemLogo;
-    private final int largura;
-    private final int altura;
-    private final Tipo tipo;
+    private final BufferedImage imagemLogo = carregarLogo();
+    private final int tamanho;
 
     public LogoRedeLilas(int tamanho) {
-        this(tamanho, tamanho, Tipo.CIRCULAR);
-    }
-
-    public LogoRedeLilas(int largura, int altura, boolean circular) {
-        this(largura, altura, circular ? Tipo.CIRCULAR : Tipo.VERTICAL);
-    }
-
-    public LogoRedeLilas(int largura, int altura, Tipo tipo) {
-        this.largura = largura;
-        this.altura = altura;
-        this.tipo = tipo;
-        setPreferredSize(new Dimension(largura, altura));
-        setMaximumSize(new Dimension(largura, altura));
-        setMinimumSize(new Dimension(largura, altura));
-        carregarImagem();
+        this.tamanho = tamanho;
+        Dimension d = new Dimension(tamanho, tamanho);
+        setPreferredSize(d);
+        setMaximumSize(d);
+        setMinimumSize(d);
     }
 
     public static JPanel criarBannerHorizontal(String titulo, String subtitulo, Icon icone) {
@@ -128,98 +113,50 @@ public class LogoRedeLilas extends JComponent {
         return banner;
     }
 
-    private void carregarImagem() {
-        String[] arquivosAlvo = switch (tipo) {
-            case CIRCULAR -> new String[]{"LOGOREDELILAS.png", "logo.png"};
-            case VERTICAL -> new String[]{"logo banner vertical.png", "LOGOREDELILAS.png"};
-            case HORIZONTAL -> new String[]{"Logo banner horinzontal.png", "LOGOREDELILAS.png"};
-        };
-
-        for (String nomeArquivo : arquivosAlvo) {
-            String[] caminhosClasspath = {
-                    "/imagens/" + nomeArquivo,
-                    "/resources/" + nomeArquivo,
-                    "/" + nomeArquivo
-            };
-            for (String path : caminhosClasspath) {
-                try {
-                    URL url = getClass().getResource(path);
-                    if (url != null) {
-                        imagemLogo = ImageIO.read(url);
-                        return;
-                    }
-                } catch (Exception ignored) {
+    /** Carrega a única logo do sistema. Devolve null se o arquivo não for encontrado. */
+    static BufferedImage carregarLogo() {
+        try {
+            URL url = LogoRedeLilas.class.getResource("/imagens/" + ARQUIVO);
+            if (url != null) {
+                return ImageIO.read(url);
+            }
+            for (String path : new String[]{"src/imagens/" + ARQUIVO, "imagens/" + ARQUIVO}) {
+                File f = new File(path);
+                if (f.exists()) {
+                    return ImageIO.read(f);
                 }
             }
-
-            String[] caminhosArquivo = {
-                    "src/imagens/" + nomeArquivo,
-                    "imagens/" + nomeArquivo,
-                    "src/resources/" + nomeArquivo,
-                    nomeArquivo
-            };
-            for (String path : caminhosArquivo) {
-                try {
-                    File f = new File(path);
-                    if (f.exists()) {
-                        imagemLogo = ImageIO.read(f);
-                        return;
-                    }
-                } catch (Exception ignored) {
-                }
-            }
+        } catch (IOException e) {
+            System.out.println("Erro ao carregar a logo: " + e.getMessage());
         }
+        return null;
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
-        boolean ehCircular = (tipo == Tipo.CIRCULAR);
-        Shape recorte = ehCircular
-                ? new Ellipse2D.Double(1, 1, largura - 2, altura - 2)
-                : new RoundRectangle2D.Double(0, 0, largura, altura, 20, 20);
-
-        if (tipo != Tipo.HORIZONTAL) {
-            g2.setColor(new Color(237, 222, 252));
-            g2.fill(recorte);
-        }
+        Shape circulo = new Ellipse2D.Double(1, 1, tamanho - 2, tamanho - 2);
+        g2.setColor(new Color(237, 222, 252));
+        g2.fill(circulo);
 
         if (imagemLogo != null) {
-            g2.setClip(recorte);
-            if (ehCircular) {
-                int lado = Math.min(imagemLogo.getWidth(), (int) (imagemLogo.getHeight() * 0.72));
-                int sx = (imagemLogo.getWidth() - lado) / 2;
-                int sy = (int) (imagemLogo.getHeight() * 0.04);
-                g2.drawImage(imagemLogo, 1, 1, largura - 1, altura - 1, sx, sy, sx + lado, sy + lado, null);
-            } else {
-                double escalaX = (double) largura / imagemLogo.getWidth();
-                double escalaY = (double) altura / imagemLogo.getHeight();
-                double escala = Math.min(escalaX, escalaY);
-                int w = (int) Math.round(imagemLogo.getWidth() * escala);
-                int h = (int) Math.round(imagemLogo.getHeight() * escala);
-                int x = (largura - w) / 2;
-                int y = (altura - h) / 2;
-                g2.drawImage(imagemLogo, x, y, w, h, null);
-            }
+            // Recorta só o desenho redondo, deixando de fora o texto "Rede Lilás".
+            int sx = (int) (imagemLogo.getWidth() * 0.152);
+            int sy = (int) (imagemLogo.getHeight() * 0.075);
+            int lado = (int) (imagemLogo.getWidth() * 0.714);
+            Image recorte = imagemLogo.getSubimage(sx, sy, lado, lado)
+                    .getScaledInstance(tamanho * 2, tamanho * 2, Image.SCALE_SMOOTH);
+            g2.setClip(circulo);
+            g2.drawImage(recorte, 1, 1, tamanho - 2, tamanho - 2, this);
             g2.setClip(null);
-        } else {
-            g2.setColor(tipo == Tipo.HORIZONTAL ? Color.WHITE : new Color(124, 58, 237));
-            g2.setFont(new Font("Segoe UI", Font.BOLD, Math.max(15, largura / 3)));
-            FontMetrics fm = g2.getFontMetrics();
-            String sigla = "RL";
-            int x = (largura - fm.stringWidth(sigla)) / 2;
-            int y = (altura + fm.getAscent() - fm.getDescent()) / 2;
-            g2.drawString(sigla, x, y);
         }
 
-        if (ehCircular) {
-            g2.setColor(new Color(216, 180, 254));
-            g2.setStroke(new BasicStroke(1.8f));
-            g2.draw(recorte);
-        }
+        g2.setColor(new Color(216, 180, 254));
+        g2.setStroke(new BasicStroke(1.8f));
+        g2.draw(circulo);
         g2.dispose();
     }
 }

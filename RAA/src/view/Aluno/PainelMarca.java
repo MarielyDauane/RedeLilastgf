@@ -21,14 +21,10 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.net.URL;
-import javax.imageio.ImageIO;
 import javax.swing.JComponent;
 import java.awt.geom.Point2D;
 
 public class PainelMarca extends JPanel {
-    private static final int TAMANHO_LOGO = 210;
     private static final int LARGURA_LOGO_ORIGINAL = 280;
 
     public PainelMarca(int largura) {
@@ -40,37 +36,9 @@ public class PainelMarca extends JPanel {
         g.gridx = 0;
         g.gridy = 0;
 
-        BufferedImage logoOriginal = carregarLogoOriginal();
-
+        BufferedImage logoOriginal = LogoRedeLilas.carregarLogo();
         if (logoOriginal != null) {
             add(new LogoOriginal(logoOriginal, LARGURA_LOGO_ORIGINAL), g);
-        } else {
-        JPanel halo = new JPanel(new GridBagLayout()) {
-            @Override
-            protected void paintComponent(Graphics g0) {
-                Graphics2D g2 = (Graphics2D) g0.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                int w = getWidth();
-                int h = getHeight();
-                g2.setColor(new Color(255, 255, 255, 70));
-                g2.fill(new Ellipse2D.Double(0, 0, w, h));
-                g2.setColor(new Color(255, 255, 255, 110));
-                g2.fill(new Ellipse2D.Double(14, 14, w - 28, h - 28));
-                g2.dispose();
-                super.paintComponent(g0);
-            }
-        };
-        halo.setOpaque(false);
-        halo.setPreferredSize(new Dimension(TAMANHO_LOGO + 56, TAMANHO_LOGO + 56));
-        halo.add(new LogoRedeLilas(TAMANHO_LOGO));
-        add(halo, g);
-
-        JLabel nome = new JLabel("Rede Lilás", SwingConstants.CENTER);
-        nome.setFont(Tema.fonteMarca(Font.BOLD, 40));
-        nome.setForeground(Tema.PRIMARIA_ESCURA);
-        g.gridy = 1;
-        g.insets = new Insets(18, 0, 6, 0);
-        add(nome, g);
         }
 
         JLabel frase = new JLabel("<html><div style='text-align:center;width:230px'>"
@@ -78,8 +46,8 @@ public class PainelMarca extends JPanel {
                 SwingConstants.CENTER);
         frase.setFont(Tema.fonte(Font.PLAIN, 14));
         frase.setForeground(new Color(0x6A3FA0));
-        g.gridy = 2;
-        g.insets = new Insets(logoOriginal != null ? 22 : 0, 0, 0, 0);
+        g.gridy = 1;
+        g.insets = new Insets(22, 0, 0, 0);
         add(frase, g);
 
         setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -109,29 +77,6 @@ public class PainelMarca extends JPanel {
         g2.fill(new Ellipse2D.Double(-w * 0.25, h - w * 0.35, w * 0.6, w * 0.6));
 
         g2.dispose();
-    }
-
-    private BufferedImage carregarLogoOriginal() {
-        String nome = "logo_original.png";
-        for (String path : new String[]{"/imagens/" + nome, "/resources/" + nome, "/" + nome}) {
-            try {
-                URL url = getClass().getResource(path);
-                if (url != null) {
-                    return ImageIO.read(url);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        for (String path : new String[]{"src/imagens/" + nome, "imagens/" + nome, "src/resources/" + nome, nome}) {
-            try {
-                File f = new File(path);
-                if (f.exists()) {
-                    return ImageIO.read(f);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        return null;
     }
 
     private static class LogoOriginal extends JComponent {
