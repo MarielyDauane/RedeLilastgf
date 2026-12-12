@@ -82,26 +82,16 @@ CREATE TABLE aluno (
     FOREIGN KEY (curso_id)  REFERENCES curso(id_curso)
 );
 
+-- Segue o mesmo padrão de aluno, administrador e voluntário: a chave primária
+-- é a própria chave da pessoa (aqui chamada usuario_id, como em voluntario),
+-- sem um "id" separado.
 CREATE TABLE gestor_institucional (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL UNIQUE,
+    usuario_id INT PRIMARY KEY,
     telefone   VARCHAR(20),
-    cargo      VARCHAR(100) NOT NULL DEFAULT 'Gestor',
-    cidade_id  INT NOT NULL DEFAULT 1,
+    cargo      VARCHAR(100) NOT NULL,
+    cidade_id  INT NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE,
     FOREIGN KEY (cidade_id)  REFERENCES cidade(id_cidade)
-);
-
--- OBS: nenhum DAO usa esta tabela hoje. Mantida para não mudar a estrutura.
-CREATE TABLE perfil_gestor (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    gestor_id   INT NOT NULL UNIQUE,
-    nome_perfil VARCHAR(50) NOT NULL UNIQUE,
-    tipo        ENUM('Administrador', 'Voluntário', 'Aluno', 'Gestor Institucional') NOT NULL,
-    cargo       VARCHAR(100),
-    bio         TEXT,
-    foto        LONGBLOB,
-    FOREIGN KEY (gestor_id) REFERENCES gestor_institucional(id) ON DELETE CASCADE
 );
 
 
@@ -220,20 +210,18 @@ CREATE TABLE mensagem (
     INDEX idx_mensagem_comunidade (comunidade_id, id)
 );
 
-CREATE TABLE voluntario(
+CREATE TABLE voluntario (
     usuario_id INT NOT NULL PRIMARY KEY,
-    contato VARCHAR(150),
-    biografia TEXT,
-    FOREIGN KEY(usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
+    contato    VARCHAR(150),
+    biografia  TEXT,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id_pessoa) ON DELETE CASCADE
 );
-
 
 
 -- ---------------------------------------------------------------------
 -- 7. DADOS INICIAIS
 -- ---------------------------------------------------------------------
 
--- Marabá precisa ser o id 1: é o DEFAULT de gestor_institucional.cidade_id.
 INSERT INTO cidade (nome) VALUES ('Marabá');
 
 INSERT INTO campus (nome) VALUES
@@ -288,10 +276,8 @@ VALUES (@id_admin, 'admin@redelilas.com', 'admin123', 'ADMINISTRADOR', 'APROVADO
 INSERT INTO administrador (id_pessoa) VALUES (@id_admin);
 
 
-
-
 -- ---------------------------------------------------------------------
--- 9. CONFERÊNCIA (deve mostrar: 1 cidade, 3 campus, 31 cursos, 1 administrador)
+-- 8. CONFERÊNCIA (deve mostrar: 1 cidade, 3 campus, 31 cursos, 1 administrador)
 -- ---------------------------------------------------------------------
 SELECT (SELECT COUNT(*) FROM cidade)        AS cidades,
        (SELECT COUNT(*) FROM campus)        AS campus,

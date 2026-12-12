@@ -6,8 +6,7 @@ import view.Componentes.Tema;
 import view.Aluno.LoginView;
 import view.Aluno.LogoRedeLilas;
 import view.Aluno.PainelEstatisticas;
-import view.Comunicado.PainelFeedComunicados;
-import view.Comunicado.PainelPublicarComunicado;
+import view.Comunicado.PainelComunicadosGestor;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -32,7 +31,6 @@ public class HomeVoluntarioView extends JFrame {
     private JButton btnComunicados;
     private JButton btnVoluntarios;
     private JButton btnEstatisticas;
-    private JButton btnPublicar;
 
     public HomeVoluntarioView(Usuario usuario) {
         this.usuario = usuario;
@@ -79,19 +77,17 @@ public class HomeVoluntarioView extends JFrame {
         topo.add(cabecalho);
         topo.add(Box.createVerticalStrut(26));
 
-        btnPerfil = criarBotaoMenu("Meu perfil");
         btnRelatos = criarBotaoMenu("Relatos");
         btnComunicados = criarBotaoMenu("Comunicados");
         btnVoluntarios = criarBotaoMenu("Voluntários");
         btnEstatisticas = criarBotaoMenu("Estatísticas");
-        btnPublicar = criarBotaoMenu("Publicar comunicado");
+        btnPerfil = criarBotaoMenu("Meu perfil");   // por último, como no menu do gestor
 
         btnPerfil.addActionListener(e -> abrirPerfil());
         btnRelatos.addActionListener(e -> abrirRelatos());
         btnComunicados.addActionListener(e -> abrirComunicados());
         btnVoluntarios.addActionListener(e -> abrirVoluntarios());
         btnEstatisticas.addActionListener(e -> abrirEstatisticas());
-        btnPublicar.addActionListener(e -> abrirPublicarComunicado());
 
         for (JButton botao : botoesMenu) {
             topo.add(botao);
@@ -158,7 +154,8 @@ public class HomeVoluntarioView extends JFrame {
     }
 
     public void abrirComunicados() {
-        trocarTela(new PainelFeedComunicados(), btnComunicados);
+        // Mesma área de comunicados do gestor: publicar (com status), todos e meus
+        trocarTela(new PainelComunicadosGestor(usuario), btnComunicados);
     }
 
     public void abrirVoluntarios() {
@@ -170,7 +167,8 @@ public class HomeVoluntarioView extends JFrame {
     }
 
     public void abrirPublicarComunicado() {
-        trocarTela(new PainelPublicarComunicado(usuario, this), btnPublicar);
+        // O botão do perfil continua funcionando: abre a área de comunicados na aba Publicar
+        abrirComunicados();
     }
 
     public void sair() {

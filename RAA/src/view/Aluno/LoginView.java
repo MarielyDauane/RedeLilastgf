@@ -147,7 +147,11 @@ public class LoginView extends JFrame {
                 new view.Adm.JanelaAdministrador(model.Administrador.de(usuario)).setVisible(true);
             } else if ("GESTOR_INSTITUCIONAL".equalsIgnoreCase(usuario.getTipo())) {
                 new view.Gestor.HomeGestorView(usuario).setVisible(true);
-            } else {
+            }
+            else if ("VOLUNTARIO".equalsIgnoreCase(usuario.getTipo())) {
+                new view.Voluntario.HomeVoluntarioView(usuario).setVisible(true);
+            }
+            else {
                 new HomeView(usuario).setVisible(true);
             }
             dispose();

@@ -275,11 +275,15 @@ final class ComponentesAdm {
 
     /** Linha "Rótulo ........ valor" usada nos painéis de detalhe. */
     static JPanel linhaDetalhe(String rotulo, String valor) {
+        return linhaDetalhe(rotulo, valor, 118);
+    }
+
+    static JPanel linhaDetalhe(String rotulo, String valor, int larguraRotulo) {
         JPanel linha = new JPanel(new BorderLayout(12, 0));
         linha.setOpaque(false);
         linha.setBorder(new EmptyBorder(7, 0, 7, 0));
         JLabel r = texto(rotulo, Font.PLAIN, 13, Tema.TEXTO_SUAVE);
-        r.setPreferredSize(new Dimension(118, 20));
+        r.setPreferredSize(new Dimension(larguraRotulo, 20));
         JLabel v = texto(valor, Font.BOLD, 13, Tema.TEXTO);
         v.setToolTipText(valor);
         linha.add(r, BorderLayout.WEST);

@@ -66,7 +66,7 @@ public class GestorDao {
     }
 
     public GestorInstitucional mostrarInfos(int idPessoa) {
-        String sql = "SELECT p.id_pessoa, p.nome, u.email, g.id AS id_gestor, g.telefone, g.cargo, " +
+        String sql = "SELECT p.id_pessoa, p.nome, u.email, g.telefone, g.cargo, " +
                 "ci.id_cidade, ci.nome AS nome_cidade " +
                 "FROM pessoa p " +
                 "INNER JOIN usuario u ON p.id_pessoa = u.id_pessoa " +
@@ -84,7 +84,6 @@ public class GestorDao {
                     gestor.setIdPessoa(resultSet.getInt("id_pessoa"));
                     gestor.setNome(resultSet.getString("nome"));
                     gestor.setEmail(resultSet.getString("email"));
-                    gestor.setIdGestor(resultSet.getInt("id_gestor"));
                     gestor.setTelefone(resultSet.getString("telefone"));
                     gestor.setCargo(resultSet.getString("cargo"));
 

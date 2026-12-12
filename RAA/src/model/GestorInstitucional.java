@@ -5,7 +5,6 @@ public class GestorInstitucional extends Usuario {
 
     public static final String TIPO = "GESTOR_INSTITUCIONAL";
 
-    private int idGestor;      // id da linha na tabela gestor_institucional
     private String telefone;
     private String cargo;
     private Cidade cidade;
@@ -25,14 +24,6 @@ public class GestorInstitucional extends Usuario {
         this(nome, email, senha, telefone);
         this.cargo = cargo;
         this.cidade = cidade;
-    }
-
-    public int getIdGestor() {
-        return idGestor;
-    }
-
-    public void setIdGestor(int idGestor) {
-        this.idGestor = idGestor;
     }
 
     public String getTelefone() {

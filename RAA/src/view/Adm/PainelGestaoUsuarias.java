@@ -179,12 +179,17 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
     }
 
     private JComponent criarCorpo() {
-        tabela.getColumnModel().getColumn(0).setPreferredWidth(170);
-        tabela.getColumnModel().getColumn(1).setPreferredWidth(250);
+        // Nome e e-mail dividem a mesma coluna (em duas linhas); as demais têm largura mínima
+        // suficiente para o texto não ser cortado. Só a coluna do nome cede espaço quando a janela encolhe.
+        tabela.getColumnModel().getColumn(0).setPreferredWidth(260);
+        tabela.getColumnModel().getColumn(0).setCellRenderer(new RenderizadorNomeEmail());
+        tabela.getColumnModel().getColumn(1).setPreferredWidth(160);
+        tabela.getColumnModel().getColumn(1).setMinWidth(160);
         tabela.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tabela.getColumnModel().getColumn(3).setPreferredWidth(80);
-        tabela.getColumnModel().getColumn(4).setPreferredWidth(120);
-        tabela.getColumnModel().getColumn(4).setCellRenderer(ComponentesAdm.renderizadorPilula(
+        tabela.getColumnModel().getColumn(2).setMinWidth(100);
+        tabela.getColumnModel().getColumn(3).setPreferredWidth(130);
+        tabela.getColumnModel().getColumn(3).setMinWidth(130);
+        tabela.getColumnModel().getColumn(3).setCellRenderer(ComponentesAdm.renderizadorPilula(
                 v -> ComponentesAdm.cor((StatusCadastro) v), v -> ((StatusCadastro) v).getRotulo()));
         tabela.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) return;
@@ -249,7 +254,7 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
         if (u.isAluna()) {
             conteudo.add(ComponentesAdm.linhaDetalhe("Relatos enviados", String.valueOf(u.getTotalRelatos())));
         } else {
-            conteudo.add(ComponentesAdm.linhaDetalhe("Comunicados enviados", String.valueOf(u.getTotalComunicados())));
+            conteudo.add(ComponentesAdm.linhaDetalhe("Comunicados enviados", String.valueOf(u.getTotalComunicados()), 150));
         }
         if (u.getNomeAnalisadoPor() != null) {
             conteudo.add(ComponentesAdm.linhaDetalhe("Analisado por", u.getNomeAnalisadoPor()));
@@ -342,7 +347,7 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
     }
 
     private class ModeloTabela extends AbstractTableModel {
-        private final String[] colunas = {"Nome", "E-mail", "Perfil", "Pedido", "Situação"};
+        private final String[] colunas = {"Nome", "Perfil", "Pedido", "Situação"};
 
         @Override public int getRowCount() { return visiveis.size(); }
         @Override public int getColumnCount() { return colunas.length; }
@@ -352,12 +357,35 @@ class PainelGestaoUsuarias extends JPanel implements JanelaAdministrador.Pagina 
         public Object getValueAt(int linha, int coluna) {
             UsuarioGestao u = visiveis.get(linha);
             return switch (coluna) {
-                case 0 -> u.getNome();
-                case 1 -> u.getEmail();
-                case 2 -> u.getTipoRotulo();
-                case 3 -> ComponentesAdm.tempoRelativo(u.getDataCadastro());
+                case 0 -> u;
+                case 1 -> u.getTipoRotulo();
+                case 2 -> ComponentesAdm.tempoRelativo(u.getDataCadastro());
                 default -> u.getStatus();
             };
+        }
+    }
+
+    /** Nome (em negrito) com o e-mail logo abaixo, na mesma célula. */
+    private static class RenderizadorNomeEmail extends JPanel implements javax.swing.table.TableCellRenderer {
+        private final JLabel nome = ComponentesAdm.texto("", Font.BOLD, 13, Tema.TEXTO);
+        private final JLabel email = ComponentesAdm.texto("", Font.PLAIN, 12, Tema.TEXTO_SUAVE);
+
+        RenderizadorNomeEmail() {
+            super(new java.awt.GridLayout(2, 1, 0, 1));
+            setBorder(new EmptyBorder(8, 16, 8, 8));
+            add(nome);
+            add(email);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean sel,
+                                                       boolean foco, int row, int col) {
+            UsuarioGestao u = (UsuarioGestao) value;
+            nome.setText(u == null ? "" : u.getNome());
+            email.setText(u == null ? "" : u.getEmail());
+            setToolTipText(u == null ? null : u.getNome() + " - " + u.getEmail());
+            setBackground(sel ? table.getSelectionBackground() : table.getBackground());
+            return this;
         }
     }
 }
